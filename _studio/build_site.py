@@ -1055,9 +1055,9 @@ def build_redirects(apps: list[dict[str, Any]], all_legacy_slugs: list[str]) -> 
     lines = [
         "# Fapesoft Netlify Redirects & Access Rules",
         "",
-        "# Block public web access to internal studio scripts & metadata",
-        "/_studio/* /404.html 404",
-        "/_studio /404.html 404",
+        "# Block public web access to internal studio scripts & metadata (forced 404!)",
+        "/_studio/* /404.html 404!",
+        "/_studio /404.html 404!",
         "",
         "# 301 Redirects: Renamed active legacy app slugs -> clean canonical URLs",
     ]

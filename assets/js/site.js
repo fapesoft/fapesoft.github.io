@@ -919,7 +919,7 @@
   // =========================================================================
   // 10. Netlify Forms Elegant Post-Submit Confirmation Handler
   // =========================================================================
-  document.querySelectorAll('form[data-netlify="true"]').forEach(function (form) {
+  document.querySelectorAll("form.studio-form").forEach(function (form) {
     var statusBox = document.getElementById("formStatus");
     var submitBtn = form.querySelector('button[type="submit"]');
 
