@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """
-Fapesoft Static Site Generator — Indie Studio Premium (2026 Final)
-Reads _studio/apps.json and _studio/legal_content.py to build the complete
-static website in the repository root without ever touching app-ads.txt.
+Fapesoft Static Site Generator — Neo-Arcade / Cyber-Pop Chaos Studio (Phase 6 Final)
+- Generates WebP thumbnails (icon_sm.webp 128x128 + sX_thumb.webp max 420px) via Pillow
+- Updated Featured Spotlight: drama_dose, yes_or_no, are_you_a_banana, fart_sounds
+- Interactive Live Chaos Lab (4 playable mini-widgets) + Combo Meter + Boss Gag overlays
+- Multi-app Talking Mascot toast markup + preserves app-ads.txt & all legal/Netlify pages
 """
 
 from __future__ import annotations
@@ -14,6 +16,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from PIL import Image
 
 STUDIO_DIR = Path(__file__).resolve().parent
 ROOT_DIR = STUDIO_DIR.parent
@@ -28,31 +32,10 @@ FB_VERIFICATION_META = (
 )
 
 FEATURED_SPOTLIGHT_SLUGS = [
-    ("fart_sounds", "Fan Favorite · Prank Soundboard"),
-    ("aura_scan", "AI Entertainment · Roast & Prank"),
-    ("drama_dose", "Daily Inspiration · Quotes & AI"),
-    ("animal_sound", "Family Hit · Audio Quiz Game"),
-]
-
-# 16 balanced viewport slots for the 3D Floating Icons Constellation
-# (left_pct, top_pct, size_px, depth_class, parallax_factor, glow_rgba, dur_s, delay_s, rx, ry, rz)
-CONSTELLATION_SLOTS = [
-    (4, 14, 66, "depth-mid", 0.55, "rgba(99, 102, 241, 0.52)", 10.5, -1.2, 14, -16, -8),
-    (91, 12, 70, "depth-mid", 0.62, "rgba(34, 211, 238, 0.52)", 11.8, -3.4, -12, 16, 7),
-    (16, 44, 52, "depth-far", 0.24, "rgba(168, 85, 247, 0.42)", 15.0, -2.0, 10, -10, -5),
-    (84, 38, 56, "depth-far", 0.28, "rgba(236, 72, 153, 0.44)", 14.2, -5.1, -10, 12, 6),
-    (6, 72, 68, "depth-mid", 0.58, "rgba(16, 185, 129, 0.48)", 12.4, -4.3, 12, -14, 9),
-    (92, 68, 64, "depth-mid", 0.52, "rgba(236, 72, 153, 0.5)", 11.2, -0.8, -14, 14, -7),
-    (28, 8, 48, "depth-far", 0.22, "rgba(34, 211, 238, 0.38)", 16.4, -6.2, 8, -12, 4),
-    (71, 9, 50, "depth-far", 0.25, "rgba(99, 102, 241, 0.4)", 15.6, -2.7, -9, 11, -6),
-    (3, 41, 58, "depth-mid", 0.46, "rgba(59, 130, 246, 0.48)", 13.0, -7.0, 15, -12, -9),
-    (94, 43, 60, "depth-mid", 0.5, "rgba(168, 85, 247, 0.5)", 12.1, -3.9, -13, 15, 8),
-    (24, 84, 54, "depth-far", 0.26, "rgba(245, 158, 11, 0.4)", 14.8, -4.6, 10, -8, -4),
-    (75, 86, 56, "depth-far", 0.28, "rgba(34, 211, 238, 0.42)", 15.2, -1.9, -8, 10, 5),
-    (48, 4, 46, "depth-far", 0.2, "rgba(168, 85, 247, 0.38)", 17.0, -8.1, 8, 10, -5),
-    (12, 26, 48, "depth-far", 0.23, "rgba(236, 72, 153, 0.38)", 16.2, -3.1, -11, -9, 6),
-    (87, 24, 50, "depth-far", 0.25, "rgba(16, 185, 129, 0.4)", 14.5, -5.5, 9, 13, -7),
-    (11, 89, 62, "depth-mid", 0.48, "rgba(99, 102, 241, 0.5)", 11.6, -2.4, -12, -15, 7),
+    ("drama_dose", "Daily Truth Bombs · Quotes & AI"),
+    ("yes_or_no", "Viral Party Hit · Dilemma Game"),
+    ("are_you_a_banana", "Absurd Classic · Android + iOS"),
+    ("fart_sounds", "6,500+ Ratings · Prank Soundboard"),
 ]
 
 SVG_PLAY = (
@@ -91,6 +74,23 @@ LIGHTBOX_MODAL_HTML = """    <div class="lightbox" id="lightbox" role="dialog" a
       </div>
     </div>"""
 
+SLOT_MODAL_HTML = """    <div class="slot-modal" id="slotModal" role="dialog" aria-modal="true" aria-label="Fapesoft App Slot Machine">
+      <div class="slot-box">
+        <button type="button" class="slot-close" id="slotClose" aria-label="Close Slot Machine">&times;</button>
+        <h2 class="notranslate" translate="no">&#127920; FAPESOFT APP ROULETTE</h2>
+        <p class="slot-sub">Spin the arcade reel to discover your next favorite Fapesoft game or utility!</p>
+        <div class="slot-window">
+          <img id="slotIcon" src="/icon.png" alt="Selected app icon" class="slot-reel-icon" width="88" height="88" />
+          <div class="slot-reel-info">
+            <div id="slotCat" class="slot-reel-cat">READY TO SPIN</div>
+            <h3 id="slotTitle" class="slot-reel-title">Press SPIN to roll!</h3>
+          </div>
+        </div>
+        <button type="button" id="slotSpinBtn" class="btn btn-primary" style="width: 100%; font-size: 1rem;">&#9889; SPIN THE REEL!</button>
+        <div class="slot-result-actions" id="slotResultActions"></div>
+      </div>
+    </div>"""
+
 
 def esc(text: Any) -> str:
     return html.escape(str(text or ""), quote=True)
@@ -102,30 +102,57 @@ def write_page(rel_path: str, content: str) -> None:
     target.write_text(content, encoding="utf-8", newline="\n")
 
 
-def render_floating_constellation(apps: list[dict[str, Any]]) -> str:
-    if not apps:
-        return ""
-    nodes = []
-    for idx, slot in enumerate(CONSTELLATION_SLOTS):
-        app = apps[idx % len(apps)]
-        left, top, size, depth_cls, parallax, glow, dur, delay, rx, ry, rz = slot
-        nodes.append(
-            f'    <div class="float-node {depth_cls}" data-depth="{parallax}" '
-            f'style="--fx:{left}%;--fy:{top}%;--fsize:{size}px;--fglow:{glow};'
-            f'--fdur:{dur}s;--fdelay:{delay}s;--frx:{rx}deg;--fry:{ry}deg;--frz:{rz}deg;">'
-            f'<div class="float-tile"><img src="{esc(app["icon"])}" alt="" loading="lazy" decoding="async" /></div>'
-            f"</div>"
-        )
-    return (
-        '  <div class="bg-stage" aria-hidden="true">\n'
-        '    <div class="bg-aurora-ribbon bg-aurora-a"></div>\n'
-        '    <div class="bg-aurora-ribbon bg-aurora-b"></div>\n'
-        '    <div class="bg-aurora-ribbon bg-aurora-c"></div>\n'
-        "  </div>\n"
-        '  <div class="floating-constellation" id="floatingConstellation" aria-hidden="true">\n'
-        + "\n".join(nodes)
-        + "\n  </div>"
-    )
+def generate_webp_thumbnails(apps: list[dict[str, Any]]) -> dict[str, int]:
+    orig_icon_bytes = 0
+    opt_icon_bytes = 0
+    orig_spot_ss_bytes = 0
+    opt_spot_ss_bytes = 0
+    spotlight_slugs = {s for s, _ in FEATURED_SPOTLIGHT_SLUGS}
+
+    for app in apps:
+        slug = app["slug"]
+        icon_rel = app.get("icon") or ""
+        icon_src = ROOT_DIR / icon_rel.lstrip("/")
+        if icon_src.is_file():
+            orig_icon_bytes += icon_src.stat().st_size
+            icon_sm_path = icon_src.parent / "icon_sm.webp"
+            if not icon_sm_path.exists() or icon_sm_path.stat().st_mtime < icon_src.stat().st_mtime:
+                with Image.open(icon_src) as im:
+                    im_conv = im.convert("RGBA") if im.mode in ("RGBA", "LA", "P") else im.convert("RGB")
+                    im_conv.thumbnail((128, 128), Image.Resampling.LANCZOS)
+                    im_conv.save(icon_sm_path, "WEBP", quality=82, method=5)
+            opt_icon_bytes += icon_sm_path.stat().st_size
+            app["icon_sm"] = f"/assets/apps/{slug}/icon_sm.webp"
+        else:
+            app["icon_sm"] = icon_rel
+
+        thumbs: list[str] = []
+        for idx, s_rel in enumerate(app.get("screenshots") or [], 1):
+            s_src = ROOT_DIR / s_rel.lstrip("/")
+            if s_src.is_file():
+                thumb_path = s_src.parent / f"s{idx}_thumb.webp"
+                if not thumb_path.exists() or thumb_path.stat().st_mtime < s_src.stat().st_mtime:
+                    with Image.open(s_src) as im:
+                        im_conv = im.convert("RGBA") if im.mode in ("RGBA", "LA") else im.convert("RGB")
+                        w, h = im_conv.size
+                        if h > 420:
+                            new_w = max(1, int(round(w * (420.0 / h))))
+                            im_conv = im_conv.resize((new_w, 420), Image.Resampling.LANCZOS)
+                        im_conv.save(thumb_path, "WEBP", quality=80, method=5)
+                if slug in spotlight_slugs:
+                    orig_spot_ss_bytes += s_src.stat().st_size
+                    opt_spot_ss_bytes += thumb_path.stat().st_size
+                thumbs.append(f"/assets/apps/{slug}/s{idx}_thumb.webp")
+            else:
+                thumbs.append(s_rel)
+        app["screenshot_thumbs"] = thumbs
+
+    return {
+        "orig_icons": orig_icon_bytes,
+        "opt_icons": opt_icon_bytes,
+        "orig_spotlight_ss": orig_spot_ss_bytes,
+        "opt_spotlight_ss": opt_spot_ss_bytes,
+    }
 
 
 def render_layout(
@@ -136,13 +163,13 @@ def render_layout(
     active_nav: str,
     body_html: str,
     studio: dict[str, Any],
-    constellation_html: str,
     og_image: str = "/icon.png",
+    extra_body_end: str = "",
 ) -> str:
     full_title = (
         f"{title} — Fapesoft"
         if title != "Fapesoft"
-        else "Fapesoft — Indie Mobile App & Game Studio"
+        else "Fapesoft — Indie Arcade & Chaos Mobile Studio"
     )
     canonical_url = f"{SITE_URL}{canonical_path}"
     og_image_url = f"{SITE_URL}{og_image}" if og_image.startswith("/") else og_image
@@ -175,22 +202,34 @@ def render_layout(
   <meta property="og:url" content="{esc(canonical_url)}" />
   <meta property="og:image" content="{esc(og_image_url)}" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#070b14" />
+  <meta name="theme-color" content="#05060b" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/style.css" />
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-{constellation_html}
-  <div class="cursor-spotlight" id="cursorSpotlight" aria-hidden="true"></div>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+  </div>
+  <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="blackhole-vortex" id="blackholeVortex" aria-hidden="true"></div>
+  <div class="hack-overlay" id="hackOverlay" aria-hidden="true">
+    <div class="hack-box">
+      <div class="hack-kicker notranslate" translate="no">&#9888;&#65039; CRITICAL BREACH // PORT 8000 // POTASSIUM OVERFLOW</div>
+      <h2 class="hack-title notranslate" translate="no">SYSTEM HIJACKED BY A SENTIENT BANANA</h2>
+      <p class="hack-sub">Just kidding. Your PC is 100% fine &mdash; go download our apps instead!</p>
+    </div>
+  </div>
   <div id="google_translate_element" class="skiptranslate" aria-hidden="true"></div>
 
   <header class="site-header" id="siteHeader">
     <div class="container nav-inner">
-      <a href="/" class="brand notranslate" translate="no" aria-label="Fapesoft Home">
+      <a href="/" class="brand notranslate" id="brandLogo" translate="no" aria-label="Fapesoft Home">
         <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" />
         <span>Fapesoft</span>
       </a>
@@ -215,6 +254,10 @@ def render_layout(
       </div>
 
       <div class="nav-right-controls">
+        <button type="button" id="sfxToggle" class="sfx-btn notranslate" translate="no" aria-pressed="true" title="Toggle Arcade Sound Effects">
+          <span id="sfxIcon" aria-hidden="true">&#128266;</span><span class="sfx-label" id="sfxLabel">SFX ON</span>
+        </button>
+
         <div class="lang-picker notranslate" translate="no">
           <span class="lang-globe" aria-hidden="true">&#127760;</span>
           <select id="langSelect" class="lang-select" aria-label="Select Language">
@@ -237,6 +280,32 @@ def render_layout(
     </div>
   </header>
 
+  <div class="chaos-status-bar" id="chaosStatusBar">
+    <button type="button" id="exitOverdriveBtn" class="chaos-pill notranslate" translate="no">&#9889; EXIT OVERDRIVE</button>
+    <button type="button" id="restoreGravityBtn" class="chaos-pill chaos-pill-gravity notranslate" translate="no">&#129522; RESTORE GRAVITY</button>
+  </div>
+
+  <div class="achievement-toast" id="achievementToast" role="status" aria-live="polite">
+    <div class="achievement-icon" aria-hidden="true">&#127942;</div>
+    <div>
+      <div class="achievement-label notranslate" translate="no">SECRET ACHIEVEMENT UNLOCKED</div>
+      <div class="achievement-title notranslate" translate="no">SUPREME BANANA OVERLORD</div>
+    </div>
+  </div>
+
+  <div class="roast-toast" id="roastToast" role="status" aria-live="polite">
+    <div class="roast-top">
+      <img id="roastIcon" src="/icon.png" alt="App mascot" class="roast-icon" width="48" height="48" />
+      <div class="roast-meta">
+        <span class="roast-badge notranslate" id="roastBadge" translate="no">LIVE TRANSMISSION</span>
+        <div class="roast-app-name" id="roastAppName">Fapesoft</div>
+      </div>
+      <button type="button" class="roast-close" id="roastClose" aria-label="Close message">&times;</button>
+    </div>
+    <p class="roast-msg" id="roastMsg"></p>
+    <a href="/app/" id="roastLink" class="btn btn-primary btn-sm">Open App &rarr;</a>
+  </div>
+
   <main>
 {body_html}
   </main>
@@ -251,7 +320,7 @@ def render_layout(
             <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" />
             <span>Fapesoft</span>
           </a>
-          <p>Independent mobile app &amp; game studio by <span class="notranslate" translate="no">Francesco Pelanda</span> (Italy). Building playful party games, brain teasers, AI entertainment, soundboards, and everyday utilities for <span class="notranslate" translate="no">Android &amp; iOS</span>.</p>
+          <p>Independent mobile app &amp; game studio by <span class="notranslate" translate="no">Francesco Pelanda</span> (Italy). Building playful party games, brain teasers, AI entertainment, soundboards, and zero-boring utilities for <span class="notranslate" translate="no">Android &amp; iOS</span>.</p>
         </div>
 
         <div class="footer-col">
@@ -289,11 +358,11 @@ def render_layout(
 
       <div class="footer-bottom">
         <span>&copy; {year} <span class="notranslate" translate="no">Fapesoft</span> &mdash; <span class="notranslate" translate="no">Francesco Pelanda</span>. All rights reserved.</span>
-        <span class="notranslate" translate="no">Android &amp; iOS Indie Studio &middot; Italy</span>
+        <span class="notranslate" translate="no">Indie Arcade &amp; Chaos Studio &middot; Italy</span>
       </div>
     </div>
   </footer>
-
+{extra_body_end}
   <script src="/assets/js/site.js" defer></script>
 </body>
 </html>
@@ -312,11 +381,13 @@ def render_badges(app: dict[str, Any], include_count: bool = False) -> str:
         rtxt = f'{app["rating"]:.1f}'
         if include_count and app.get("ratings_count"):
             rtxt += f' ({app["ratings_count"]:,})'
-        badges.append(f'<span class="badge badge-rating notranslate" translate="no">{SVG_STAR} {rtxt}</span>')
+        badges.append(
+            f'<span class="badge badge-rating notranslate" translate="no">{SVG_STAR} {rtxt}</span>'
+        )
     return "".join(badges)
 
 
-def render_app_card(app: dict[str, Any], reveal: bool = True) -> str:
+def render_app_card(app: dict[str, Any]) -> str:
     platforms = app.get("platforms", [])
     plat_attr = ",".join(platforms)
     group = app.get("filter_group", "entertainment_utilities")
@@ -347,11 +418,11 @@ def render_app_card(app: dict[str, Any], reveal: bool = True) -> str:
         )
 
     app_url = f"/app/{app['slug']}/"
-    cls = "app-card reveal" if reveal else "app-card"
-    return f"""        <article class="{cls}" data-platforms="{esc(plat_attr)}" data-group="{esc(group)}" data-search="{esc(search_blob)}">
+    icon_src = app.get("icon_sm") or app["icon"]
+    return f"""        <article class="app-card" data-platforms="{esc(plat_attr)}" data-group="{esc(group)}" data-search="{esc(search_blob)}">
           <div class="app-card-top">
             <a href="{esc(app_url)}" class="app-icon-link">
-              <img src="{esc(app['icon'])}" alt="{esc(app['title'])} icon" class="app-icon" width="68" height="68" loading="lazy" />
+              <img src="{esc(icon_src)}" alt="{esc(app['title'])} icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="{esc(app_url)}">{esc(app['title'])}</a></h3>
@@ -366,6 +437,119 @@ def render_app_card(app: dict[str, Any], reveal: bool = True) -> str:
         </article>"""
 
 
+def render_hazard_ticker(total_count: int) -> str:
+    phrase = (
+        f"&#9889; {total_count} LIVE APPS &amp; GAMES &bull; PRANK SOUNDBOARDS &bull; "
+        "SAVAGE AI ROASTS &bull; PARTY DILEMMAS &bull; BRAIN PUZZLES &bull; "
+        "CERTIFIED ZERO BORING SOFTWARE &#9889;"
+    )
+    chunks = f'<span class="hazard-tape-chunk">{phrase}</span>' * 6
+    return f"""    <div class="hazard-tape-wrap auto-pause-strip notranslate" translate="no" aria-hidden="true">
+      <div class="hazard-tape-track">
+        {chunks}
+      </div>
+    </div>"""
+
+
+def render_chaos_lab_section() -> str:
+    return """    <section class="chaos-lab-section" id="chaosLab">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">&#128377;&#65039; Interactive Playground</span>
+            <h2 class="notranslate" translate="no">&#128377;&#65039; LIVE CHAOS LAB &mdash; TEST YOUR FATE RIGHT NOW</h2>
+            <p>Play live mini-demos straight from our flagship apps in 1 click &mdash; zero installs required.</p>
+          </div>
+        </div>
+
+        <div class="chaos-lab-grid">
+          <!-- Widget 1: YES OR NO Instant Dilemma Machine -->
+          <div class="lab-widget">
+            <div class="lab-head">
+              <h3 class="lab-title">&#9878;&#65039; YES OR NO &mdash; Instant Dilemma</h3>
+              <span class="lab-badge">LIVE VOTE</span>
+            </div>
+            <div class="lab-screen">
+              <p class="lab-prompt" id="dilemmaQuestion">Would you give up music forever in exchange for $5,000,000?</p>
+              <div class="lab-result-bar-wrap" id="dilemmaResultWrap">
+                <div class="lab-progress"><div class="lab-progress-fill" id="dilemmaBar"></div></div>
+                <p class="lab-result-text" id="dilemmaResultText"></p>
+              </div>
+            </div>
+            <div class="lab-btn-row">
+              <button type="button" class="btn btn-yes btn-sm" id="dilemmaYes">YES</button>
+              <button type="button" class="btn btn-no btn-sm" id="dilemmaNo">NO</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="dilemmaNext">Next Dilemma &#8635;</button>
+            </div>
+            <div class="lab-foot">
+              <span class="muted-note">Powered by Yes or No</span>
+              <a href="/app/yes_or_no/">Play Full App &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Widget 2: BANANA DNA BIOMETRIC SCANNER -->
+          <div class="lab-widget lab-widget-lime">
+            <div class="lab-head">
+              <h3 class="lab-title">&#127820; BANANA DNA BIOMETRIC SCANNER</h3>
+              <span class="lab-badge">LAB v4.2</span>
+            </div>
+            <div class="lab-screen">
+              <button type="button" class="banana-pad" id="bananaScanBtn">
+                <span aria-hidden="true">&#129708;</span>
+                <span id="bananaPadText">CLICK / HOLD TO SCAN YOUR POTASSIUM DNA</span>
+              </button>
+              <div class="lab-result-bar-wrap" id="bananaResultWrap">
+                <div class="lab-progress"><div class="lab-progress-fill" id="bananaBar"></div></div>
+                <p class="lab-result-text" id="bananaResultText"></p>
+              </div>
+            </div>
+            <div class="lab-foot">
+              <span class="muted-note">100% scientifically questionable</span>
+              <a href="/app/are_you_a_banana/">Open Are you a banana? &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Widget 3: DRAMA & AURA ROAST DISPENSER -->
+          <div class="lab-widget lab-widget-pink">
+            <div class="lab-head">
+              <h3 class="lab-title">&#128293; DRAMA &amp; AURA ROAST DISPENSER</h3>
+              <span class="lab-badge">SAVAGE AI</span>
+            </div>
+            <div class="lab-screen" id="truthScreen">
+              <span class="aura-score-pill notranslate" translate="no" id="truthBadge">READY FOR EMOTIONAL DAMAGE</span>
+              <p class="lab-prompt" id="truthQuote">Hit the button below for an unfiltered Drama Dose quote or a ruthless Aura Scan verdict.</p>
+            </div>
+            <div class="lab-btn-row">
+              <button type="button" class="btn btn-slot btn-sm" id="truthBombBtn" style="flex:1;">&#128163; DROP A TRUTH BOMB</button>
+            </div>
+            <div class="lab-foot">
+              <span class="muted-note" id="truthSourceLabel">Drama Dose &amp; Aura Scan</span>
+              <a href="/app/drama_dose/" id="truthAppLink">Open Drama Dose &rarr;</a>
+            </div>
+          </div>
+
+          <!-- Widget 4: PRANK DJ SOUNDBOARD MINI-PAD -->
+          <div class="lab-widget lab-widget-violet">
+            <div class="lab-head">
+              <h3 class="lab-title">&#128168; PRANK DJ SOUNDBOARD MINI-PAD</h3>
+              <span class="lab-badge">WEB AUDIO</span>
+            </div>
+            <div class="dj-pad-grid">
+              <button type="button" class="dj-pad notranslate" translate="no" data-sfx="fart">&#128168; 8-BIT FART</button>
+              <button type="button" class="dj-pad notranslate" translate="no" data-sfx="airhorn">&#128226; MEGA AIR HORN</button>
+              <button type="button" class="dj-pad notranslate" translate="no" data-sfx="gasp">&#128561; CROWD GASP</button>
+              <button type="button" class="dj-pad notranslate" translate="no" data-sfx="boing">&#129313; CLOWN BOING</button>
+            </div>
+            <div class="lab-foot">
+              <span class="muted-note">Instant Web Audio synth pads</span>
+              <a href="/app/fart_sounds/">Open Fart Soundboard &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+
 def render_marquee(apps: list[dict[str, Any]]) -> str:
     mid = max(1, len(apps) // 2)
     row1 = apps[:mid]
@@ -375,9 +559,10 @@ def render_marquee(apps: list[dict[str, Any]]) -> str:
         seq = items + items
         out = []
         for a in seq:
+            icon_src = a.get("icon_sm") or a["icon"]
             out.append(
                 f'<a href="/app/{esc(a["slug"])}/" class="marquee-chip" title="{esc(a["title"])}">'
-                f'<img src="{esc(a["icon"])}" alt="{esc(a["title"])}" width="44" height="44" loading="lazy" />'
+                f'<img src="{esc(icon_src)}" alt="{esc(a["title"])}" width="42" height="42" loading="lazy" decoding="async" />'
                 f'<span class="marquee-chip-text">'
                 f'<span class="marquee-chip-title">{esc(a["title"])}</span>'
                 f'<span class="marquee-chip-cat">{esc(a.get("category", "App"))}</span>'
@@ -385,7 +570,7 @@ def render_marquee(apps: list[dict[str, Any]]) -> str:
             )
         return "\n".join(out)
 
-    return f"""    <section class="marquee-section" aria-label="Fapesoft app showcase">
+    return f"""    <section class="marquee-section auto-pause-strip" aria-label="Fapesoft app showcase">
       <div class="marquee-shell">
         <div class="marquee-row dir-left">
 {render_chips(row1)}
@@ -405,18 +590,20 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
         if not app:
             continue
         app_url = f"/app/{app['slug']}/"
-        all_shots = app.get("screenshots") or []
+        all_hd = app.get("screenshots") or []
+        all_thumbs = app.get("screenshot_thumbs") or all_hd
         shot_frames = "\n".join(
             f'                <div class="mini-phone-frame">'
-            f'<img src="{esc(s)}" alt="{esc(app["title"])} screenshot {idx}" loading="lazy" />'
+            f'<img src="{esc(thumb)}" data-full-src="{esc(hd)}" '
+            f'alt="{esc(app["title"])} screenshot {idx}" loading="lazy" decoding="async" />'
             f"</div>"
-            for idx, s in enumerate(all_shots, 1)
+            for idx, (thumb, hd) in enumerate(zip(all_thumbs, all_hd), 1)
         )
         carousel_html = ""
-        if all_shots:
+        if all_hd:
             carousel_html = f"""          <div class="spotlight-carousel-wrap" data-gallery-title="{esc(app['title'])}">
             <div class="spotlight-carousel-bar">
-              <span class="shots-badge" data-shots-count="{len(all_shots)}">{len(all_shots)} shots</span>
+              <span class="shots-badge" data-shots-count="{len(all_hd)}">{len(all_hd)} shots</span>
               <div class="spotlight-nav-group">
                 <button type="button" class="spotlight-nav-btn spotlight-nav-prev" aria-label="Previous {esc(app['title'])} screenshots">&larr;</button>
                 <button type="button" class="spotlight-nav-btn spotlight-nav-next" aria-label="Next {esc(app['title'])} screenshots">&rarr;</button>
@@ -438,12 +625,13 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
                 f'<a href="{esc(app["app_store_url"])}" target="_blank" rel="noopener noreferrer" '
                 f'class="btn btn-store btn-store-ios btn-sm notranslate" translate="no">{SVG_APPLE}<span>App Store</span></a>'
             )
+        icon_src = app.get("icon_sm") or app["icon"]
         cards.append(
-            f"""        <article class="spotlight-card reveal">
+            f"""        <article class="spotlight-card">
           <div>
             <div class="spotlight-top">
               <a href="{esc(app_url)}">
-                <img src="{esc(app['icon'])}" alt="{esc(app['title'])} icon" class="spotlight-icon" width="78" height="78" loading="lazy" />
+                <img src="{esc(icon_src)}" alt="{esc(app['title'])} icon" class="spotlight-icon" width="78" height="78" loading="lazy" decoding="async" />
               </a>
               <div>
                 <span class="spotlight-tag">{esc(tagline)}</span>
@@ -469,7 +657,7 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
           <div>
             <span class="eyebrow" data-i18n="spot_badge">Featured Spotlight</span>
             <h2 data-i18n="spot_title">Flagship Picks from the Studio</h2>
-            <p data-i18n="spot_sub">Four standout experiences loved across Android and iOS &mdash; from AI roasts and daily quotes to soundboards and party quizzes.</p>
+            <p data-i18n="spot_sub">Four standout hits across Android &amp; iOS &mdash; Drama Dose, Yes or No, Are you a banana?, and Fart Sounds.</p>
           </div>
         </div>
         <div class="spotlight-grid">
@@ -495,31 +683,40 @@ def render_filter_toolbar(total_count: int) -> str:
       </div>"""
 
 
+def render_embedded_apps_json(apps: list[dict[str, Any]]) -> str:
+    mini = [
+        {
+            "slug": a["slug"],
+            "title": a["title"],
+            "cat": a.get("category", "App"),
+            "icon": a.get("icon_sm") or a["icon"],
+            "play": a.get("play_store_url"),
+            "ios": a.get("app_store_url"),
+        }
+        for a in apps
+    ]
+    payload = json.dumps(mini, ensure_ascii=False).replace("</", "<\\/")
+    return f'  <script id="fapesoftAppsData" type="application/json">{payload}</script>\n'
+
+
 def build_home_page(
-    apps: list[dict[str, Any]],
-    studio: dict[str, Any],
-    counts: dict[str, int],
-    constellation_html: str,
+    apps: list[dict[str, Any]], studio: dict[str, Any], counts: dict[str, int]
 ) -> None:
-    cards_html = "\n".join(render_app_card(a, reveal=True) for a in apps)
+    cards_html = "\n".join(render_app_card(a) for a in apps)
     gp_total = counts.get("google_play_total", counts["android_and_ios"] + counts["android_only"])
     ios_total = counts.get("app_store_total", counts["android_and_ios"] + counts["ios_only"])
 
     body = f"""    <section class="hero">
       <div class="container">
         <div class="hero-card">
-          <div class="hero-aurora" aria-hidden="true">
-            <div class="aurora-blob aurora-1"></div>
-            <div class="aurora-blob aurora-2"></div>
-            <div class="aurora-blob aurora-3"></div>
-          </div>
+          <div class="hero-mesh" aria-hidden="true"></div>
           <div class="hero-laser-grid" aria-hidden="true"></div>
-          <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
 
           <div class="hero-content">
-            <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> <span data-i18n="hero_badge">Indie App &amp; Game Studio</span></span>
-            <h1><span data-i18n="hero_title_pre">Playful Games &amp; Smart Apps Crafted by</span> <span class="gradient-text notranslate" translate="no">Fapesoft</span></h1>
-            <p class="hero-lead" data-i18n="hero_lead">Founded by Francesco Pelanda in Italy &mdash; crafting viral party games, mind-bending puzzles, AI-powered entertainment, hilarious soundboards, and fast everyday utilities for Android &amp; iOS.</p>
+            <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> <span data-i18n="hero_badge">Indie Arcade &amp; Chaos Studio</span></span>
+            <h1><span data-i18n="hero_title_pre">Playful Games &amp; Chaotic Apps Crafted by</span> <span class="glitch-word notranslate" translate="no" data-text="Fapesoft" id="heroGlitch">Fapesoft</span></h1>
+            <p class="hero-lead" data-i18n="hero_lead">Founded by Francesco Pelanda in Italy &mdash; crafting viral party games, mind-bending puzzles, savage AI roasts, hilarious soundboards, and zero-boring utilities for Android &amp; iOS.</p>
+
             <div class="hero-actions">
               <a href="#catalog" class="btn btn-primary" data-i18n="hero_explore">Explore Live Apps</a>
               <a href="{esc(studio['play_store_developer_url'])}" target="_blank" rel="noopener noreferrer" class="btn btn-store btn-store-play notranslate" translate="no">
@@ -529,6 +726,18 @@ def build_home_page(
                 {SVG_APPLE}<span>App Store ({ios_total})</span>
               </a>
             </div>
+
+            <div class="hero-arcade-bar">
+              <button type="button" id="chaosBtn" class="btn btn-chaos notranslate" translate="no">
+                <span>&#9888;&#65039; DO NOT PRESS</span>
+                <span class="chaos-count-badge" id="chaosCount">0</span>
+              </button>
+              <span class="combo-meter notranslate" id="comboMeter" translate="no">COMBO x2</span>
+              <button type="button" id="slotOpenBtn" class="btn btn-slot notranslate" translate="no">
+                <span>&#127920; FEELING LUCKY? SPIN AN APP</span>
+              </button>
+            </div>
+
             <div class="hero-stats">
               <div class="stat-item">
                 <span class="stat-value notranslate" translate="no" data-count-to="{counts['total_unique']}">{counts['total_unique']}</span>
@@ -547,6 +756,10 @@ def build_home_page(
         </div>
       </div>
     </section>
+
+{render_hazard_ticker(counts['total_unique'])}
+
+{render_chaos_lab_section()}
 
 {render_marquee(apps)}
 
@@ -576,7 +789,7 @@ def build_home_page(
     <section class="section" id="about">
       <div class="container">
         <div class="about-grid">
-          <div class="about-card reveal">
+          <div class="about-card">
             <span class="eyebrow" data-i18n="about_badge">About Fapesoft</span>
             <h2 data-i18n="about_title">Built for fun, speed, and everyday usefulness</h2>
             <p><span class="notranslate" translate="no">Fapesoft</span> is an independent mobile studio led by <strong class="notranslate" translate="no">Francesco Pelanda</strong> in Italy. What started as a passion for building creative worlds and playful mobile experiments has grown into a {counts['total_unique']}-app catalog spanning party games, brain teasers, AI entertainment, soundboards, and lightweight utilities.</p>
@@ -588,15 +801,15 @@ def build_home_page(
           </div>
 
           <div class="pillars">
-            <div class="pillar-item reveal">
+            <div class="pillar-item">
               <h3>Party Games &amp; Brain Teasers</h3>
               <p>Social dilemmas, viral quizzes, and IQ challenges built for quick sessions solo or with friends.</p>
             </div>
-            <div class="pillar-item reveal">
+            <div class="pillar-item">
               <h3>Creative AI &amp; Soundboards</h3>
               <p>Playful AI-powered roasts, daily quotes, and iconic sound effects designed purely to spark laughs.</p>
             </div>
-            <div class="pillar-item reveal">
+            <div class="pillar-item">
               <h3>Clean Everyday Utilities</h3>
               <p>Fast QR scanners, link wallets, countdown timers, trackers, and checklists with zero bloat.</p>
             </div>
@@ -605,24 +818,23 @@ def build_home_page(
       </div>
     </section>
 
-{LIGHTBOX_MODAL_HTML}"""
+{LIGHTBOX_MODAL_HTML}
+{SLOT_MODAL_HTML}"""
 
     html_out = render_layout(
         title="Fapesoft",
-        meta_desc="Fapesoft is an indie mobile app and game studio by Francesco Pelanda. Discover our Android and iOS games, AI entertainment apps, soundboards, and utilities.",
+        meta_desc="Fapesoft is an indie arcade mobile app and game studio by Francesco Pelanda. Discover our Android and iOS games, AI entertainment apps, soundboards, and utilities.",
         canonical_path="/",
         active_nav="home",
         body_html=body,
         studio=studio,
-        constellation_html=constellation_html,
+        extra_body_end=render_embedded_apps_json(apps),
     )
     write_page("index.html", html_out)
 
 
-def build_catalog_page(
-    apps: list[dict[str, Any]], studio: dict[str, Any], constellation_html: str
-) -> None:
-    cards_html = "\n".join(render_app_card(a, reveal=True) for a in apps)
+def build_catalog_page(apps: list[dict[str, Any]], studio: dict[str, Any]) -> None:
+    cards_html = "\n".join(render_app_card(a) for a in apps)
     body = f"""    <section class="page-banner">
       <div class="container">
         <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Official Store Catalog</span>
@@ -651,7 +863,7 @@ def build_catalog_page(
         active_nav="apps",
         body_html=body,
         studio=studio,
-        constellation_html=constellation_html,
+        extra_body_end=render_embedded_apps_json(apps),
     )
     write_page("app/index.html", html_out)
 
@@ -678,10 +890,7 @@ def select_related_apps(
 
 
 def build_app_detail_page(
-    app: dict[str, Any],
-    all_apps: list[dict[str, Any]],
-    studio: dict[str, Any],
-    constellation_html: str,
+    app: dict[str, Any], all_apps: list[dict[str, Any]], studio: dict[str, Any]
 ) -> None:
     slug = app["slug"]
     platforms = app.get("platforms", [])
@@ -703,11 +912,11 @@ def build_app_detail_page(
     if screenshots:
         items = "\n".join(
             f'            <div class="screenshot-item">'
-            f'<img src="{esc(s)}" alt="{esc(app["title"])} screenshot {idx}" loading="lazy" />'
+            f'<img src="{esc(s)}" data-full-src="{esc(s)}" alt="{esc(app["title"])} screenshot {idx}" loading="lazy" decoding="async" />'
             f"</div>"
             for idx, s in enumerate(screenshots, 1)
         )
-        gallery_html = f"""      <section class="gallery-section reveal" aria-label="App screenshots">
+        gallery_html = f"""      <section class="gallery-section" aria-label="App screenshots">
         <div class="gallery-header">
           <h2 data-i18n="detail_screenshots">Screenshots</h2>
           <span class="gallery-hint" data-i18n="detail_hint">Drag to scroll &middot; Click any screenshot to zoom</span>
@@ -746,7 +955,7 @@ def build_app_detail_page(
     terms_url = app.get("terms_url") or "/terms-conditions/"
 
     related = select_related_apps(app, all_apps, limit=4)
-    related_cards = "\n".join(render_app_card(r, reveal=True) for r in related)
+    related_cards = "\n".join(render_app_card(r) for r in related)
 
     body = f"""    <div class="container" style="padding-bottom: 64px;">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -756,8 +965,7 @@ def build_app_detail_page(
       </nav>
 
       <section class="app-hero-detail">
-        <div class="app-hero-ambient" style="background-image: url('{esc(app['icon'])}');" aria-hidden="true"></div>
-        <img src="{esc(app['icon'])}" alt="{esc(app['title'])} icon" class="app-hero-icon" width="116" height="116" />
+        <img src="{esc(app['icon'])}" alt="{esc(app['title'])} icon" class="app-hero-icon" width="112" height="112" decoding="async" />
         <div class="app-hero-info">
           <div class="badges-row" style="margin-bottom: 10px;">{render_badges(app, include_count=True)}</div>
           <h1>{esc(app['title'])}</h1>
@@ -771,14 +979,14 @@ def build_app_detail_page(
 {gallery_html}
 
       <div class="detail-layout">
-        <section class="detail-card reveal">
+        <section class="detail-card">
           <h2 data-i18n="detail_about">About this app</h2>
           <div class="app-full-desc">
             {format_description_html(app.get('description', ''))}
           </div>
         </section>
 
-        <aside class="detail-card reveal">
+        <aside class="detail-card">
           <h2 data-i18n="detail_info">App Details</h2>
           <ul class="info-list">
 {info_list_html}
@@ -817,13 +1025,12 @@ def build_app_detail_page(
         active_nav="apps",
         body_html=body,
         studio=studio,
-        constellation_html=constellation_html,
         og_image=og_img,
     )
     write_page(f"app/{slug}/index.html", html_out)
 
 
-def build_contact_page(studio: dict[str, Any], constellation_html: str) -> None:
+def build_contact_page(studio: dict[str, Any]) -> None:
     email = studio["email"]
     gp_secondary = studio.get(
         "play_store_secondary_url",
@@ -840,7 +1047,7 @@ def build_contact_page(studio: dict[str, Any], constellation_html: str) -> None:
     <section class="section" style="padding-top: 12px;">
       <div class="container">
         <div class="contact-grid">
-          <div class="contact-card reveal">
+          <div class="contact-card">
             <h2>Official Email</h2>
             <p>For app support, feedback, press, or legal inquiries, write directly to <span class="notranslate" translate="no">Francesco Pelanda / Fapesoft</span>:</p>
             <p><a href="mailto:{esc(email)}" class="notranslate" translate="no" style="font-size: 1.05rem; font-weight: 700;">{esc(email)}</a></p>
@@ -850,7 +1057,7 @@ def build_contact_page(studio: dict[str, Any], constellation_html: str) -> None:
             </div>
           </div>
 
-          <div class="contact-card reveal">
+          <div class="contact-card">
             <h2>Account &amp; Data Requests</h2>
             <p>Manage your privacy rights directly via our dedicated self-service request forms:</p>
             <div style="display: grid; gap: 9px; margin-top: 6px;">
@@ -860,7 +1067,7 @@ def build_contact_page(studio: dict[str, Any], constellation_html: str) -> None:
             </div>
           </div>
 
-          <div class="contact-card reveal">
+          <div class="contact-card">
             <h2>Official Store Profiles</h2>
             <p>Download all live Fapesoft apps and leave reviews directly on Google Play and the Apple App Store:</p>
             <div style="display: grid; gap: 9px; margin-top: 6px;">
@@ -880,7 +1087,6 @@ def build_contact_page(studio: dict[str, Any], constellation_html: str) -> None:
         active_nav="contact",
         body_html=body,
         studio=studio,
-        constellation_html=constellation_html,
     )
     write_page("contact/index.html", html_out)
 
@@ -893,7 +1099,6 @@ def build_legal_page(
     meta_desc: str,
     inner_html: str,
     studio: dict[str, Any],
-    constellation_html: str,
 ) -> None:
     body = f"""    <section class="page-banner">
       <div class="container" style="max-width: 880px;">
@@ -915,14 +1120,11 @@ def build_legal_page(
         active_nav="privacy",
         body_html=body,
         studio=studio,
-        constellation_html=constellation_html,
     )
     write_page(f"{dir_name}/index.html", html_out)
 
 
-def build_netlify_form_page(
-    spec: dict[str, Any], studio: dict[str, Any], constellation_html: str
-) -> None:
+def build_netlify_form_page(spec: dict[str, Any], studio: dict[str, Any]) -> None:
     fields_html = []
     for f in spec["fields"]:
         cls = "form-group" if f.get("half") else "form-group full"
@@ -980,12 +1182,11 @@ def build_netlify_form_page(
         active_nav="privacy",
         body_html=body,
         studio=studio,
-        constellation_html=constellation_html,
     )
     write_page(f"{spec['dir']}/index.html", html_out)
 
 
-def build_404_page(studio: dict[str, Any], constellation_html: str) -> None:
+def build_404_page(studio: dict[str, Any]) -> None:
     body = """    <section class="error-wrap">
       <p class="error-code gradient-text notranslate" translate="no">404</p>
       <h1>Page not found</h1>
@@ -1003,7 +1204,6 @@ def build_404_page(studio: dict[str, Any], constellation_html: str) -> None:
         active_nav="",
         body_html=body,
         studio=studio,
-        constellation_html=constellation_html,
     )
     write_page("404.html", html_out)
 
@@ -1101,19 +1301,26 @@ def main() -> None:
     counts = data["counts"]
     legacy_slugs = data.get("legacy_app_slugs", [])
 
-    constellation_html = render_floating_constellation(apps)
+    img_stats = generate_webp_thumbnails(apps)
+    orig_total = img_stats["orig_icons"] + img_stats["orig_spotlight_ss"]
+    opt_total = img_stats["opt_icons"] + img_stats["opt_spotlight_ss"]
+    saved_pct = ((orig_total - opt_total) / orig_total * 100.0) if orig_total else 0.0
+    print(
+        f"[WebP] Homepage images: {orig_total / 1024 / 1024:.2f} MB HD -> "
+        f"{opt_total / 1024 / 1024:.2f} MB WebP ({saved_pct:.1f}% lighter!)"
+    )
 
     app_root = ROOT_DIR / "app"
     if app_root.exists():
         shutil.rmtree(app_root)
     app_root.mkdir(parents=True, exist_ok=True)
 
-    build_home_page(apps, studio, counts, constellation_html)
-    build_catalog_page(apps, studio, constellation_html)
+    build_home_page(apps, studio, counts)
+    build_catalog_page(apps, studio)
     for app in apps:
-        build_app_detail_page(app, apps, studio, constellation_html)
-    build_contact_page(studio, constellation_html)
-    build_404_page(studio, constellation_html)
+        build_app_detail_page(app, apps, studio)
+    build_contact_page(studio)
+    build_404_page(studio)
 
     build_legal_page(
         dir_name="privacy-policy",
@@ -1122,7 +1329,6 @@ def main() -> None:
         meta_desc="Official Fapesoft Privacy Policy (2026) for Android and iOS apps covering Google AdMob, Meta Audience Network, AppLovin, Firebase, GDPR, ATT, and data deletion.",
         inner_html=legal_content.GENERAL_PRIVACY_HTML,
         studio=studio,
-        constellation_html=constellation_html,
     )
     build_legal_page(
         dir_name="privacy-policyv2",
@@ -1131,7 +1337,6 @@ def main() -> None:
         meta_desc="Official Fapesoft Privacy Policy (2026) for Android and iOS apps covering Google AdMob, Meta Audience Network, AppLovin, Firebase, GDPR, ATT, and data deletion.",
         inner_html=legal_content.GENERAL_PRIVACY_HTML,
         studio=studio,
-        constellation_html=constellation_html,
     )
     build_legal_page(
         dir_name="terms-conditions",
@@ -1140,7 +1345,6 @@ def main() -> None:
         meta_desc="Official Terms & Conditions (2026) for all Fapesoft mobile applications and games on Google Play and Apple App Store.",
         inner_html=legal_content.GENERAL_TERMS_HTML,
         studio=studio,
-        constellation_html=constellation_html,
     )
     build_legal_page(
         dir_name="privacy-policy-aurascan",
@@ -1149,7 +1353,6 @@ def main() -> None:
         meta_desc="Official Privacy Policy for Aura Scan: AI Roast & Prank by Fapesoft, including AI image processing disclosures.",
         inner_html=legal_content.AURASCAN_PRIVACY_HTML,
         studio=studio,
-        constellation_html=constellation_html,
     )
     build_legal_page(
         dir_name="terms-conditions-aurascan",
@@ -1158,24 +1361,20 @@ def main() -> None:
         meta_desc="Official Terms & Conditions for Aura Scan: AI Roast & Prank by Fapesoft, including AI humor and user consent clauses.",
         inner_html=legal_content.AURASCAN_TERMS_HTML,
         studio=studio,
-        constellation_html=constellation_html,
     )
 
     for form_spec in legal_content.NETLIFY_FORMS_PAGES:
-        build_netlify_form_page(form_spec, studio, constellation_html)
+        build_netlify_form_page(form_spec, studio)
 
     build_sitemap(apps)
     build_redirects(apps, legacy_slugs)
 
     ads_path = ROOT_DIR / "app-ads.txt"
-    if not ads_path.exists():
-        print("[WARNING] app-ads.txt is missing!", file=sys.stderr)
-    else:
-        ads_lines = ads_path.read_text(encoding="utf-8").splitlines()
-        print(f"[OK] app-ads.txt untouched ({len(ads_lines)} lines)")
+    if ads_path.exists():
+        print(f"[OK] app-ads.txt untouched ({len(ads_path.read_text(encoding='utf-8').splitlines())} lines)")
 
     print(
-        f"[DONE] Built Fapesoft Final 2026 site "
+        f"[DONE] Built Phase 6 Fapesoft site "
         f"({len(apps)} app pages + core + 8 legal/form pages + sitemap + _redirects)."
     )
 
