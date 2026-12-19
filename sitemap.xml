@@ -1,234 +1,203 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-  xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  
-  <url>
-    <loc>https://fapesoft.com/app/</loc>
-    <lastmod>2024-02-15T11:22:16+06:00</lastmod>
-  </url>
-  
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://fapesoft.com/</loc>
-    <lastmod>2024-02-15T11:22:16+06:00</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <priority>1.0</priority>
   </url>
-  
   <url>
-    <loc>https://fapesoft.com/app/primebrain/</loc>
-    <lastmod>2024-02-15T11:22:16+06:00</lastmod>
+    <loc>https://fapesoft.com/app/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.9</priority>
   </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/qr_code/</loc>
-    <lastmod>2020-05-25T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/sushi_memo/</loc>
-    <lastmod>2020-05-25T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/100&#43;_fart_sound/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-6/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/animal_sound/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-12/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/bird_sounds/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/cat_sounds/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/countdown_timer/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/dog_sounds/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/flashlight/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/flashlight_application/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-9/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-7/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/enemies_from_space/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-1/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/nature_sounds/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/neverdone/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/phone_info/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-10/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/shark_vs_penguin/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/sharky_wallpaper/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/simple_calculator/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-3/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-8/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-4/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-2/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/url_opener/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/blog/post-11/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/would_you_rather/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/app/would_you_rather_categories/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
-  </url>
-  
   <url>
     <loc>https://fapesoft.com/app/yes_or_no/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
   </url>
-  
   <url>
-    <loc>https://fapesoft.com/blog/post-5/</loc>
-    <lastmod>2019-10-17T11:22:16+06:00</lastmod>
+    <loc>https://fapesoft.com/app/are_you_a_banana/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
   </url>
-  
   <url>
-    <loc>https://fapesoft.com/categories/</loc>
+    <loc>https://fapesoft.com/app/neverdone/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
   </url>
-  
+  <url>
+    <loc>https://fapesoft.com/app/url_opener/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/animal_sound/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/countdown_timer/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/weight_loss_tracker/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/drama_dose/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/qr_code/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/rand1/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/100iq/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/brainliant/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/do_it_easily/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/fart_sounds/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/would_you_rather/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/longest_fart_sounds_challenge/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/love_test_calculator/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/fart_sounds_lite/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/aura_scan/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/bird_sounds/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/cash_quiz/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/crowd_sound_effects/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/earnings_statistics/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/endless_air_horn/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/flashlight/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/flashlight_application/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/simple_calculator/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/sushi_memo/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/app/would_you_rather_offline/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.8</priority>
+  </url>
   <url>
     <loc>https://fapesoft.com/contact/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.6</priority>
   </url>
-  
-  <url>
-    <loc>https://fapesoft.com/newsletter-delete/</loc>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/privacy-policy-aurascan/</loc>
-  </url>
-  
   <url>
     <loc>https://fapesoft.com/privacy-policy/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.5</priority>
   </url>
-  
   <url>
     <loc>https://fapesoft.com/privacy-policyv2/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.4</priority>
   </url>
-  
-  <url>
-    <loc>https://fapesoft.com/account-delete/</loc>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/data-delete/</loc>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/tags/</loc>
-  </url>
-  
-  <url>
-    <loc>https://fapesoft.com/terms-conditions-aurascan/</loc>
-  </url>
-  
   <url>
     <loc>https://fapesoft.com/terms-conditions/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.5</priority>
   </url>
-  
+  <url>
+    <loc>https://fapesoft.com/privacy-policy-aurascan/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/terms-conditions-aurascan/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/account-delete/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/data-delete/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://fapesoft.com/newsletter-delete/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <priority>0.4</priority>
+  </url>
 </urlset>

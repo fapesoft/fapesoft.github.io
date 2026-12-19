@@ -1,282 +1,335 @@
 <!DOCTYPE html>
-<html lang="en-us"><head>
-  <meta charset="utf-8">
-  <title>Yes or no</title>
-
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="facebook-domain-verification" content="v6c6bl1l1z9kralnk2p5j9kmfpkze5" />
+  <title>Yes or No: Party Dilemma Game — Fapesoft</title>
+  <meta name="description" content="Hard dilemmas, red flags, social polls &amp; 5 multiplayer party games with friends" />
+  <meta name="author" content="Fapesoft — Francesco Pelanda" />
+  <link rel="canonical" href="https://fapesoft.com/app/yes_or_no/" />
+  <link rel="icon" href="/icon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/icon.png" />
 
-  <!-- mobile responsive meta -->
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <meta name="description" content="Useful apps, games or apps to spend time in a fun and creative way. Trust us, try our apps and let us know what you think">
-  <meta name="author" content="Fapesoft">
-  <meta name="generator" content="Hugo 0.78.2" />
+  <meta property="og:site_name" content="Fapesoft" />
+  <meta property="og:title" content="Yes or No: Party Dilemma Game — Fapesoft" />
+  <meta property="og:description" content="Hard dilemmas, red flags, social polls &amp; 5 multiplayer party games with friends" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://fapesoft.com/app/yes_or_no/" />
+  <meta property="og:image" content="https://fapesoft.com/assets/apps/yes_or_no/s1.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#070b14" />
 
-  <!-- plugins -->
-  
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Droid&#43;Serif:400%7cJosefin&#43;Sans:300,400,600,700 ">
-  
-  <link rel="stylesheet" href="https://fapesoft.com/plugins/bootstrap/bootstrap.min.css ">
-  
-  <link rel="stylesheet" href="https://fapesoft.com/plugins/themefisher-font/themefisher-font.min.css ">
-  
-  <link rel="stylesheet" href="https://fapesoft.com/plugins/slick/slick.min.css ">
-  
-  <link rel="stylesheet" href="https://cdn.snipcart.com/themes/v3.0.26/default/snipcart.css ">
-  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/style.css" />
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-aurora-ribbon bg-aurora-a"></div>
+    <div class="bg-aurora-ribbon bg-aurora-b"></div>
+    <div class="bg-aurora-ribbon bg-aurora-c"></div>
+  </div>
+  <div class="floating-constellation" id="floatingConstellation" aria-hidden="true">
+    <div class="float-node depth-mid" data-depth="0.55" style="--fx:4%;--fy:14%;--fsize:66px;--fglow:rgba(99, 102, 241, 0.52);--fdur:10.5s;--fdelay:-1.2s;--frx:14deg;--fry:-16deg;--frz:-8deg;"><div class="float-tile"><img src="/assets/apps/yes_or_no/icon.jpg" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-mid" data-depth="0.62" style="--fx:91%;--fy:12%;--fsize:70px;--fglow:rgba(34, 211, 238, 0.52);--fdur:11.8s;--fdelay:-3.4s;--frx:-12deg;--fry:16deg;--frz:7deg;"><div class="float-tile"><img src="/assets/apps/are_you_a_banana/icon.png" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-far" data-depth="0.24" style="--fx:16%;--fy:44%;--fsize:52px;--fglow:rgba(168, 85, 247, 0.42);--fdur:15.0s;--fdelay:-2.0s;--frx:10deg;--fry:-10deg;--frz:-5deg;"><div class="float-tile"><img src="/assets/apps/neverdone/icon.jpg" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-far" data-depth="0.28" style="--fx:84%;--fy:38%;--fsize:56px;--fglow:rgba(236, 72, 153, 0.44);--fdur:14.2s;--fdelay:-5.1s;--frx:-10deg;--fry:12deg;--frz:6deg;"><div class="float-tile"><img src="/assets/apps/url_opener/icon.png" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-mid" data-depth="0.58" style="--fx:6%;--fy:72%;--fsize:68px;--fglow:rgba(16, 185, 129, 0.48);--fdur:12.4s;--fdelay:-4.3s;--frx:12deg;--fry:-14deg;--frz:9deg;"><div class="float-tile"><img src="/assets/apps/animal_sound/icon.jpg" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-mid" data-depth="0.52" style="--fx:92%;--fy:68%;--fsize:64px;--fglow:rgba(236, 72, 153, 0.5);--fdur:11.2s;--fdelay:-0.8s;--frx:-14deg;--fry:14deg;--frz:-7deg;"><div class="float-tile"><img src="/assets/apps/countdown_timer/icon.jpg" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-far" data-depth="0.22" style="--fx:28%;--fy:8%;--fsize:48px;--fglow:rgba(34, 211, 238, 0.38);--fdur:16.4s;--fdelay:-6.2s;--frx:8deg;--fry:-12deg;--frz:4deg;"><div class="float-tile"><img src="/assets/apps/weight_loss_tracker/icon.png" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-far" data-depth="0.25" style="--fx:71%;--fy:9%;--fsize:50px;--fglow:rgba(99, 102, 241, 0.4);--fdur:15.6s;--fdelay:-2.7s;--frx:-9deg;--fry:11deg;--frz:-6deg;"><div class="float-tile"><img src="/assets/apps/drama_dose/icon.png" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-mid" data-depth="0.46" style="--fx:3%;--fy:41%;--fsize:58px;--fglow:rgba(59, 130, 246, 0.48);--fdur:13.0s;--fdelay:-7.0s;--frx:15deg;--fry:-12deg;--frz:-9deg;"><div class="float-tile"><img src="/assets/apps/qr_code/icon.png" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-mid" data-depth="0.5" style="--fx:94%;--fy:43%;--fsize:60px;--fglow:rgba(168, 85, 247, 0.5);--fdur:12.1s;--fdelay:-3.9s;--frx:-13deg;--fry:15deg;--frz:8deg;"><div class="float-tile"><img src="/assets/apps/rand1/icon.png" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-far" data-depth="0.26" style="--fx:24%;--fy:84%;--fsize:54px;--fglow:rgba(245, 158, 11, 0.4);--fdur:14.8s;--fdelay:-4.6s;--frx:10deg;--fry:-8deg;--frz:-4deg;"><div class="float-tile"><img src="/assets/apps/100iq/icon.png" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-far" data-depth="0.28" style="--fx:75%;--fy:86%;--fsize:56px;--fglow:rgba(34, 211, 238, 0.42);--fdur:15.2s;--fdelay:-1.9s;--frx:-8deg;--fry:10deg;--frz:5deg;"><div class="float-tile"><img src="/assets/apps/brainliant/icon.jpg" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-far" data-depth="0.2" style="--fx:48%;--fy:4%;--fsize:46px;--fglow:rgba(168, 85, 247, 0.38);--fdur:17.0s;--fdelay:-8.1s;--frx:8deg;--fry:10deg;--frz:-5deg;"><div class="float-tile"><img src="/assets/apps/do_it_easily/icon.jpg" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-far" data-depth="0.23" style="--fx:12%;--fy:26%;--fsize:48px;--fglow:rgba(236, 72, 153, 0.38);--fdur:16.2s;--fdelay:-3.1s;--frx:-11deg;--fry:-9deg;--frz:6deg;"><div class="float-tile"><img src="/assets/apps/fart_sounds/icon.png" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-far" data-depth="0.25" style="--fx:87%;--fy:24%;--fsize:50px;--fglow:rgba(16, 185, 129, 0.4);--fdur:14.5s;--fdelay:-5.5s;--frx:9deg;--fry:13deg;--frz:-7deg;"><div class="float-tile"><img src="/assets/apps/would_you_rather/icon.png" alt="" loading="lazy" decoding="async" /></div></div>
+    <div class="float-node depth-mid" data-depth="0.48" style="--fx:11%;--fy:89%;--fsize:62px;--fglow:rgba(99, 102, 241, 0.5);--fdur:11.6s;--fdelay:-2.4s;--frx:-12deg;--fry:-15deg;--frz:7deg;"><div class="float-tile"><img src="/assets/apps/longest_fart_sounds_challenge/icon.png" alt="" loading="lazy" decoding="async" /></div></div>
+  </div>
+  <div class="cursor-spotlight" id="cursorSpotlight" aria-hidden="true"></div>
+  <div id="google_translate_element" class="skiptranslate" aria-hidden="true"></div>
 
-  <!-- Main Stylesheet -->
-  
-  <link rel="stylesheet" href="https://fapesoft.com/scss/style.min.css" media="screen">
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="/" class="brand notranslate" translate="no" aria-label="Fapesoft Home">
+        <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" />
+        <span>Fapesoft</span>
+      </a>
 
-  <!--Favicon-->
-  <link rel="shortcut icon" href="https://fapesoft.com/icon.png " type="image/x-icon">
-  <link rel="icon" href="https://fapesoft.com/icon.png " type="image/x-icon">
+      <div class="nav-menu" id="navMenu">
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="/" data-i18n="nav_home">Home</a></li>
+            <li><a href="/app/" class="active" data-i18n="nav_apps">Apps</a></li>
+            <li><a href="/contact/" data-i18n="nav_contact">Contact</a></li>
+            <li><a href="/privacy-policy/" data-i18n="nav_privacy">Privacy</a></li>
+          </ul>
+        </nav>
+        <div class="nav-cta-group">
+          <a href="https://play.google.com/store/apps/dev?id=5854026384585450911" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" aria-label="Fapesoft on Google Play">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg><span>Google Play</span>
+          </a>
+          <a href="https://apps.apple.com/developer/francesco-pelanda/id1565356297" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" aria-label="Fapesoft on Apple App Store">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg><span>App Store</span>
+          </a>
+        </div>
+      </div>
 
-  
-  <meta property="og:title" content="Yes or no" />
-<meta property="og:description" content="Yes or no it&rsquo;s a simple fun board game where you have to answer yes or no to a series of questions that are asked, easy to play, right?" />
-<meta property="og:type" content="article" />
-<meta property="og:url" content="https://fapesoft.com/app/yes_or_no/" />
-<meta property="og:image" content="https://fapesoft.com/yes_or_no/s1.png" />
-<meta property="og:image" content="https://fapesoft.com/yes_or_no/s2.png" />
-<meta property="og:image" content="https://fapesoft.com/yes_or_no/s3.png" />
-<meta property="og:image" content="https://fapesoft.com/yes_or_no/s4.png" />
-<meta property="og:image" content="https://fapesoft.com/yes_or_no/s5.png" />
-<meta property="article:published_time" content="2019-10-17T11:22:16+06:00" />
-<meta property="article:modified_time" content="2019-10-17T11:22:16+06:00" />
+      <div class="nav-right-controls">
+        <div class="lang-picker notranslate" translate="no">
+          <span class="lang-globe" aria-hidden="true">&#127760;</span>
+          <select id="langSelect" class="lang-select" aria-label="Select Language">
+            <option value="en">EN · English</option>
+            <option value="it">IT · Italiano</option>
+            <option value="es">ES · Español</option>
+            <option value="fr">FR · Français</option>
+            <option value="de">DE · Deutsch</option>
+            <option value="pt">PT · Português</option>
+            <option value="ja">JA · 日本語</option>
+            <option value="ko">KO · 한국어</option>
+          </select>
+          <span class="lang-chevron" aria-hidden="true">&#9662;</span>
+        </div>
 
-  
-  
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
 
-</head><body id="body">
+  <main>
+    <div class="container" style="padding-bottom: 64px;">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/" data-i18n="nav_home">Home</a> <span>/</span>
+        <a href="/app/" data-i18n="nav_apps">Apps</a> <span>/</span>
+        <span>Yes or No: Party Dilemma Game</span>
+      </nav>
 
+      <section class="app-hero-detail">
+        <div class="app-hero-ambient" style="background-image: url('/assets/apps/yes_or_no/icon.jpg');" aria-hidden="true"></div>
+        <img src="/assets/apps/yes_or_no/icon.jpg" alt="Yes or No: Party Dilemma Game icon" class="app-hero-icon" width="116" height="116" />
+        <div class="app-hero-info">
+          <div class="badges-row" style="margin-bottom: 10px;"><span class="badge badge-android notranslate" translate="no">Android</span><span class="badge badge-ios notranslate" translate="no">iOS</span><span class="badge badge-cat">Word</span><span class="badge badge-rating notranslate" translate="no"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg> 4.0 (4,262)</span></div>
+          <h1>Yes or No: Party Dilemma Game</h1>
+          <p class="app-hero-sub">Hard dilemmas, red flags, social polls &amp; 5 multiplayer party games with friends</p>
+          <div class="store-cta-row">
+            <a href="https://play.google.com/store/apps/details?id=yesorno.com.yesorno" target="_blank" rel="noopener noreferrer" class="btn btn-store btn-store-play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg><span data-i18n="btn_play">Get it on Google Play</span></a><a href="https://apps.apple.com/app/id6443583549" target="_blank" rel="noopener noreferrer" class="btn btn-store btn-store-ios"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg><span data-i18n="btn_ios">Download on App Store</span></a>
+          </div>
+        </div>
+      </section>
 
+      <section class="gallery-section reveal" aria-label="App screenshots">
+        <div class="gallery-header">
+          <h2 data-i18n="detail_screenshots">Screenshots</h2>
+          <span class="gallery-hint" data-i18n="detail_hint">Drag to scroll &middot; Click any screenshot to zoom</span>
+          <div class="gallery-controls">
+            <button type="button" class="gallery-nav-btn" id="galleryPrev" aria-label="Previous screenshots">&larr;</button>
+            <button type="button" class="gallery-nav-btn" id="galleryNext" aria-label="Next screenshots">&rarr;</button>
+          </div>
+        </div>
+        <div class="screenshot-track" id="screenshotTrack" data-gallery-title="Yes or No: Party Dilemma Game">
+            <div class="screenshot-item"><img src="/assets/apps/yes_or_no/s1.png" alt="Yes or No: Party Dilemma Game screenshot 1" loading="lazy" /></div>
+            <div class="screenshot-item"><img src="/assets/apps/yes_or_no/s2.png" alt="Yes or No: Party Dilemma Game screenshot 2" loading="lazy" /></div>
+            <div class="screenshot-item"><img src="/assets/apps/yes_or_no/s3.png" alt="Yes or No: Party Dilemma Game screenshot 3" loading="lazy" /></div>
+            <div class="screenshot-item"><img src="/assets/apps/yes_or_no/s4.png" alt="Yes or No: Party Dilemma Game screenshot 4" loading="lazy" /></div>
+            <div class="screenshot-item"><img src="/assets/apps/yes_or_no/s5.png" alt="Yes or No: Party Dilemma Game screenshot 5" loading="lazy" /></div>
+            <div class="screenshot-item"><img src="/assets/apps/yes_or_no/s6.png" alt="Yes or No: Party Dilemma Game screenshot 6" loading="lazy" /></div>
+        </div>
+      </section>
 
-<header class="sticky-top bg-white">
-  <div class="container">
-    <nav class="navbar navbar-expand-lg navbar-light">
-      
-      <a class="navbar-brand" href="https://fapesoft.com/"> Fapesoft </a>
+      <div class="detail-layout">
+        <section class="detail-card reveal">
+          <h2 data-i18n="detail_about">About this app</h2>
+          <div class="app-full-desc">
+            <p>Face impossible dilemmas, vote on spicy hot takes, and find out what the world really thinks! Yes or No: Party Dilemma Game combines addictive social polls, dating red flag tests, and 5 live multiplayer party games to play with friends, couples, or solo.</p>
+<p>One hard question. Two choices: YES or NO. Millions of real opinions. Would you accept $1,000,000 today if you could never use a smartphone again? Is texting an ex a harmless habit or a massive red flag? Lock in your answer and instantly reveal how the planet voted.</p>
+<p>WHY PLAYERS GET HOOKED ON YES OR NO
+• 9 Dynamic Question Modes: Go far beyond standard polls! Survive 3-second Time Bombs, judge dating Red Flags, test your instincts on True or False, bet on Guess the Majority, make Devil&#x27;s Deals, and play 3-step branching Domino Stories where every YES or NO changes your ending.
+• Secret X-Ray Demographics: Do men and women vote completely differently? Unlock X-Ray stats on any card to compare real global answers by Gender, Age Group, Country, and Relationship Status (Single vs. Couples).
+• 100+ Fresh Dilemmas Every Night: New cards drop daily across 9 categories—Love &amp; Couples, Money, Secrets, Ethics, Risk, Pop Culture, and more—plus one global Question of the Day shared worldwide.</p>
+<p>5 LIVE MULTIPLAYER PARTY GAMES (2–12 PLAYERS)
+Turn any hangout, game night, date, road trip, or house party into a live game show. Create a private room code in seconds and play together on your phones:
+1. Wavelength &amp; Black Sheep: Everyone votes in secret—measure your compatibility score on every topic and expose the lone rebel in your group.
+2. Liars&#x27; Table: One player sits in the hot seat bluffing out loud while everyone else bets on whether they secretly answered YES or NO.
+3. Against the World: Bet on what the global majority voted—and pull the All-In 2x lever to double your points if you dare.
+4. Culprit Hunt: 100% anonymous confessions! See how many people in the room answered YES, then hunt down the suspects at the table.
+5. Minority Roulette: A fast 7-second survival battle royale with 3 lives where the minority vote explodes until one survivor remains.</p>
+<p>AI CUSTOM DECK CREATOR &amp; GLOBAL OBSERVATORY
+• Build Custom AI Party Decks: Type any topic—even private inside jokes for your friend group—and generate a custom 15-card dilemma deck in seconds, or compete in the Community League to win Legendary Deck trophies.
+• Global Behavior Trends Every 6 Hours: Our AI Observatory analyzes real votes across multiple questions to uncover surprising psychological trends across generations, genders, and countries.</p>
+<p>Play solo to test your morals, spark deep conversations as a couple, or bring the whole crew together—what will you answer?</p>
+          </div>
+        </section>
 
+        <aside class="detail-card reveal">
+          <h2 data-i18n="detail_info">App Details</h2>
+          <ul class="info-list">
+            <li><span class="info-label">Developer</span><span class="info-value notranslate" translate="no">Fapesoft (Francesco Pelanda)</span></li>
+            <li><span class="info-label">Category</span><span class="info-value">Word</span></li>
+            <li><span class="info-label">Platforms</span><span class="info-value notranslate" translate="no">Android &amp; iOS</span></li>
+            <li><span class="info-label">Price</span><span class="info-value">Free</span></li>
+            <li><span class="info-label">Google Play Installs</span><span class="info-value notranslate" translate="no">500,000+</span></li>
+            <li><span class="info-label">Store Rating</span><span class="info-value notranslate" translate="no">4.00 / 5.0</span></li>
+            <li><span class="info-label">Android Package</span><span class="info-value notranslate" translate="no">yesorno.com.yesorno</span></li>
+            <li><span class="info-label">App Store ID</span><span class="info-value notranslate" translate="no">6443583549</span></li>
+          </ul>
 
-      <button class="navbar-toggler border-0" type="button" data-toggle="collapse" data-target="#navigation"
-        aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+          <div class="legal-quick-links">
+            <a href="/privacy-policy/" class="btn btn-secondary btn-sm">Privacy Policy</a>
+            <a href="/terms-conditions/" class="btn btn-secondary btn-sm">Terms &amp; Conditions</a>
+            <a href="/data-delete/" class="btn btn-secondary btn-sm">Request Data Deletion</a>
+            <a href="/account-delete/" class="btn btn-secondary btn-sm">Request Account Deletion</a>
+          </div>
+        </aside>
+      </div>
 
-      <div class="collapse navbar-collapse text-center" id="navigation">
-        <ul class="navbar-nav ml-auto">
-          
-          <li class="nav-item addpadding">
-            <a class="nav-link" href="https://fapesoft.com/">Home</a>
-          </li>
-          
-          <li class="nav-item addpadding">
-            <a class="nav-link" href="https://fapesoft.com/app">App</a>
-          </li>
-          
-          <li class="nav-item addpadding">
-            <a class="nav-link" href="https://fapesoft.com/blog">Blog</a>
-          </li>
-          
-          <li class="nav-item addpadding">
-            <a class="nav-link" href="https://fapesoft.com/contact">Contact</a>
-          </li>
-          
+      <section class="related-section" aria-label="More from Fapesoft">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="detail_more">More from Fapesoft</h2>
+            <p data-i18n="detail_more_sub">Explore similar games and apps from our studio catalog.</p>
+          </div>
+          <a href="/app/" class="btn btn-secondary btn-sm">View All 29 Apps &rarr;</a>
+        </div>
+        <div class="apps-grid">
+        <article class="app-card reveal" data-platforms="android,ios" data-group="games" data-search="Are you a banana? Are you a banana? Word What if I told you your boss at work is a banana?">
+          <div class="app-card-top">
+            <a href="/app/are_you_a_banana/" class="app-icon-link">
+              <img src="/assets/apps/are_you_a_banana/icon.png" alt="Are you a banana? icon" class="app-icon" width="68" height="68" loading="lazy" />
+            </a>
+            <div class="app-meta">
+              <h3 class="app-title"><a href="/app/are_you_a_banana/">Are you a banana?</a></h3>
+              <div class="badges-row"><span class="badge badge-android notranslate" translate="no">Android</span><span class="badge badge-ios notranslate" translate="no">iOS</span><span class="badge badge-cat">Word</span><span class="badge badge-rating notranslate" translate="no"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg> 4.6</span></div>
+            </div>
+          </div>
+          <p class="app-desc">What if I told you your boss at work is a banana?</p>
+          <div class="app-actions">
+            <a href="/app/are_you_a_banana/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="https://play.google.com/store/apps/details?id=com.fp.are_you_a_banana" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Are you a banana? on Google Play" aria-label="Get Are you a banana? on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6446297047" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Are you a banana? on App Store" aria-label="Download Are you a banana? on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
+          </div>
+        </article>
+        <article class="app-card reveal" data-platforms="android,ios" data-group="games" data-search="Never Done : Test Your Limits Never Done: Test your limits Word What did most people ever do? Find out by downloading Never Done game">
+          <div class="app-card-top">
+            <a href="/app/neverdone/" class="app-icon-link">
+              <img src="/assets/apps/neverdone/icon.jpg" alt="Never Done : Test Your Limits icon" class="app-icon" width="68" height="68" loading="lazy" />
+            </a>
+            <div class="app-meta">
+              <h3 class="app-title"><a href="/app/neverdone/">Never Done : Test Your Limits</a></h3>
+              <div class="badges-row"><span class="badge badge-android notranslate" translate="no">Android</span><span class="badge badge-ios notranslate" translate="no">iOS</span><span class="badge badge-cat">Word</span><span class="badge badge-rating notranslate" translate="no"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg> 3.9</span></div>
+            </div>
+          </div>
+          <p class="app-desc">What did most people ever do? Find out by downloading Never Done game</p>
+          <div class="app-actions">
+            <a href="/app/neverdone/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="https://play.google.com/store/apps/details?id=neverhaveiever.com.neverhaveiever" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Never Done : Test Your Limits on Google Play" aria-label="Get Never Done : Test Your Limits on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id1660207397" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Never Done : Test Your Limits on App Store" aria-label="Download Never Done : Test Your Limits on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
+          </div>
+        </article>
+        <article class="app-card reveal" data-platforms="android,ios" data-group="games" data-search="100IQ - Daily Word Quiz 100IQ Word Can you guess the secret word? Play daily trivia, quiz &amp; AI word challenges!">
+          <div class="app-card-top">
+            <a href="/app/100iq/" class="app-icon-link">
+              <img src="/assets/apps/100iq/icon.png" alt="100IQ - Daily Word Quiz icon" class="app-icon" width="68" height="68" loading="lazy" />
+            </a>
+            <div class="app-meta">
+              <h3 class="app-title"><a href="/app/100iq/">100IQ - Daily Word Quiz</a></h3>
+              <div class="badges-row"><span class="badge badge-android notranslate" translate="no">Android</span><span class="badge badge-ios notranslate" translate="no">iOS</span><span class="badge badge-cat">Word</span></div>
+            </div>
+          </div>
+          <p class="app-desc">Can you guess the secret word? Play daily trivia, quiz &amp; AI word challenges!</p>
+          <div class="app-actions">
+            <a href="/app/100iq/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="https://play.google.com/store/apps/details?id=com.quizpuzzle.youknow" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get 100IQ - Daily Word Quiz on Google Play" aria-label="Get 100IQ - Daily Word Quiz on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6742372487" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download 100IQ - Daily Word Quiz on App Store" aria-label="Download 100IQ - Daily Word Quiz on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
+          </div>
+        </article>
+        <article class="app-card reveal" data-platforms="android,ios" data-group="games" data-search="Guess the Animal Sounds Guess Animal Sounds Educational Animal Sounds HD: Guess, Save &amp; Explore - Cat, Dog, Aquatic, Dragon &amp; Kraken">
+          <div class="app-card-top">
+            <a href="/app/animal_sound/" class="app-icon-link">
+              <img src="/assets/apps/animal_sound/icon.jpg" alt="Guess the Animal Sounds icon" class="app-icon" width="68" height="68" loading="lazy" />
+            </a>
+            <div class="app-meta">
+              <h3 class="app-title"><a href="/app/animal_sound/">Guess the Animal Sounds</a></h3>
+              <div class="badges-row"><span class="badge badge-android notranslate" translate="no">Android</span><span class="badge badge-ios notranslate" translate="no">iOS</span><span class="badge badge-cat">Educational</span><span class="badge badge-rating notranslate" translate="no"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg> 4.5</span></div>
+            </div>
+          </div>
+          <p class="app-desc">Animal Sounds HD: Guess, Save &amp; Explore - Cat, Dog, Aquatic, Dragon &amp; Kraken</p>
+          <div class="app-actions">
+            <a href="/app/animal_sound/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="https://play.google.com/store/apps/details?id=animalsounds.com.animalsounds" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Guess the Animal Sounds on Google Play" aria-label="Get Guess the Animal Sounds on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6444868952" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Guess the Animal Sounds on App Store" aria-label="Download Guess the Animal Sounds on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
+          </div>
+        </article>
+        </div>
+      </section>
+    </div>
 
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close preview">&times;</button>
+      <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous screenshot">&larr;</button>
+      <img id="lightboxImg" src="" alt="" />
+      <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next screenshot">&rarr;</button>
+      <div class="lightbox-caption">
+        <span id="lightboxTitle"></span>
+        <span id="lightboxCounter" class="notranslate" translate="no"></span>
+      </div>
+    </div>
+  </main>
+
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">&uarr;</button>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="brand notranslate" translate="no">
+            <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" />
+            <span>Fapesoft</span>
+          </a>
+          <p>Independent mobile app &amp; game studio by <span class="notranslate" translate="no">Francesco Pelanda</span> (Italy). Building playful party games, brain teasers, AI entertainment, soundboards, and everyday utilities for <span class="notranslate" translate="no">Android &amp; iOS</span>.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3 data-i18n="footer_explore">Explore</h3>
           <ul>
-            
-              
-                <li class="nav-link listainline">
-                  <i class="fas fa-heart"></i>
-                  <img class="socialdim" src="https://fapesoft.com/images/insta_logo.png" onclick=" window.open('https:\/\/www.instagram.com\/fapesoft\/','_blank')">    
-                </li>
-              
-                <li class="nav-link listainline">
-                  <i class="fas fa-heart"></i>
-                  <img class="socialdim" src="https://fapesoft.com/images/face_logo.png" onclick=" window.open('https:\/\/www.facebook.com\/Fapesoft\/','_blank')">    
-                </li>
-              
-               
+            <li><a href="/" data-i18n="nav_home">Home</a></li>
+            <li><a href="/app/">All Apps &amp; Games</a></li>
+            <li><a href="/contact/" data-i18n="nav_contact">Contact &amp; Support</a></li>
+            <li><a href="https://play.google.com/store/apps/dev?id=5854026384585450911" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Google Play — Fapesoft</a></li>
+            <li><a href="https://play.google.com/store/apps/dev?id=5058925095315741358" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Google Play — Sounds Studio</a></li>
+            <li><a href="https://apps.apple.com/developer/francesco-pelanda/id1565356297" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Apple App Store Profile</a></li>
           </ul>
-        </ul>
-        
-        
-      </div>
-      
-    </nav>
-  </div>
-</header>
+        </div>
 
+        <div class="footer-col">
+          <h3 data-i18n="footer_legal">Legal &amp; Policies</h3>
+          <ul>
+            <li><a href="/privacy-policy/">Privacy Policy</a></li>
+            <li><a href="/terms-conditions/">Terms &amp; Conditions</a></li>
+            <li><a href="/privacy-policy-aurascan/">Aura Scan Privacy Policy</a></li>
+            <li><a href="/terms-conditions-aurascan/">Aura Scan Terms</a></li>
+          </ul>
+        </div>
 
-<section class="section">
-
-  
-
-  
-  <img onclick="window.open('https:\/\/play.google.com\/store\/apps\/details?id=yesorno.com.yesorno','_blank')" class="fixedbutton" src="https://fapesoft.com/yes_or_no/icon.png">    
-  
-
-
- 
-
-
-  <div class="container">
-    <div class="row appearanimation">
-      <div class="col-md-5 mb-4 mb-md-0 ">
-        
-        <div class="product-image-slider" >
-          
-          <div data-image="https://fapesoft.com/yes_or_no/s1.png" >
-            <img class="img-fluid" style="width: 400; height: 400px; margin: auto; display: block;" src="https://fapesoft.com/yes_or_no/s1.png" alt="product-image">
-          </div>
-          
-          <div data-image="https://fapesoft.com/yes_or_no/s2.png" >
-            <img class="img-fluid" style="width: 400; height: 400px; margin: auto; display: block;" src="https://fapesoft.com/yes_or_no/s2.png" alt="product-image">
-          </div>
-          
-          <div data-image="https://fapesoft.com/yes_or_no/s3.png" >
-            <img class="img-fluid" style="width: 400; height: 400px; margin: auto; display: block;" src="https://fapesoft.com/yes_or_no/s3.png" alt="product-image">
-          </div>
-          
-          <div data-image="https://fapesoft.com/yes_or_no/s4.png" >
-            <img class="img-fluid" style="width: 400; height: 400px; margin: auto; display: block;" src="https://fapesoft.com/yes_or_no/s4.png" alt="product-image">
-          </div>
-          
-          <div data-image="https://fapesoft.com/yes_or_no/s5.png" >
-            <img class="img-fluid" style="width: 400; height: 400px; margin: auto; display: block;" src="https://fapesoft.com/yes_or_no/s5.png" alt="product-image">
-          </div>
-          
+        <div class="footer-col">
+          <h3 data-i18n="footer_privacy_req">Privacy Requests</h3>
+          <ul>
+            <li><a href="/account-delete/">Request Account Deletion</a></li>
+            <li><a href="/data-delete/">Request Data Deletion</a></li>
+            <li><a href="/newsletter-delete/">Unsubscribe Newsletter</a></li>
+            <li><a href="mailto:fapesoftcontact@gmail.com" class="notranslate" translate="no">fapesoftcontact@gmail.com</a></li>
+          </ul>
         </div>
       </div>
-      <div class="col-lg-6 col-md-7 offset-lg-1">
-        <h1 class="mb-4" id="titleee">Yes or no</h1>
 
-        
-        <p>Answer the questions with yes or no, easy right? Yes or no?</p>
-
-        <p class="price py-4" >
-          
-          
-            Free
-          
-        </p>
-
-        
-          <table>
-
-            <tr>
-                <th scope="col">
-                  <button class="btn btn-main mb-5" 
-                  onclick="window.open('https:\/\/play.google.com\/store\/apps\/details?id=yesorno.com.yesorno','_blank')" type="button">
-                    Download now on Android
-                </button>     
-                
-                  
-                
-                
-
-            </button>
-              
-          </table>
-        
-
-        <div class="content"><p>Yes or no it&rsquo;s a simple fun board game where you have to answer yes or no to a series of questions that are asked, easy to play, right?</p>
-<p>This game contains hundreds of questions and new questions are added every day.
-You can also add your yes or no questions, and follow their progress, see how many people vote yes and how many vote no.</p>
-<p>Try this game with your friends, the answers will amaze you, not everyone will think the same way.</p>
-<p>This game is suitable for children.</p>
-<p>Playing is simple: just answer yes or no to the questions that appear on the screen (dare to answer, you cannot skip the choice).
-Think carefully about what to choose because some choices really put you in trouble.
-After answering yes or no, the buttons will be dynamically expanded, showing you clearly what other players have voted for and the total number of votes collected for that question.</p>
-<p>Each trivia question is taken from the database based on the language of your mobile phone, only if this is not present is presented in English.</p>
-<p>Example:
-🔴 Do you think money gives happiness?</p>
-<p>What would you answer? Yes or no ?</p>
-<p>Features :</p>
-<ul>
-<li>Choose one of the two choices (Yes or No) of thought that appear on the screen, classic game.</li>
-<li>Results in real time.</li>
-<li>Graphics that are automatically expanded based on the percentage of users who voted</li>
-<li>Write your questions and keep track of the results.</li>
-<li>Yes or No game for all, our game can be played by all ages, even kids, before approving a question, we check that it does not contain vulgar or offensive language</li>
-</ul>
-</div>
-        <ul>
-          <li><a href="/terms-conditions" title="Yes or no">Terms & Conditions</a></li>
-          <li><a href="/privacy-policy" title="Yes or no">Privacy Policy</a></li>
-        </ul>
+      <div class="footer-bottom">
+        <span>&copy; 2026 <span class="notranslate" translate="no">Fapesoft</span> &mdash; <span class="notranslate" translate="no">Francesco Pelanda</span>. All rights reserved.</span>
+        <span class="notranslate" translate="no">Android &amp; iOS Indie Studio &middot; Italy</span>
       </div>
     </div>
-  </div>
-</section>
+  </footer>
 
-
-
-<footer>
-  <div class="container text-center">
-    <div class="row">
-      <div class="col-md-12">
-        <div class="block">
-          <ul class="list-inline footer-menu">
-            <li class="list-inline-item">
-              <a href="/" class="mb-4 d-inline-block"> Fapesoft </a>
-            </li> 
-
-            
-               
-                <li class="nav-link listainline">
-                  <img class="socialdim" src="https://fapesoft.com/images/insta_logo.png" onclick=" window.open('https:\/\/www.instagram.com\/fapesoft\/','_blank')">    
-                </li>
-               
-                <li class="nav-link listainline">
-                  <img class="socialdim" src="https://fapesoft.com/images/face_logo.png" onclick=" window.open('https:\/\/www.facebook.com\/Fapesoft\/','_blank')">    
-                </li>
-              
-            
-          </ul>
-          <ul class="list-inline footer-menu">
-            
-            <li class="list-inline-item">
-              <a href="https://fapesoft.com/">Home</a>
-            </li>
-            
-            <li class="list-inline-item">
-              <a href="https://fapesoft.com/app">App</a>
-            </li>
-            
-            <li class="list-inline-item">
-              <a href="https://fapesoft.com/blog">Blog</a>
-            </li>
-            
-            <li class="list-inline-item">
-              <a href="https://fapesoft.com/contact">Contact</a>
-            </li>
-            
-          </ul>
-          <p class="copyright-text"></p>
-        </div>
-      </div>
-    </div>
-  </div>
-</footer>
-
-
-
-
-
-
-
-<script src="https://fapesoft.com/plugins/jquery/jquery.js"></script>
-
-<script src="https://fapesoft.com/plugins/bootstrap/bootstrap.min.js"></script>
-
-<script src="https://fapesoft.com/plugins/slick/slick.min.js"></script>
-
-<script src="https://cdn.snipcart.com/themes/v3.0.26/default/snipcart.js"></script>
-
-
-
-
-<script src="https://fapesoft.com/js/script.js"></script></body>
+  <script src="/assets/js/site.js" defer></script>
+</body>
 </html>
