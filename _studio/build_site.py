@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-Fapesoft Static Site Generator — Neo-Arcade / Cyber-Pop Chaos Studio (Phase 6 Final)
-- Generates WebP thumbnails (icon_sm.webp 128x128 + sX_thumb.webp max 420px) via Pillow
-- Updated Featured Spotlight: drama_dose, yes_or_no, are_you_a_banana, fart_sounds
-- Interactive Live Chaos Lab (4 playable mini-widgets) + Combo Meter + Boss Gag overlays
-- Multi-app Talking Mascot toast markup + preserves app-ads.txt & all legal/Netlify pages
+Fapesoft Static Site Generator — Phase 7 Final
+- Clean layout: Hero -> Ticker -> Icon Marquee -> Featured Spotlight (with bespoke playable
+  preview + All Screenshots switch INSIDE each card) -> Complete 29-App Catalog -> About
+- Same bespoke playable preview embedded on the 4 dedicated /app/<slug>/ pages
+- Kinetic falling/bouncing letter titles + RGB scramble Fapesoft logo
+- draggable="false" on all icons/screenshots + WebP thumbnails via Pillow
 """
 
 from __future__ import annotations
@@ -32,10 +33,10 @@ FB_VERIFICATION_META = (
 )
 
 FEATURED_SPOTLIGHT_SLUGS = [
-    ("drama_dose", "Daily Truth Bombs · Quotes & AI"),
-    ("yes_or_no", "Viral Party Hit · Dilemma Game"),
-    ("are_you_a_banana", "Absurd Classic · Android + iOS"),
-    ("fart_sounds", "6,500+ Ratings · Prank Soundboard"),
+    ("drama_dose", "Daily Truth Bombs · AI Personas"),
+    ("yes_or_no", "4,200+ Ratings · High-Stakes Dilemmas"),
+    ("are_you_a_banana", "4.6★ Cult Hit · Undercover Quiz"),
+    ("fart_sounds", "6,500+ Ratings · Foley & Stealth Pranks"),
 ]
 
 SVG_PLAY = (
@@ -66,7 +67,7 @@ SVG_STAR = (
 LIGHTBOX_MODAL_HTML = """    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
       <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close preview">&times;</button>
       <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous screenshot">&larr;</button>
-      <img id="lightboxImg" src="" alt="" />
+      <img id="lightboxImg" src="" alt="" draggable="false" />
       <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next screenshot">&rarr;</button>
       <div class="lightbox-caption">
         <span id="lightboxTitle"></span>
@@ -80,7 +81,7 @@ SLOT_MODAL_HTML = """    <div class="slot-modal" id="slotModal" role="dialog" ar
         <h2 class="notranslate" translate="no">&#127920; FAPESOFT APP ROULETTE</h2>
         <p class="slot-sub">Spin the arcade reel to discover your next favorite Fapesoft game or utility!</p>
         <div class="slot-window">
-          <img id="slotIcon" src="/icon.png" alt="Selected app icon" class="slot-reel-icon" width="88" height="88" />
+          <img id="slotIcon" src="/icon.png" alt="Selected app icon" class="slot-reel-icon" width="88" height="88" draggable="false" />
           <div class="slot-reel-info">
             <div id="slotCat" class="slot-reel-cat">READY TO SPIN</div>
             <h3 id="slotTitle" class="slot-reel-title">Press SPIN to roll!</h3>
@@ -153,6 +154,89 @@ def generate_webp_thumbnails(apps: list[dict[str, Any]]) -> dict[str, int]:
         "orig_spotlight_ss": orig_spot_ss_bytes,
         "opt_spotlight_ss": opt_spot_ss_bytes,
     }
+
+
+def render_bespoke_preview(slug: str) -> str:
+    """Renders the custom interactive playable preview for each of the 4 Spotlight apps."""
+    if slug == "drama_dose":
+        return """            <div class="live-preview" data-preview="drama_dose">
+              <div class="persona-pills" role="group" aria-label="Select Drama Dose persona">
+                <button type="button" class="persona-pill active" data-persona="cold">&#128420; Cold Realism</button>
+                <button type="button" class="persona-pill" data-persona="villain">&#128520; Villain Era</button>
+                <button type="button" class="persona-pill" data-persona="toxic">&#128148; Toxic Truths</button>
+                <button type="button" class="persona-pill" data-persona="overthink">&#127769; 3AM Overthinker</button>
+                <button type="button" class="persona-pill" data-persona="main">&#128081; Main Character</button>
+              </div>
+              <div class="drama-quote-box">
+                <p class="drama-quote-text" data-drama-quote>Loading your reality check...</p>
+              </div>
+              <div class="savage-meter-row">
+                <span class="notranslate" translate="no">SAVAGE METER</span>
+                <div class="mini-bar"><div class="mini-bar-fill" data-savage-bar></div></div>
+                <span class="notranslate" translate="no" data-savage-val>92%</span>
+              </div>
+              <div class="preview-controls-row">
+                <button type="button" class="btn btn-primary btn-sm" data-drama-next style="flex:1;">Next Dose &#9889;</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-drama-copy>Copy Quote</button>
+              </div>
+            </div>"""
+
+    if slug == "yes_or_no":
+        return """            <div class="live-preview" data-preview="yes_or_no">
+              <div class="dilemma-tag-row">
+                <span data-dilemma-cat>HIGH-STAKES DILEMMA</span>
+                <span class="notranslate" translate="no" data-dilemma-num>CARD #01</span>
+              </div>
+              <p class="dilemma-q" data-dilemma-q>Loading dilemma...</p>
+              <div class="split-bar-wrap" data-split-wrap>
+                <div class="split-bar">
+                  <div class="split-yes" data-split-yes style="width:50%;">YES 50%</div>
+                  <div class="split-no" data-split-no style="width:50%;">NO 50%</div>
+                </div>
+                <p class="dilemma-comment" data-dilemma-comment></p>
+              </div>
+              <div class="preview-controls-row">
+                <button type="button" class="btn btn-yes btn-sm" data-dilemma-vote="YES">YES</button>
+                <button type="button" class="btn btn-no btn-sm" data-dilemma-vote="NO">NO</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-dilemma-next>Next Dilemma &rarr;</button>
+              </div>
+            </div>"""
+
+    if slug == "are_you_a_banana":
+        return """            <div class="live-preview" data-preview="are_you_a_banana">
+              <div class="banana-hud">
+                <span data-banana-step>INTERROGATION 1 / 3</span>
+                <span class="notranslate" translate="no">SUSPICION: <strong data-banana-susp>15%</strong></span>
+              </div>
+              <div class="mini-bar"><div class="mini-bar-fill" data-banana-bar style="width:15%;"></div></div>
+              <div data-banana-quiz>
+                <p class="banana-q-text" data-banana-q>Loading interrogation question...</p>
+                <div class="banana-choices" data-banana-choices style="margin-top:10px;"></div>
+              </div>
+              <div class="banana-id-card" data-banana-card>
+                <span class="banana-id-badge notranslate" translate="no">DIAGNOSTIC ID CARD</span>
+                <p class="banana-id-verdict" data-banana-verdict></p>
+                <p class="banana-id-sub" data-banana-sub></p>
+                <button type="button" class="btn btn-primary btn-sm" data-banana-retake style="align-self:flex-start;">Retake Test &#8635;</button>
+              </div>
+            </div>"""
+
+    if slug == "fart_sounds":
+        return """            <div class="live-preview" data-preview="fart_sounds">
+              <div class="foley-grid">
+                <button type="button" class="foley-pad notranslate" translate="no" data-foley="tremor">&#128165; Sub-Bass Tremor</button>
+                <button type="button" class="foley-pad notranslate" translate="no" data-foley="brass">&#127930; Royal Brass Rip</button>
+                <button type="button" class="foley-pad notranslate" translate="no" data-foley="squeak">&#127880; Sneaky High Squeak</button>
+                <button type="button" class="foley-pad notranslate" translate="no" data-foley="jetpack">&#128640; Jetpack Afterburner</button>
+              </div>
+              <div class="stealth-bomb-bar">
+                <span class="stealth-led" data-bomb-led aria-hidden="true"></span>
+                <span class="stealth-status" data-bomb-status>Stealth Prank Timer ready (3s delay)</span>
+                <button type="button" class="btn btn-chaos btn-sm" data-bomb-btn>&#9201;&#65039; 3s Bomb</button>
+              </div>
+            </div>"""
+
+    return ""
 
 
 def render_layout(
@@ -230,8 +314,8 @@ def render_layout(
   <header class="site-header" id="siteHeader">
     <div class="container nav-inner">
       <a href="/" class="brand notranslate" id="brandLogo" translate="no" aria-label="Fapesoft Home">
-        <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" />
-        <span>Fapesoft</span>
+        <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" draggable="false" />
+        <span class="scramble-brand" data-scramble="Fapesoft">Fapesoft</span>
       </a>
 
       <div class="nav-menu" id="navMenu">
@@ -295,7 +379,7 @@ def render_layout(
 
   <div class="roast-toast" id="roastToast" role="status" aria-live="polite">
     <div class="roast-top">
-      <img id="roastIcon" src="/icon.png" alt="App mascot" class="roast-icon" width="48" height="48" />
+      <img id="roastIcon" src="/icon.png" alt="App mascot" class="roast-icon" width="48" height="48" draggable="false" />
       <div class="roast-meta">
         <span class="roast-badge notranslate" id="roastBadge" translate="no">LIVE TRANSMISSION</span>
         <div class="roast-app-name" id="roastAppName">Fapesoft</div>
@@ -317,7 +401,7 @@ def render_layout(
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="/" class="brand notranslate" translate="no">
-            <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" />
+            <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" draggable="false" />
             <span>Fapesoft</span>
           </a>
           <p>Independent mobile app &amp; game studio by <span class="notranslate" translate="no">Francesco Pelanda</span> (Italy). Building playful party games, brain teasers, AI entertainment, soundboards, and zero-boring utilities for <span class="notranslate" translate="no">Android &amp; iOS</span>.</p>
@@ -422,7 +506,7 @@ def render_app_card(app: dict[str, Any]) -> str:
     return f"""        <article class="app-card" data-platforms="{esc(plat_attr)}" data-group="{esc(group)}" data-search="{esc(search_blob)}">
           <div class="app-card-top">
             <a href="{esc(app_url)}" class="app-icon-link">
-              <img src="{esc(icon_src)}" alt="{esc(app['title'])} icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" />
+              <img src="{esc(icon_src)}" alt="{esc(app['title'])} icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="{esc(app_url)}">{esc(app['title'])}</a></h3>
@@ -451,105 +535,6 @@ def render_hazard_ticker(total_count: int) -> str:
     </div>"""
 
 
-def render_chaos_lab_section() -> str:
-    return """    <section class="chaos-lab-section" id="chaosLab">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="eyebrow">&#128377;&#65039; Interactive Playground</span>
-            <h2 class="notranslate" translate="no">&#128377;&#65039; LIVE CHAOS LAB &mdash; TEST YOUR FATE RIGHT NOW</h2>
-            <p>Play live mini-demos straight from our flagship apps in 1 click &mdash; zero installs required.</p>
-          </div>
-        </div>
-
-        <div class="chaos-lab-grid">
-          <!-- Widget 1: YES OR NO Instant Dilemma Machine -->
-          <div class="lab-widget">
-            <div class="lab-head">
-              <h3 class="lab-title">&#9878;&#65039; YES OR NO &mdash; Instant Dilemma</h3>
-              <span class="lab-badge">LIVE VOTE</span>
-            </div>
-            <div class="lab-screen">
-              <p class="lab-prompt" id="dilemmaQuestion">Would you give up music forever in exchange for $5,000,000?</p>
-              <div class="lab-result-bar-wrap" id="dilemmaResultWrap">
-                <div class="lab-progress"><div class="lab-progress-fill" id="dilemmaBar"></div></div>
-                <p class="lab-result-text" id="dilemmaResultText"></p>
-              </div>
-            </div>
-            <div class="lab-btn-row">
-              <button type="button" class="btn btn-yes btn-sm" id="dilemmaYes">YES</button>
-              <button type="button" class="btn btn-no btn-sm" id="dilemmaNo">NO</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="dilemmaNext">Next Dilemma &#8635;</button>
-            </div>
-            <div class="lab-foot">
-              <span class="muted-note">Powered by Yes or No</span>
-              <a href="/app/yes_or_no/">Play Full App &rarr;</a>
-            </div>
-          </div>
-
-          <!-- Widget 2: BANANA DNA BIOMETRIC SCANNER -->
-          <div class="lab-widget lab-widget-lime">
-            <div class="lab-head">
-              <h3 class="lab-title">&#127820; BANANA DNA BIOMETRIC SCANNER</h3>
-              <span class="lab-badge">LAB v4.2</span>
-            </div>
-            <div class="lab-screen">
-              <button type="button" class="banana-pad" id="bananaScanBtn">
-                <span aria-hidden="true">&#129708;</span>
-                <span id="bananaPadText">CLICK / HOLD TO SCAN YOUR POTASSIUM DNA</span>
-              </button>
-              <div class="lab-result-bar-wrap" id="bananaResultWrap">
-                <div class="lab-progress"><div class="lab-progress-fill" id="bananaBar"></div></div>
-                <p class="lab-result-text" id="bananaResultText"></p>
-              </div>
-            </div>
-            <div class="lab-foot">
-              <span class="muted-note">100% scientifically questionable</span>
-              <a href="/app/are_you_a_banana/">Open Are you a banana? &rarr;</a>
-            </div>
-          </div>
-
-          <!-- Widget 3: DRAMA & AURA ROAST DISPENSER -->
-          <div class="lab-widget lab-widget-pink">
-            <div class="lab-head">
-              <h3 class="lab-title">&#128293; DRAMA &amp; AURA ROAST DISPENSER</h3>
-              <span class="lab-badge">SAVAGE AI</span>
-            </div>
-            <div class="lab-screen" id="truthScreen">
-              <span class="aura-score-pill notranslate" translate="no" id="truthBadge">READY FOR EMOTIONAL DAMAGE</span>
-              <p class="lab-prompt" id="truthQuote">Hit the button below for an unfiltered Drama Dose quote or a ruthless Aura Scan verdict.</p>
-            </div>
-            <div class="lab-btn-row">
-              <button type="button" class="btn btn-slot btn-sm" id="truthBombBtn" style="flex:1;">&#128163; DROP A TRUTH BOMB</button>
-            </div>
-            <div class="lab-foot">
-              <span class="muted-note" id="truthSourceLabel">Drama Dose &amp; Aura Scan</span>
-              <a href="/app/drama_dose/" id="truthAppLink">Open Drama Dose &rarr;</a>
-            </div>
-          </div>
-
-          <!-- Widget 4: PRANK DJ SOUNDBOARD MINI-PAD -->
-          <div class="lab-widget lab-widget-violet">
-            <div class="lab-head">
-              <h3 class="lab-title">&#128168; PRANK DJ SOUNDBOARD MINI-PAD</h3>
-              <span class="lab-badge">WEB AUDIO</span>
-            </div>
-            <div class="dj-pad-grid">
-              <button type="button" class="dj-pad notranslate" translate="no" data-sfx="fart">&#128168; 8-BIT FART</button>
-              <button type="button" class="dj-pad notranslate" translate="no" data-sfx="airhorn">&#128226; MEGA AIR HORN</button>
-              <button type="button" class="dj-pad notranslate" translate="no" data-sfx="gasp">&#128561; CROWD GASP</button>
-              <button type="button" class="dj-pad notranslate" translate="no" data-sfx="boing">&#129313; CLOWN BOING</button>
-            </div>
-            <div class="lab-foot">
-              <span class="muted-note">Instant Web Audio synth pads</span>
-              <a href="/app/fart_sounds/">Open Fart Soundboard &rarr;</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>"""
-
-
 def render_marquee(apps: list[dict[str, Any]]) -> str:
     mid = max(1, len(apps) // 2)
     row1 = apps[:mid]
@@ -562,7 +547,7 @@ def render_marquee(apps: list[dict[str, Any]]) -> str:
             icon_src = a.get("icon_sm") or a["icon"]
             out.append(
                 f'<a href="/app/{esc(a["slug"])}/" class="marquee-chip" title="{esc(a["title"])}">'
-                f'<img src="{esc(icon_src)}" alt="{esc(a["title"])}" width="42" height="42" loading="lazy" decoding="async" />'
+                f'<img src="{esc(icon_src)}" alt="{esc(a["title"])}" width="42" height="42" loading="lazy" decoding="async" draggable="false" />'
                 f'<span class="marquee-chip-text">'
                 f'<span class="marquee-chip-title">{esc(a["title"])}</span>'
                 f'<span class="marquee-chip-cat">{esc(a.get("category", "App"))}</span>'
@@ -593,26 +578,13 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
         all_hd = app.get("screenshots") or []
         all_thumbs = app.get("screenshot_thumbs") or all_hd
         shot_frames = "\n".join(
-            f'                <div class="mini-phone-frame">'
+            f'                  <div class="mini-phone-frame">'
             f'<img src="{esc(thumb)}" data-full-src="{esc(hd)}" '
-            f'alt="{esc(app["title"])} screenshot {idx}" loading="lazy" decoding="async" />'
+            f'alt="{esc(app["title"])} screenshot {idx}" loading="lazy" decoding="async" draggable="false" />'
             f"</div>"
             for idx, (thumb, hd) in enumerate(zip(all_thumbs, all_hd), 1)
         )
-        carousel_html = ""
-        if all_hd:
-            carousel_html = f"""          <div class="spotlight-carousel-wrap" data-gallery-title="{esc(app['title'])}">
-            <div class="spotlight-carousel-bar">
-              <span class="shots-badge" data-shots-count="{len(all_hd)}">{len(all_hd)} shots</span>
-              <div class="spotlight-nav-group">
-                <button type="button" class="spotlight-nav-btn spotlight-nav-prev" aria-label="Previous {esc(app['title'])} screenshots">&larr;</button>
-                <button type="button" class="spotlight-nav-btn spotlight-nav-next" aria-label="Next {esc(app['title'])} screenshots">&rarr;</button>
-              </div>
-            </div>
-            <div class="spotlight-carousel">
-{shot_frames}
-            </div>
-          </div>"""
+        preview_html = render_bespoke_preview(slug)
 
         store_btns = []
         if app.get("play_store_url"):
@@ -626,12 +598,13 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
                 f'class="btn btn-store btn-store-ios btn-sm notranslate" translate="no">{SVG_APPLE}<span>App Store</span></a>'
             )
         icon_src = app.get("icon_sm") or app["icon"]
+
         cards.append(
-            f"""        <article class="spotlight-card">
+            f"""        <article class="spotlight-card" data-spotlight-slug="{esc(slug)}">
           <div>
             <div class="spotlight-top">
               <a href="{esc(app_url)}">
-                <img src="{esc(icon_src)}" alt="{esc(app['title'])} icon" class="spotlight-icon" width="78" height="78" loading="lazy" decoding="async" />
+                <img src="{esc(icon_src)}" alt="{esc(app['title'])} icon" class="spotlight-icon" width="72" height="72" loading="lazy" decoding="async" draggable="false" />
               </a>
               <div>
                 <span class="spotlight-tag">{esc(tagline)}</span>
@@ -639,9 +612,34 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
                 <div class="badges-row">{render_badges(app)}</div>
               </div>
             </div>
-            <p class="spotlight-desc" style="margin-top: 14px;">{esc(app.get('short_description', ''))}</p>
+            <p class="spotlight-desc">{esc(app.get('short_description', ''))}</p>
           </div>
-{carousel_html}
+
+          <div class="spotlight-tabs" role="tablist" aria-label="{esc(app['title'])} preview switcher">
+            <button type="button" class="spotlight-tab-btn active" role="tab" aria-selected="true" data-tab-target="preview">&#127918; Try Live Preview</button>
+            <button type="button" class="spotlight-tab-btn" role="tab" aria-selected="false" data-tab-target="shots">&#128444;&#65039; All Screenshots (<span data-shots-num>{len(all_hd)}</span>)</button>
+          </div>
+
+          <div class="spotlight-stage">
+            <div class="spotlight-pane active" data-pane="preview">
+{preview_html}
+            </div>
+            <div class="spotlight-pane" data-pane="shots">
+              <div class="spotlight-carousel-wrap" data-gallery-title="{esc(app['title'])}">
+                <div class="spotlight-carousel-bar">
+                  <span class="shots-badge" data-shots-count="{len(all_hd)}">{len(all_hd)} shots</span>
+                  <div class="spotlight-nav-group">
+                    <button type="button" class="spotlight-nav-btn spotlight-nav-prev" aria-label="Previous {esc(app['title'])} screenshots">&larr;</button>
+                    <button type="button" class="spotlight-nav-btn spotlight-nav-next" aria-label="Next {esc(app['title'])} screenshots">&rarr;</button>
+                  </div>
+                </div>
+                <div class="spotlight-carousel">
+{shot_frames}
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="spotlight-actions">
             <a href="{esc(app_url)}" class="btn btn-primary btn-sm" data-i18n="btn_open_app">Open App Page</a>
             {''.join(store_btns)}
@@ -656,8 +654,8 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
         <div class="section-header">
           <div>
             <span class="eyebrow" data-i18n="spot_badge">Featured Spotlight</span>
-            <h2 data-i18n="spot_title">Flagship Picks from the Studio</h2>
-            <p data-i18n="spot_sub">Four standout hits across Android &amp; iOS &mdash; Drama Dose, Yes or No, Are you a banana?, and Fart Sounds.</p>
+            <h2 class="kinetic-drop-title" data-kinetic="true" data-i18n="spot_title">Flagship Picks from the Studio</h2>
+            <p data-i18n="spot_sub">Try a live playable preview inside every flagship card &mdash; or switch to view all official screenshots in HD.</p>
           </div>
         </div>
         <div class="spotlight-grid">
@@ -714,11 +712,14 @@ def build_home_page(
 
           <div class="hero-content">
             <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> <span data-i18n="hero_badge">Indie Arcade &amp; Chaos Studio</span></span>
-            <h1><span data-i18n="hero_title_pre">Playful Games &amp; Chaotic Apps Crafted by</span> <span class="glitch-word notranslate" translate="no" data-text="Fapesoft" id="heroGlitch">Fapesoft</span></h1>
+            <h1>
+              <span class="kinetic-drop-title" data-kinetic="true" data-i18n="hero_title_pre">Playful Games &amp; Chaotic Apps Crafted by</span>
+              <span class="glitch-word scramble-brand notranslate" translate="no" data-text="Fapesoft" data-scramble="Fapesoft" id="heroGlitch">Fapesoft</span>
+            </h1>
             <p class="hero-lead" data-i18n="hero_lead">Founded by Francesco Pelanda in Italy &mdash; crafting viral party games, mind-bending puzzles, savage AI roasts, hilarious soundboards, and zero-boring utilities for Android &amp; iOS.</p>
 
             <div class="hero-actions">
-              <a href="#catalog" class="btn btn-primary" data-i18n="hero_explore">Explore Live Apps</a>
+              <a href="#spotlight" class="btn btn-primary" data-i18n="hero_explore">Try Live Previews</a>
               <a href="{esc(studio['play_store_developer_url'])}" target="_blank" rel="noopener noreferrer" class="btn btn-store btn-store-play notranslate" translate="no">
                 {SVG_PLAY}<span>Google Play ({gp_total})</span>
               </a>
@@ -759,8 +760,6 @@ def build_home_page(
 
 {render_hazard_ticker(counts['total_unique'])}
 
-{render_chaos_lab_section()}
-
 {render_marquee(apps)}
 
 {render_spotlight_section(apps)}
@@ -769,7 +768,7 @@ def build_home_page(
       <div class="container">
         <div class="section-header">
           <div>
-            <h2 data-i18n="cat_title">Complete App &amp; Game Catalog</h2>
+            <h2 class="kinetic-drop-title" data-kinetic="true" data-i18n="cat_title">Complete App &amp; Game Catalog</h2>
             <p data-i18n="cat_sub">Automatically synced with our official Google Play developer profiles and Apple App Store catalog.</p>
           </div>
           <a href="/app/" class="btn btn-secondary btn-sm" data-i18n="cat_full_btn">Open Full Catalog &rarr;</a>
@@ -791,7 +790,7 @@ def build_home_page(
         <div class="about-grid">
           <div class="about-card">
             <span class="eyebrow" data-i18n="about_badge">About Fapesoft</span>
-            <h2 data-i18n="about_title">Built for fun, speed, and everyday usefulness</h2>
+            <h2 class="kinetic-drop-title" data-kinetic="true" data-i18n="about_title">Built for fun, speed, and everyday usefulness</h2>
             <p><span class="notranslate" translate="no">Fapesoft</span> is an independent mobile studio led by <strong class="notranslate" translate="no">Francesco Pelanda</strong> in Italy. What started as a passion for building creative worlds and playful mobile experiments has grown into a {counts['total_unique']}-app catalog spanning party games, brain teasers, AI entertainment, soundboards, and lightweight utilities.</p>
             <p>Every experience is crafted to feel instant, clean, and memorable &mdash; whether you&rsquo;re challenging friends in <em>Yes or No</em>, <em>Never Done</em>, and <em>Are you a banana?</em>, flexing logic in <em>Brainliant</em> and <em>100IQ</em>, having a laugh with <em>Aura Scan</em> and <em>Fart Sounds</em>, or staying organized with <em>Weight Loss Tracker +</em> and <em>Do-it easily</em>.</p>
             <div style="margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px;">
@@ -823,7 +822,7 @@ def build_home_page(
 
     html_out = render_layout(
         title="Fapesoft",
-        meta_desc="Fapesoft is an indie arcade mobile app and game studio by Francesco Pelanda. Discover our Android and iOS games, AI entertainment apps, soundboards, and utilities.",
+        meta_desc="Fapesoft is an indie arcade mobile app and game studio by Francesco Pelanda. Play live app previews and discover our 29 Android & iOS games and utilities.",
         canonical_path="/",
         active_nav="home",
         body_html=body,
@@ -838,7 +837,7 @@ def build_catalog_page(apps: list[dict[str, Any]], studio: dict[str, Any]) -> No
     body = f"""    <section class="page-banner">
       <div class="container">
         <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Official Store Catalog</span>
-        <h1 data-i18n="cat_title">Complete App &amp; Game Catalog</h1>
+        <h1 class="kinetic-drop-title" data-kinetic="true" data-i18n="cat_title">Complete App &amp; Game Catalog</h1>
         <p data-i18n="cat_sub">Automatically synced with our official Google Play developer profiles and Apple App Store catalog.</p>
       </div>
     </section>
@@ -907,12 +906,23 @@ def build_app_detail_page(
             f'class="btn btn-store btn-store-ios">{SVG_APPLE}<span data-i18n="btn_ios">Download on App Store</span></a>'
         )
 
+    bespoke = render_bespoke_preview(slug)
+    preview_block = ""
+    if bespoke:
+        preview_block = f"""      <section class="detail-preview-wrap" aria-label="Interactive live preview">
+        <div class="detail-preview-head">
+          <h2>&#127918; Try {esc(app['title'])} Live</h2>
+          <span class="badge badge-android notranslate" translate="no">PLAYABLE WEB PREVIEW</span>
+        </div>
+{bespoke}
+      </section>"""
+
     screenshots = app.get("screenshots", [])
     gallery_html = ""
     if screenshots:
         items = "\n".join(
             f'            <div class="screenshot-item">'
-            f'<img src="{esc(s)}" data-full-src="{esc(s)}" alt="{esc(app["title"])} screenshot {idx}" loading="lazy" decoding="async" />'
+            f'<img src="{esc(s)}" data-full-src="{esc(s)}" alt="{esc(app["title"])} screenshot {idx}" loading="lazy" decoding="async" draggable="false" />'
             f"</div>"
             for idx, s in enumerate(screenshots, 1)
         )
@@ -965,16 +975,18 @@ def build_app_detail_page(
       </nav>
 
       <section class="app-hero-detail">
-        <img src="{esc(app['icon'])}" alt="{esc(app['title'])} icon" class="app-hero-icon" width="112" height="112" decoding="async" />
+        <img src="{esc(app['icon'])}" alt="{esc(app['title'])} icon" class="app-hero-icon" width="112" height="112" decoding="async" draggable="false" />
         <div class="app-hero-info">
           <div class="badges-row" style="margin-bottom: 10px;">{render_badges(app, include_count=True)}</div>
-          <h1>{esc(app['title'])}</h1>
+          <h1 class="kinetic-drop-title" data-kinetic="true">{esc(app['title'])}</h1>
           <p class="app-hero-sub">{esc(app.get('short_description', ''))}</p>
           <div class="store-cta-row">
             {''.join(ctas)}
           </div>
         </div>
       </section>
+
+{preview_block}
 
 {gallery_html}
 
@@ -1210,26 +1222,22 @@ def build_404_page(studio: dict[str, Any]) -> None:
 
 def build_sitemap(apps: list[dict[str, Any]]) -> None:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    urls: list[tuple[str, str]] = [
-        ("/", "1.0"),
-        ("/app/", "0.9"),
-    ]
+    urls: list[tuple[str, str]] = [("/", "1.0"), ("/app/", "0.9")]
     for a in apps:
         urls.append((f"/app/{a['slug']}/", "0.8"))
-
-    static_pages = [
-        ("/contact/", "0.6"),
-        ("/privacy-policy/", "0.5"),
-        ("/privacy-policyv2/", "0.4"),
-        ("/terms-conditions/", "0.5"),
-        ("/privacy-policy-aurascan/", "0.5"),
-        ("/terms-conditions-aurascan/", "0.5"),
-        ("/account-delete/", "0.5"),
-        ("/data-delete/", "0.5"),
-        ("/newsletter-delete/", "0.4"),
-    ]
-    urls.extend(static_pages)
-
+    urls.extend(
+        [
+            ("/contact/", "0.6"),
+            ("/privacy-policy/", "0.5"),
+            ("/privacy-policyv2/", "0.4"),
+            ("/terms-conditions/", "0.5"),
+            ("/privacy-policy-aurascan/", "0.5"),
+            ("/terms-conditions-aurascan/", "0.5"),
+            ("/account-delete/", "0.5"),
+            ("/data-delete/", "0.5"),
+            ("/newsletter-delete/", "0.4"),
+        ]
+    )
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -1374,7 +1382,7 @@ def main() -> None:
         print(f"[OK] app-ads.txt untouched ({len(ads_path.read_text(encoding='utf-8').splitlines())} lines)")
 
     print(
-        f"[DONE] Built Phase 6 Fapesoft site "
+        f"[DONE] Built Phase 7 Fapesoft site "
         f"({len(apps)} app pages + core + 8 legal/form pages + sitemap + _redirects)."
     )
 
