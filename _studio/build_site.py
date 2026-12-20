@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
-Fapesoft Static Site Generator — Phase 7 Final
-- Clean layout: Hero -> Ticker -> Icon Marquee -> Featured Spotlight (with bespoke playable
-  preview + All Screenshots switch INSIDE each card) -> Complete 29-App Catalog -> About
-- Same bespoke playable preview embedded on the 4 dedicated /app/<slug>/ pages
-- Kinetic falling/bouncing letter titles + RGB scramble Fapesoft logo
+Fapesoft Static Site Generator — Phase 8 Apps-First Clean Release
+- Apps-first Homepage: Compact Studio Banner Strip (~120px) -> Featured Releases
+  (4 flagship cards with ALL screenshots) -> All Apps & Games (29) with Search,
+  Filters & Random App Slot button -> Diagonal Ticker & Icon Marquee -> About
+- All playable web demos removed from Spotlight & /app/<slug>/
+- Pure uniform English by default (headless Google Translate on explicit user choice)
+- Kinetic falling/bouncing section titles, RGB scramble Fapesoft & scattered Easter eggs
 - draggable="false" on all icons/screenshots + WebP thumbnails via Pillow
 """
 
@@ -156,89 +158,6 @@ def generate_webp_thumbnails(apps: list[dict[str, Any]]) -> dict[str, int]:
     }
 
 
-def render_bespoke_preview(slug: str) -> str:
-    """Renders the custom interactive playable preview for each of the 4 Spotlight apps."""
-    if slug == "drama_dose":
-        return """            <div class="live-preview" data-preview="drama_dose">
-              <div class="persona-pills" role="group" aria-label="Select Drama Dose persona">
-                <button type="button" class="persona-pill active" data-persona="cold">&#128420; Cold Realism</button>
-                <button type="button" class="persona-pill" data-persona="villain">&#128520; Villain Era</button>
-                <button type="button" class="persona-pill" data-persona="toxic">&#128148; Toxic Truths</button>
-                <button type="button" class="persona-pill" data-persona="overthink">&#127769; 3AM Overthinker</button>
-                <button type="button" class="persona-pill" data-persona="main">&#128081; Main Character</button>
-              </div>
-              <div class="drama-quote-box">
-                <p class="drama-quote-text" data-drama-quote>Loading your reality check...</p>
-              </div>
-              <div class="savage-meter-row">
-                <span class="notranslate" translate="no">SAVAGE METER</span>
-                <div class="mini-bar"><div class="mini-bar-fill" data-savage-bar></div></div>
-                <span class="notranslate" translate="no" data-savage-val>92%</span>
-              </div>
-              <div class="preview-controls-row">
-                <button type="button" class="btn btn-primary btn-sm" data-drama-next style="flex:1;">Next Dose &#9889;</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-drama-copy>Copy Quote</button>
-              </div>
-            </div>"""
-
-    if slug == "yes_or_no":
-        return """            <div class="live-preview" data-preview="yes_or_no">
-              <div class="dilemma-tag-row">
-                <span data-dilemma-cat>HIGH-STAKES DILEMMA</span>
-                <span class="notranslate" translate="no" data-dilemma-num>CARD #01</span>
-              </div>
-              <p class="dilemma-q" data-dilemma-q>Loading dilemma...</p>
-              <div class="split-bar-wrap" data-split-wrap>
-                <div class="split-bar">
-                  <div class="split-yes" data-split-yes style="width:50%;">YES 50%</div>
-                  <div class="split-no" data-split-no style="width:50%;">NO 50%</div>
-                </div>
-                <p class="dilemma-comment" data-dilemma-comment></p>
-              </div>
-              <div class="preview-controls-row">
-                <button type="button" class="btn btn-yes btn-sm" data-dilemma-vote="YES">YES</button>
-                <button type="button" class="btn btn-no btn-sm" data-dilemma-vote="NO">NO</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-dilemma-next>Next Dilemma &rarr;</button>
-              </div>
-            </div>"""
-
-    if slug == "are_you_a_banana":
-        return """            <div class="live-preview" data-preview="are_you_a_banana">
-              <div class="banana-hud">
-                <span data-banana-step>INTERROGATION 1 / 3</span>
-                <span class="notranslate" translate="no">SUSPICION: <strong data-banana-susp>15%</strong></span>
-              </div>
-              <div class="mini-bar"><div class="mini-bar-fill" data-banana-bar style="width:15%;"></div></div>
-              <div data-banana-quiz>
-                <p class="banana-q-text" data-banana-q>Loading interrogation question...</p>
-                <div class="banana-choices" data-banana-choices style="margin-top:10px;"></div>
-              </div>
-              <div class="banana-id-card" data-banana-card>
-                <span class="banana-id-badge notranslate" translate="no">DIAGNOSTIC ID CARD</span>
-                <p class="banana-id-verdict" data-banana-verdict></p>
-                <p class="banana-id-sub" data-banana-sub></p>
-                <button type="button" class="btn btn-primary btn-sm" data-banana-retake style="align-self:flex-start;">Retake Test &#8635;</button>
-              </div>
-            </div>"""
-
-    if slug == "fart_sounds":
-        return """            <div class="live-preview" data-preview="fart_sounds">
-              <div class="foley-grid">
-                <button type="button" class="foley-pad notranslate" translate="no" data-foley="tremor">&#128165; Sub-Bass Tremor</button>
-                <button type="button" class="foley-pad notranslate" translate="no" data-foley="brass">&#127930; Royal Brass Rip</button>
-                <button type="button" class="foley-pad notranslate" translate="no" data-foley="squeak">&#127880; Sneaky High Squeak</button>
-                <button type="button" class="foley-pad notranslate" translate="no" data-foley="jetpack">&#128640; Jetpack Afterburner</button>
-              </div>
-              <div class="stealth-bomb-bar">
-                <span class="stealth-led" data-bomb-led aria-hidden="true"></span>
-                <span class="stealth-status" data-bomb-status>Stealth Prank Timer ready (3s delay)</span>
-                <button type="button" class="btn btn-chaos btn-sm" data-bomb-btn>&#9201;&#65039; 3s Bomb</button>
-              </div>
-            </div>"""
-
-    return ""
-
-
 def render_layout(
     *,
     title: str,
@@ -321,10 +240,10 @@ def render_layout(
       <div class="nav-menu" id="navMenu">
         <nav aria-label="Primary navigation">
           <ul class="nav-links">
-            <li><a href="/"{nav_cls("home")} data-i18n="nav_home">Home</a></li>
-            <li><a href="/app/"{nav_cls("apps")} data-i18n="nav_apps">Apps</a></li>
-            <li><a href="/contact/"{nav_cls("contact")} data-i18n="nav_contact">Contact</a></li>
-            <li><a href="/privacy-policy/"{nav_cls("privacy")} data-i18n="nav_privacy">Privacy</a></li>
+            <li><a href="/"{nav_cls("home")}>Home</a></li>
+            <li><a href="/app/"{nav_cls("apps")}>Apps</a></li>
+            <li><a href="/contact/"{nav_cls("contact")}>Contact</a></li>
+            <li><a href="/privacy-policy/"{nav_cls("privacy")}>Privacy</a></li>
           </ul>
         </nav>
         <div class="nav-cta-group">
@@ -373,7 +292,7 @@ def render_layout(
     <div class="achievement-icon" aria-hidden="true">&#127942;</div>
     <div>
       <div class="achievement-label notranslate" translate="no">SECRET ACHIEVEMENT UNLOCKED</div>
-      <div class="achievement-title notranslate" translate="no">SUPREME BANANA OVERLORD</div>
+      <div class="achievement-title notranslate" id="achievementTitle" translate="no">SUPREME BANANA OVERLORD</div>
     </div>
   </div>
 
@@ -408,11 +327,11 @@ def render_layout(
         </div>
 
         <div class="footer-col">
-          <h3 data-i18n="footer_explore">Explore</h3>
+          <h3>Explore</h3>
           <ul>
-            <li><a href="/" data-i18n="nav_home">Home</a></li>
+            <li><a href="/">Home</a></li>
             <li><a href="/app/">All Apps &amp; Games</a></li>
-            <li><a href="/contact/" data-i18n="nav_contact">Contact &amp; Support</a></li>
+            <li><a href="/contact/">Contact &amp; Support</a></li>
             <li><a href="{esc(studio['play_store_developer_url'])}" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Google Play — Fapesoft</a></li>
             <li><a href="{esc(gp_secondary)}" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Google Play — Sounds Studio</a></li>
             <li><a href="{esc(studio['app_store_developer_url'])}" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Apple App Store Profile</a></li>
@@ -420,7 +339,7 @@ def render_layout(
         </div>
 
         <div class="footer-col">
-          <h3 data-i18n="footer_legal">Legal &amp; Policies</h3>
+          <h3>Legal &amp; Policies</h3>
           <ul>
             <li><a href="/privacy-policy/">Privacy Policy</a></li>
             <li><a href="/terms-conditions/">Terms &amp; Conditions</a></li>
@@ -430,7 +349,7 @@ def render_layout(
         </div>
 
         <div class="footer-col">
-          <h3 data-i18n="footer_privacy_req">Privacy Requests</h3>
+          <h3>Privacy Requests</h3>
           <ul>
             <li><a href="/account-delete/">Request Account Deletion</a></li>
             <li><a href="/data-delete/">Request Data Deletion</a></li>
@@ -442,7 +361,14 @@ def render_layout(
 
       <div class="footer-bottom">
         <span>&copy; {year} <span class="notranslate" translate="no">Fapesoft</span> &mdash; <span class="notranslate" translate="no">Francesco Pelanda</span>. All rights reserved.</span>
-        <span class="notranslate" translate="no">Indie Arcade &amp; Chaos Studio &middot; Italy</span>
+        <div class="footer-easter-group">
+          <span class="footer-lab-tag notranslate" translate="no">Fapesoft Lab v2.6 &middot; Italy</span>
+          <span class="combo-meter combo-meter-sm notranslate" id="comboMeter" translate="no">COMBO x2</span>
+          <button type="button" id="chaosBtn" class="btn-chaos-mini notranslate" translate="no" title="Seriously, do not press">
+            <span>&#9888;&#65039; DO NOT PRESS</span>
+            <span class="chaos-count-mini" id="chaosCount">0</span>
+          </button>
+        </div>
       </div>
     </div>
   </footer>
@@ -506,7 +432,7 @@ def render_app_card(app: dict[str, Any]) -> str:
     return f"""        <article class="app-card" data-platforms="{esc(plat_attr)}" data-group="{esc(group)}" data-search="{esc(search_blob)}">
           <div class="app-card-top">
             <a href="{esc(app_url)}" class="app-icon-link">
-              <img src="{esc(icon_src)}" alt="{esc(app['title'])} icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="{esc(icon_src)}" alt="{esc(app['title'])} icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="{esc(app_url)}">{esc(app['title'])}</a></h3>
@@ -515,7 +441,7 @@ def render_app_card(app: dict[str, Any]) -> str:
           </div>
           <p class="app-desc">{esc(app.get('short_description', ''))}</p>
           <div class="app-actions">
-            <a href="{esc(app_url)}" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="{esc(app_url)}" class="btn btn-primary btn-sm btn-details">View Details</a>
             {''.join(store_btns)}
           </div>
         </article>"""
@@ -578,13 +504,12 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
         all_hd = app.get("screenshots") or []
         all_thumbs = app.get("screenshot_thumbs") or all_hd
         shot_frames = "\n".join(
-            f'                  <div class="mini-phone-frame">'
+            f'              <div class="mini-phone-frame">'
             f'<img src="{esc(thumb)}" data-full-src="{esc(hd)}" '
             f'alt="{esc(app["title"])} screenshot {idx}" loading="lazy" decoding="async" draggable="false" />'
             f"</div>"
             for idx, (thumb, hd) in enumerate(zip(all_thumbs, all_hd), 1)
         )
-        preview_html = render_bespoke_preview(slug)
 
         store_btns = []
         if app.get("play_store_url"):
@@ -603,8 +528,8 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
             f"""        <article class="spotlight-card" data-spotlight-slug="{esc(slug)}">
           <div>
             <div class="spotlight-top">
-              <a href="{esc(app_url)}">
-                <img src="{esc(icon_src)}" alt="{esc(app['title'])} icon" class="spotlight-icon" width="72" height="72" loading="lazy" decoding="async" draggable="false" />
+              <a href="{esc(app_url)}" class="app-icon-link">
+                <img src="{esc(icon_src)}" alt="{esc(app['title'])} icon" class="spotlight-icon app-dblclick-icon" width="72" height="72" loading="lazy" decoding="async" draggable="false" />
               </a>
               <div>
                 <span class="spotlight-tag">{esc(tagline)}</span>
@@ -615,33 +540,21 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
             <p class="spotlight-desc">{esc(app.get('short_description', ''))}</p>
           </div>
 
-          <div class="spotlight-tabs" role="tablist" aria-label="{esc(app['title'])} preview switcher">
-            <button type="button" class="spotlight-tab-btn active" role="tab" aria-selected="true" data-tab-target="preview">&#127918; Try Live Preview</button>
-            <button type="button" class="spotlight-tab-btn" role="tab" aria-selected="false" data-tab-target="shots">&#128444;&#65039; All Screenshots (<span data-shots-num>{len(all_hd)}</span>)</button>
-          </div>
-
-          <div class="spotlight-stage">
-            <div class="spotlight-pane active" data-pane="preview">
-{preview_html}
-            </div>
-            <div class="spotlight-pane" data-pane="shots">
-              <div class="spotlight-carousel-wrap" data-gallery-title="{esc(app['title'])}">
-                <div class="spotlight-carousel-bar">
-                  <span class="shots-badge" data-shots-count="{len(all_hd)}">{len(all_hd)} shots</span>
-                  <div class="spotlight-nav-group">
-                    <button type="button" class="spotlight-nav-btn spotlight-nav-prev" aria-label="Previous {esc(app['title'])} screenshots">&larr;</button>
-                    <button type="button" class="spotlight-nav-btn spotlight-nav-next" aria-label="Next {esc(app['title'])} screenshots">&rarr;</button>
-                  </div>
-                </div>
-                <div class="spotlight-carousel">
-{shot_frames}
-                </div>
+          <div class="spotlight-carousel-wrap" data-gallery-title="{esc(app['title'])}">
+            <div class="spotlight-carousel-bar">
+              <span class="shots-badge">{len(all_hd)} screenshots</span>
+              <div class="spotlight-nav-group">
+                <button type="button" class="spotlight-nav-btn spotlight-nav-prev" aria-label="Previous {esc(app['title'])} screenshots">&larr;</button>
+                <button type="button" class="spotlight-nav-btn spotlight-nav-next" aria-label="Next {esc(app['title'])} screenshots">&rarr;</button>
               </div>
+            </div>
+            <div class="spotlight-carousel">
+{shot_frames}
             </div>
           </div>
 
           <div class="spotlight-actions">
-            <a href="{esc(app_url)}" class="btn btn-primary btn-sm" data-i18n="btn_open_app">Open App Page</a>
+            <a href="{esc(app_url)}" class="btn btn-primary btn-sm">Open App Page</a>
             {''.join(store_btns)}
           </div>
         </article>"""
@@ -649,14 +562,14 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
 
     if not cards:
         return ""
-    return f"""    <section class="section" id="spotlight" style="padding-bottom: 18px;">
+    return f"""    <section class="section spotlight-section" id="spotlight">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header compact-header">
           <div>
-            <span class="eyebrow" data-i18n="spot_badge">Featured Spotlight</span>
-            <h2 class="kinetic-drop-title" data-kinetic="true" data-i18n="spot_title">Flagship Picks from the Studio</h2>
-            <p data-i18n="spot_sub">Try a live playable preview inside every flagship card &mdash; or switch to view all official screenshots in HD.</p>
+            <h2 class="kinetic-drop-title" data-kinetic="true">Featured Releases</h2>
+            <p>Four standout hits across Android &amp; iOS &mdash; drag to browse screenshots or click any image for full HD.</p>
           </div>
+          <a href="#catalog" class="btn btn-secondary btn-sm">Browse All {len(apps)} Apps &darr;</a>
         </div>
         <div class="spotlight-grid">
 {chr(10).join(cards)}
@@ -668,15 +581,16 @@ def render_spotlight_section(apps: list[dict[str, Any]]) -> str:
 def render_filter_toolbar(total_count: int) -> str:
     return f"""      <div class="filter-toolbar" role="region" aria-label="Filter and search apps">
         <div class="filter-pills">
-          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true" data-i18n="filter_all">All</button>
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
           <button type="button" class="filter-btn notranslate" translate="no" data-filter="android" aria-pressed="false">Android</button>
           <button type="button" class="filter-btn notranslate" translate="no" data-filter="ios" aria-pressed="false">iOS</button>
-          <button type="button" class="filter-btn" data-filter="games" aria-pressed="false" data-i18n="filter_games">Games</button>
-          <button type="button" class="filter-btn" data-filter="entertainment_utilities" aria-pressed="false" data-i18n="filter_ent">Entertainment &amp; Utilities</button>
+          <button type="button" class="filter-btn" data-filter="games" aria-pressed="false">Games</button>
+          <button type="button" class="filter-btn" data-filter="entertainment_utilities" aria-pressed="false">Entertainment &amp; Utilities</button>
+          <button type="button" id="slotOpenBtn" class="btn btn-slot btn-sm">&#127920; Random App</button>
         </div>
         <div class="search-wrap">
-          <input type="search" id="appSearch" class="search-input" data-i18n-placeholder="search_placeholder" placeholder="Search apps instantly..." aria-label="Search apps by name or category" />
-          <span class="results-count notranslate" translate="no" id="resultsCount">{total_count} apps</span>
+          <input type="search" id="appSearch" class="search-input" placeholder="Search apps instantly..." aria-label="Search apps by name or category" />
+          <span class="results-count" id="resultsCount">{total_count} apps</span>
         </div>
       </div>"""
 
@@ -704,63 +618,26 @@ def build_home_page(
     gp_total = counts.get("google_play_total", counts["android_and_ios"] + counts["android_only"])
     ios_total = counts.get("app_store_total", counts["android_and_ios"] + counts["ios_only"])
 
-    body = f"""    <section class="hero">
+    body = f"""    <section class="studio-strip" aria-label="Fapesoft Studio">
       <div class="container">
-        <div class="hero-card">
-          <div class="hero-mesh" aria-hidden="true"></div>
-          <div class="hero-laser-grid" aria-hidden="true"></div>
-
-          <div class="hero-content">
-            <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> <span data-i18n="hero_badge">Indie Arcade &amp; Chaos Studio</span></span>
-            <h1>
-              <span class="kinetic-drop-title" data-kinetic="true" data-i18n="hero_title_pre">Playful Games &amp; Chaotic Apps Crafted by</span>
+        <div class="studio-strip-inner">
+          <div class="studio-strip-left">
+            <h1 class="studio-strip-title">
               <span class="glitch-word scramble-brand notranslate" translate="no" data-text="Fapesoft" data-scramble="Fapesoft" id="heroGlitch">Fapesoft</span>
             </h1>
-            <p class="hero-lead" data-i18n="hero_lead">Founded by Francesco Pelanda in Italy &mdash; crafting viral party games, mind-bending puzzles, savage AI roasts, hilarious soundboards, and zero-boring utilities for Android &amp; iOS.</p>
-
-            <div class="hero-actions">
-              <a href="#spotlight" class="btn btn-primary" data-i18n="hero_explore">Try Live Previews</a>
-              <a href="{esc(studio['play_store_developer_url'])}" target="_blank" rel="noopener noreferrer" class="btn btn-store btn-store-play notranslate" translate="no">
-                {SVG_PLAY}<span>Google Play ({gp_total})</span>
-              </a>
-              <a href="{esc(studio['app_store_developer_url'])}" target="_blank" rel="noopener noreferrer" class="btn btn-store btn-store-ios notranslate" translate="no">
-                {SVG_APPLE}<span>App Store ({ios_total})</span>
-              </a>
-            </div>
-
-            <div class="hero-arcade-bar">
-              <button type="button" id="chaosBtn" class="btn btn-chaos notranslate" translate="no">
-                <span>&#9888;&#65039; DO NOT PRESS</span>
-                <span class="chaos-count-badge" id="chaosCount">0</span>
-              </button>
-              <span class="combo-meter notranslate" id="comboMeter" translate="no">COMBO x2</span>
-              <button type="button" id="slotOpenBtn" class="btn btn-slot notranslate" translate="no">
-                <span>&#127920; FEELING LUCKY? SPIN AN APP</span>
-              </button>
-            </div>
-
-            <div class="hero-stats">
-              <div class="stat-item">
-                <span class="stat-value notranslate" translate="no" data-count-to="{counts['total_unique']}">{counts['total_unique']}</span>
-                <span class="stat-label" data-i18n="stat_apps">Live Apps &amp; Games</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-value notranslate" translate="no" data-count-to="2">2</span>
-                <span class="stat-label" data-i18n="stat_eco">Major Ecosystems (Android &amp; iOS)</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-value gradient-text" data-i18n="stat_free_val">Free</span>
-                <span class="stat-label" data-i18n="stat_free">Instant Play Experiences</span>
-              </div>
-            </div>
+            <p class="studio-strip-sub">Indie Mobile Apps, Party Games &amp; Unhinged Experiments &mdash; {counts['total_unique']} Live Titles on <span class="notranslate" translate="no">Android &amp; iOS</span></p>
+          </div>
+          <div class="studio-strip-actions">
+            <a href="{esc(studio['play_store_developer_url'])}" target="_blank" rel="noopener noreferrer" class="btn btn-store btn-store-play btn-sm notranslate" translate="no">
+              {SVG_PLAY}<span>Google Play ({gp_total})</span>
+            </a>
+            <a href="{esc(studio['app_store_developer_url'])}" target="_blank" rel="noopener noreferrer" class="btn btn-store btn-store-ios btn-sm notranslate" translate="no">
+              {SVG_APPLE}<span>App Store ({ios_total})</span>
+            </a>
           </div>
         </div>
       </div>
     </section>
-
-{render_hazard_ticker(counts['total_unique'])}
-
-{render_marquee(apps)}
 
 {render_spotlight_section(apps)}
 
@@ -768,10 +645,10 @@ def build_home_page(
       <div class="container">
         <div class="section-header">
           <div>
-            <h2 class="kinetic-drop-title" data-kinetic="true" data-i18n="cat_title">Complete App &amp; Game Catalog</h2>
-            <p data-i18n="cat_sub">Automatically synced with our official Google Play developer profiles and Apple App Store catalog.</p>
+            <h2 class="kinetic-drop-title" data-kinetic="true">All Apps &amp; Games ({counts['total_unique']})</h2>
+            <p>Automatically synced with our official Google Play developer profiles and Apple App Store catalog.</p>
           </div>
-          <a href="/app/" class="btn btn-secondary btn-sm" data-i18n="cat_full_btn">Open Full Catalog &rarr;</a>
+          <a href="/app/" class="btn btn-secondary btn-sm">Open Full Catalog &rarr;</a>
         </div>
 
 {render_filter_toolbar(len(apps))}
@@ -780,22 +657,26 @@ def build_home_page(
 {cards_html}
         </div>
         <div class="empty-state" id="emptyState">
-          <p data-i18n="empty_state">No apps match your current filter or search. Try selecting All or clearing your search query.</p>
+          <p>No apps match your current filter or search. Try selecting All or clearing your search query.</p>
         </div>
       </div>
     </section>
+
+{render_hazard_ticker(counts['total_unique'])}
+
+{render_marquee(apps)}
 
     <section class="section" id="about">
       <div class="container">
         <div class="about-grid">
           <div class="about-card">
-            <span class="eyebrow" data-i18n="about_badge">About Fapesoft</span>
-            <h2 class="kinetic-drop-title" data-kinetic="true" data-i18n="about_title">Built for fun, speed, and everyday usefulness</h2>
+            <span class="eyebrow">About Fapesoft</span>
+            <h2 class="kinetic-drop-title" data-kinetic="true">Built for fun, speed, and everyday usefulness</h2>
             <p><span class="notranslate" translate="no">Fapesoft</span> is an independent mobile studio led by <strong class="notranslate" translate="no">Francesco Pelanda</strong> in Italy. What started as a passion for building creative worlds and playful mobile experiments has grown into a {counts['total_unique']}-app catalog spanning party games, brain teasers, AI entertainment, soundboards, and lightweight utilities.</p>
             <p>Every experience is crafted to feel instant, clean, and memorable &mdash; whether you&rsquo;re challenging friends in <em>Yes or No</em>, <em>Never Done</em>, and <em>Are you a banana?</em>, flexing logic in <em>Brainliant</em> and <em>100IQ</em>, having a laugh with <em>Aura Scan</em> and <em>Fart Sounds</em>, or staying organized with <em>Weight Loss Tracker +</em> and <em>Do-it easily</em>.</p>
             <div style="margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px;">
-              <a href="/contact/" class="btn btn-secondary" data-i18n="about_btn_contact">Get in Touch</a>
-              <a href="/privacy-policy/" class="btn btn-secondary" data-i18n="about_btn_privacy">Privacy &amp; Safety</a>
+              <a href="/contact/" class="btn btn-secondary">Get in Touch</a>
+              <a href="/privacy-policy/" class="btn btn-secondary">Privacy &amp; Safety</a>
             </div>
           </div>
 
@@ -822,7 +703,7 @@ def build_home_page(
 
     html_out = render_layout(
         title="Fapesoft",
-        meta_desc="Fapesoft is an indie arcade mobile app and game studio by Francesco Pelanda. Play live app previews and discover our 29 Android & iOS games and utilities.",
+        meta_desc="Fapesoft is an indie mobile app and game studio by Francesco Pelanda. Discover 29 live Android & iOS party games, AI apps, soundboards, and utilities.",
         canonical_path="/",
         active_nav="home",
         body_html=body,
@@ -837,8 +718,8 @@ def build_catalog_page(apps: list[dict[str, Any]], studio: dict[str, Any]) -> No
     body = f"""    <section class="page-banner">
       <div class="container">
         <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Official Store Catalog</span>
-        <h1 class="kinetic-drop-title" data-kinetic="true" data-i18n="cat_title">Complete App &amp; Game Catalog</h1>
-        <p data-i18n="cat_sub">Automatically synced with our official Google Play developer profiles and Apple App Store catalog.</p>
+        <h1 class="kinetic-drop-title" data-kinetic="true">All Apps &amp; Games ({len(apps)})</h1>
+        <p>Automatically synced with our official Google Play developer profiles and Apple App Store catalog.</p>
       </div>
     </section>
 
@@ -850,10 +731,12 @@ def build_catalog_page(apps: list[dict[str, Any]], studio: dict[str, Any]) -> No
 {cards_html}
         </div>
         <div class="empty-state" id="emptyState">
-          <p data-i18n="empty_state">No apps match your current filter or search. Try selecting All or clearing your search query.</p>
+          <p>No apps match your current filter or search. Try selecting All or clearing your search query.</p>
         </div>
       </div>
-    </section>"""
+    </section>
+
+{SLOT_MODAL_HTML}"""
 
     html_out = render_layout(
         title="Apps & Games",
@@ -898,24 +781,13 @@ def build_app_detail_page(
     if app.get("play_store_url"):
         ctas.append(
             f'<a href="{esc(app["play_store_url"])}" target="_blank" rel="noopener noreferrer" '
-            f'class="btn btn-store btn-store-play">{SVG_PLAY}<span data-i18n="btn_play">Get it on Google Play</span></a>'
+            f'class="btn btn-store btn-store-play">{SVG_PLAY}<span>Get it on Google Play</span></a>'
         )
     if app.get("app_store_url"):
         ctas.append(
             f'<a href="{esc(app["app_store_url"])}" target="_blank" rel="noopener noreferrer" '
-            f'class="btn btn-store btn-store-ios">{SVG_APPLE}<span data-i18n="btn_ios">Download on App Store</span></a>'
+            f'class="btn btn-store btn-store-ios">{SVG_APPLE}<span>Download on App Store</span></a>'
         )
-
-    bespoke = render_bespoke_preview(slug)
-    preview_block = ""
-    if bespoke:
-        preview_block = f"""      <section class="detail-preview-wrap" aria-label="Interactive live preview">
-        <div class="detail-preview-head">
-          <h2>&#127918; Try {esc(app['title'])} Live</h2>
-          <span class="badge badge-android notranslate" translate="no">PLAYABLE WEB PREVIEW</span>
-        </div>
-{bespoke}
-      </section>"""
 
     screenshots = app.get("screenshots", [])
     gallery_html = ""
@@ -928,8 +800,8 @@ def build_app_detail_page(
         )
         gallery_html = f"""      <section class="gallery-section" aria-label="App screenshots">
         <div class="gallery-header">
-          <h2 data-i18n="detail_screenshots">Screenshots</h2>
-          <span class="gallery-hint" data-i18n="detail_hint">Drag to scroll &middot; Click any screenshot to zoom</span>
+          <h2>Screenshots</h2>
+          <span class="gallery-hint">Drag to scroll &middot; Click any screenshot to zoom</span>
           <div class="gallery-controls">
             <button type="button" class="gallery-nav-btn" id="galleryPrev" aria-label="Previous screenshots">&larr;</button>
             <button type="button" class="gallery-nav-btn" id="galleryNext" aria-label="Next screenshots">&rarr;</button>
@@ -969,13 +841,13 @@ def build_app_detail_page(
 
     body = f"""    <div class="container" style="padding-bottom: 64px;">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/" data-i18n="nav_home">Home</a> <span>/</span>
-        <a href="/app/" data-i18n="nav_apps">Apps</a> <span>/</span>
+        <a href="/">Home</a> <span>/</span>
+        <a href="/app/">Apps</a> <span>/</span>
         <span>{esc(app['title'])}</span>
       </nav>
 
       <section class="app-hero-detail">
-        <img src="{esc(app['icon'])}" alt="{esc(app['title'])} icon" class="app-hero-icon" width="112" height="112" decoding="async" draggable="false" />
+        <img src="{esc(app['icon'])}" alt="{esc(app['title'])} icon" class="app-hero-icon app-dblclick-icon" width="112" height="112" decoding="async" draggable="false" />
         <div class="app-hero-info">
           <div class="badges-row" style="margin-bottom: 10px;">{render_badges(app, include_count=True)}</div>
           <h1 class="kinetic-drop-title" data-kinetic="true">{esc(app['title'])}</h1>
@@ -986,20 +858,18 @@ def build_app_detail_page(
         </div>
       </section>
 
-{preview_block}
-
 {gallery_html}
 
       <div class="detail-layout">
         <section class="detail-card">
-          <h2 data-i18n="detail_about">About this app</h2>
+          <h2>About this app</h2>
           <div class="app-full-desc">
             {format_description_html(app.get('description', ''))}
           </div>
         </section>
 
         <aside class="detail-card">
-          <h2 data-i18n="detail_info">App Details</h2>
+          <h2>App Details</h2>
           <ul class="info-list">
 {info_list_html}
           </ul>
@@ -1016,8 +886,8 @@ def build_app_detail_page(
       <section class="related-section" aria-label="More from Fapesoft">
         <div class="section-header">
           <div>
-            <h2 data-i18n="detail_more">More from Fapesoft</h2>
-            <p data-i18n="detail_more_sub">Explore similar games and apps from our studio catalog.</p>
+            <h2>More from Fapesoft</h2>
+            <p>Explore similar games and apps from our studio catalog.</p>
           </div>
           <a href="/app/" class="btn btn-secondary btn-sm">View All {len(all_apps)} Apps &rarr;</a>
         </div>
@@ -1382,7 +1252,7 @@ def main() -> None:
         print(f"[OK] app-ads.txt untouched ({len(ads_path.read_text(encoding='utf-8').splitlines())} lines)")
 
     print(
-        f"[DONE] Built Phase 7 Fapesoft site "
+        f"[DONE] Built Phase 8 Apps-First Fapesoft site "
         f"({len(apps)} app pages + core + 8 legal/form pages + sitemap + _redirects)."
     )
 

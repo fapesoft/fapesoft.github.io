@@ -53,10 +53,10 @@
       <div class="nav-menu" id="navMenu">
         <nav aria-label="Primary navigation">
           <ul class="nav-links">
-            <li><a href="/" data-i18n="nav_home">Home</a></li>
-            <li><a href="/app/" data-i18n="nav_apps">Apps</a></li>
-            <li><a href="/contact/" data-i18n="nav_contact">Contact</a></li>
-            <li><a href="/privacy-policy/" class="active" data-i18n="nav_privacy">Privacy</a></li>
+            <li><a href="/">Home</a></li>
+            <li><a href="/app/">Apps</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/privacy-policy/" class="active">Privacy</a></li>
           </ul>
         </nav>
         <div class="nav-cta-group">
@@ -105,7 +105,7 @@
     <div class="achievement-icon" aria-hidden="true">&#127942;</div>
     <div>
       <div class="achievement-label notranslate" translate="no">SECRET ACHIEVEMENT UNLOCKED</div>
-      <div class="achievement-title notranslate" translate="no">SUPREME BANANA OVERLORD</div>
+      <div class="achievement-title notranslate" id="achievementTitle" translate="no">SUPREME BANANA OVERLORD</div>
     </div>
   </div>
 
@@ -208,11 +208,11 @@
         </div>
 
         <div class="footer-col">
-          <h3 data-i18n="footer_explore">Explore</h3>
+          <h3>Explore</h3>
           <ul>
-            <li><a href="/" data-i18n="nav_home">Home</a></li>
+            <li><a href="/">Home</a></li>
             <li><a href="/app/">All Apps &amp; Games</a></li>
-            <li><a href="/contact/" data-i18n="nav_contact">Contact &amp; Support</a></li>
+            <li><a href="/contact/">Contact &amp; Support</a></li>
             <li><a href="https://play.google.com/store/apps/dev?id=5854026384585450911" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Google Play — Fapesoft</a></li>
             <li><a href="https://play.google.com/store/apps/dev?id=5058925095315741358" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Google Play — Sounds Studio</a></li>
             <li><a href="https://apps.apple.com/developer/francesco-pelanda/id1565356297" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Apple App Store Profile</a></li>
@@ -220,7 +220,7 @@
         </div>
 
         <div class="footer-col">
-          <h3 data-i18n="footer_legal">Legal &amp; Policies</h3>
+          <h3>Legal &amp; Policies</h3>
           <ul>
             <li><a href="/privacy-policy/">Privacy Policy</a></li>
             <li><a href="/terms-conditions/">Terms &amp; Conditions</a></li>
@@ -230,7 +230,7 @@
         </div>
 
         <div class="footer-col">
-          <h3 data-i18n="footer_privacy_req">Privacy Requests</h3>
+          <h3>Privacy Requests</h3>
           <ul>
             <li><a href="/account-delete/">Request Account Deletion</a></li>
             <li><a href="/data-delete/">Request Data Deletion</a></li>
@@ -242,7 +242,14 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 <span class="notranslate" translate="no">Fapesoft</span> &mdash; <span class="notranslate" translate="no">Francesco Pelanda</span>. All rights reserved.</span>
-        <span class="notranslate" translate="no">Indie Arcade &amp; Chaos Studio &middot; Italy</span>
+        <div class="footer-easter-group">
+          <span class="footer-lab-tag notranslate" translate="no">Fapesoft Lab v2.6 &middot; Italy</span>
+          <span class="combo-meter combo-meter-sm notranslate" id="comboMeter" translate="no">COMBO x2</span>
+          <button type="button" id="chaosBtn" class="btn-chaos-mini notranslate" translate="no" title="Seriously, do not press">
+            <span>&#9888;&#65039; DO NOT PRESS</span>
+            <span class="chaos-count-mini" id="chaosCount">0</span>
+          </button>
+        </div>
       </div>
     </div>
   </footer>

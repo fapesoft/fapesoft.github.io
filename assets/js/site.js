@@ -1,15 +1,13 @@
 /* ==========================================================================
-   Fapesoft — Neo-Arcade / Cyber-Pop Engine (Phase 7)
-   - Offscreen 48x48 Emoji Sprite Cache (ZERO fillText in 60fps loop!)
-   - Strict 55-particle cap, DPR <= 1.25, on-demand RAF, Auto-Pause Strips
-   - 4 Bespoke Playable Previews embedded in Spotlight cards & /app/<slug>/:
-       1. Drama Dose: Persona Quote Engine (5 personas, 35 original quotes)
-       2. Yes or No: High-Stakes Dilemma Simulator (30 curated dilemmas)
-       3. Are you a banana?: 3-Question Undercover Potassium Interrogation
-       4. Fart Sounds: Organic Acoustic Foley Synth + 3s Stealth Prank Bomb
-   - Kinetic Falling & Bouncing Letters + RGB Cyber-Scramble on Fapesoft
-   - 12-App Multi-Mascot Talking Toast, Combo Meter + 8 Chaos Gags, Slot Machine
-   - Dual-Level i18n, HD Lightbox, Drag-to-Scroll (no ghost drag), Netlify Forms
+   Fapesoft — Neo-Arcade Engine (Phase 8 Apps-First Clean Release)
+   - Zero playable web demos (clean, fast apps-first UX)
+   - Pure uniform English default (fapesoft_site_lang = 'en', clears old cookies)
+   - Full-page headless Google Translate ONLY on explicit user language selection
+   - Offscreen 48x48 Emoji Sprite Cache (ZERO fillText in 60fps loop!), cap 55
+   - Kinetic falling/bouncing section titles + RGB cyber-scramble Fapesoft brand
+   - Scattered Easter Eggs: 5 logo clicks, keyboard codes (banana / fart / chaos /
+     Konami Code), discreet Footer DO NOT PRESS + 12-app talking mascots,
+     double-click icon neon spark bursts, Random App Slot Machine
    ========================================================================== */
 (function () {
   "use strict";
@@ -48,11 +46,10 @@
   }
 
   // =========================================================================
-  // 2. Web Audio Procedural Synth + Organic Acoustic Foley Engine
+  // 2. Web Audio Procedural Synth (Lightweight Arcade & Organic Bass Rumble)
   // =========================================================================
   var audioCtx = null;
   var sfxEnabled = true;
-  var cachedPinkBuffer = null;
   var cachedBrownBuffer = null;
   var lastLetterTickMs = 0;
 
@@ -81,30 +78,9 @@
     return audioCtx;
   }
 
-  function getPinkNoiseBuffer(ctx) {
-    if (cachedPinkBuffer && cachedPinkBuffer.sampleRate === ctx.sampleRate) return cachedPinkBuffer;
-    var length = Math.floor(ctx.sampleRate * 1.4);
-    var buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    var out = buffer.getChannelData(0);
-    var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-    for (var i = 0; i < length; i++) {
-      var white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
-      b6 = white * 0.115926;
-    }
-    cachedPinkBuffer = buffer;
-    return buffer;
-  }
-
   function getBrownNoiseBuffer(ctx) {
     if (cachedBrownBuffer && cachedBrownBuffer.sampleRate === ctx.sampleRate) return cachedBrownBuffer;
-    var length = Math.floor(ctx.sampleRate * 1.4);
+    var length = Math.floor(ctx.sampleRate * 1.1);
     var buffer = ctx.createBuffer(1, length, ctx.sampleRate);
     var out = buffer.getChannelData(0);
     var lastOut = 0;
@@ -117,257 +93,6 @@
     cachedBrownBuffer = buffer;
     return buffer;
   }
-
-  // Real Organic Comedic Foley Synthesizer (Pink/Brown Noise + Biquad Formants + Flutter LFO)
-  var FOLEY = {
-    tremor: function (force) {
-      var ctx = ensureAudio(force !== false);
-      if (!ctx) return;
-      var t = ctx.currentTime;
-
-      // 1) Resonant brown-noise rumble body
-      var noise = ctx.createBufferSource();
-      noise.buffer = getBrownNoiseBuffer(ctx);
-      var lp = ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.setValueAtTime(340, t);
-      lp.frequency.exponentialRampToValueAtTime(115, t + 0.42);
-      lp.frequency.exponentialRampToValueAtTime(68, t + 0.78);
-      lp.Q.setValueAtTime(4.8, t);
-
-      var nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.001, t);
-      nGain.gain.linearRampToValueAtTime(0.42, t + 0.045);
-      nGain.gain.setValueAtTime(0.36, t + 0.36);
-      nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
-
-      // Organic low-frequency pressure flutter on filter cutoff
-      var flutter = ctx.createOscillator();
-      var flutterAmt = ctx.createGain();
-      flutter.type = "sine";
-      flutter.frequency.setValueAtTime(18, t);
-      flutter.frequency.linearRampToValueAtTime(10, t + 0.75);
-      flutterAmt.gain.setValueAtTime(75, t);
-      flutter.connect(flutterAmt);
-      flutterAmt.connect(lp.frequency);
-
-      noise.connect(lp);
-      lp.connect(nGain);
-      nGain.connect(ctx.destination);
-
-      // 2) Warm sub-bass pitch drop
-      var sub = ctx.createOscillator();
-      var subGain = ctx.createGain();
-      sub.type = "triangle";
-      sub.frequency.setValueAtTime(98, t);
-      sub.frequency.exponentialRampToValueAtTime(52, t + 0.35);
-      sub.frequency.exponentialRampToValueAtTime(36, t + 0.76);
-      subGain.gain.setValueAtTime(0.001, t);
-      subGain.gain.linearRampToValueAtTime(0.34, t + 0.04);
-      subGain.gain.exponentialRampToValueAtTime(0.001, t + 0.78);
-      sub.connect(subGain);
-      subGain.connect(ctx.destination);
-
-      noise.start(t);
-      noise.stop(t + 0.82);
-      flutter.start(t);
-      flutter.stop(t + 0.82);
-      sub.start(t);
-      sub.stop(t + 0.82);
-    },
-
-    brass: function (force) {
-      var ctx = ensureAudio(force !== false);
-      if (!ctx) return;
-      var t = ctx.currentTime;
-
-      // Resonant formant filter sculpting dual detuned brass-reed oscillators + pink air puff
-      var formant = ctx.createBiquadFilter();
-      formant.type = "bandpass";
-      formant.frequency.setValueAtTime(560, t);
-      formant.frequency.exponentialRampToValueAtTime(240, t + 0.55);
-      formant.Q.setValueAtTime(4.2, t);
-
-      var lowBoost = ctx.createBiquadFilter();
-      lowBoost.type = "lowshelf";
-      lowBoost.frequency.setValueAtTime(180, t);
-      lowBoost.gain.setValueAtTime(8, t);
-
-      var master = ctx.createGain();
-      master.gain.setValueAtTime(0.001, t);
-      master.gain.linearRampToValueAtTime(0.32, t + 0.035);
-      master.gain.setValueAtTime(0.28, t + 0.38);
-      master.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
-
-      // Realistic flutter LFO on amplitude & pitch
-      var lfo = ctx.createOscillator();
-      var lfoPitch = ctx.createGain();
-      var lfoAmp = ctx.createGain();
-      lfo.type = "sine";
-      lfo.frequency.setValueAtTime(29, t);
-      lfo.frequency.exponentialRampToValueAtTime(14, t + 0.66);
-      lfoPitch.gain.setValueAtTime(22, t);
-      lfoAmp.gain.setValueAtTime(0.11, t);
-
-      var osc1 = ctx.createOscillator();
-      var osc2 = ctx.createOscillator();
-      osc1.type = "sawtooth";
-      osc2.type = "triangle";
-      osc1.frequency.setValueAtTime(132, t);
-      osc1.frequency.exponentialRampToValueAtTime(78, t + 0.65);
-      osc2.frequency.setValueAtTime(196, t);
-      osc2.frequency.exponentialRampToValueAtTime(112, t + 0.65);
-
-      var air = ctx.createBufferSource();
-      air.buffer = getPinkNoiseBuffer(ctx);
-      var airGain = ctx.createGain();
-      airGain.gain.setValueAtTime(0.22, t);
-      airGain.gain.exponentialRampToValueAtTime(0.01, t + 0.65);
-
-      lfo.connect(lfoPitch);
-      lfoPitch.connect(osc1.frequency);
-      lfoPitch.connect(osc2.frequency);
-      lfo.connect(lfoAmp);
-      lfoAmp.connect(master.gain);
-
-      osc1.connect(formant);
-      osc2.connect(formant);
-      air.connect(airGain);
-      airGain.connect(formant);
-      formant.connect(lowBoost);
-      lowBoost.connect(master);
-      master.connect(ctx.destination);
-
-      lfo.start(t);
-      osc1.start(t);
-      osc2.start(t);
-      air.start(t);
-      lfo.stop(t + 0.72);
-      osc1.stop(t + 0.72);
-      osc2.stop(t + 0.72);
-      air.stop(t + 0.72);
-    },
-
-    squeak: function (force) {
-      var ctx = ensureAudio(force !== false);
-      if (!ctx) return;
-      var t = ctx.currentTime;
-
-      // High-pressure constricted squeak with comedic upward/downward inflection
-      var osc = ctx.createOscillator();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(520, t);
-      osc.frequency.exponentialRampToValueAtTime(1240, t + 0.14);
-      osc.frequency.exponentialRampToValueAtTime(790, t + 0.25);
-      osc.frequency.exponentialRampToValueAtTime(1480, t + 0.36);
-      osc.frequency.exponentialRampToValueAtTime(610, t + 0.48);
-
-      var bp = ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.setValueAtTime(980, t);
-      bp.Q.setValueAtTime(6.0, t);
-
-      var vib = ctx.createOscillator();
-      var vibGain = ctx.createGain();
-      vib.type = "sine";
-      vib.frequency.setValueAtTime(38, t);
-      vibGain.gain.setValueAtTime(42, t);
-      vib.connect(vibGain);
-      vibGain.connect(osc.frequency);
-
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(0.24, t + 0.03);
-      g.gain.setValueAtTime(0.2, t + 0.35);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
-
-      // Subtle pressurized air hiss
-      var hiss = ctx.createBufferSource();
-      hiss.buffer = getPinkNoiseBuffer(ctx);
-      var hp = ctx.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.setValueAtTime(2200, t);
-      var hGain = ctx.createGain();
-      hGain.gain.setValueAtTime(0.06, t);
-      hGain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
-
-      osc.connect(bp);
-      bp.connect(g);
-      g.connect(ctx.destination);
-      hiss.connect(hp);
-      hp.connect(hGain);
-      hGain.connect(ctx.destination);
-
-      osc.start(t);
-      vib.start(t);
-      hiss.start(t);
-      osc.stop(t + 0.52);
-      vib.stop(t + 0.52);
-      hiss.stop(t + 0.48);
-    },
-
-    jetpack: function (force) {
-      var ctx = ensureAudio(force !== false);
-      if (!ctx) return;
-      var t = ctx.currentTime;
-
-      // Rocket-style comedic jetpack afterburner: pink noise sweep + sputtering thruster
-      var noise = ctx.createBufferSource();
-      noise.buffer = getPinkNoiseBuffer(ctx);
-      var bp = ctx.createBiquadFilter();
-      bp.type = "bandpass";
-      bp.frequency.setValueAtTime(260, t);
-      bp.frequency.exponentialRampToValueAtTime(1420, t + 0.28);
-      bp.frequency.exponentialRampToValueAtTime(480, t + 0.92);
-      bp.Q.setValueAtTime(2.4, t);
-
-      var nGain = ctx.createGain();
-      nGain.gain.setValueAtTime(0.001, t);
-      nGain.gain.linearRampToValueAtTime(0.36, t + 0.06);
-      nGain.gain.setValueAtTime(0.32, t + 0.52);
-      nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.96);
-
-      // Sputtering combustion thruster core
-      var thrust = ctx.createOscillator();
-      thrust.type = "sawtooth";
-      thrust.frequency.setValueAtTime(76, t);
-      thrust.frequency.exponentialRampToValueAtTime(165, t + 0.32);
-      thrust.frequency.exponentialRampToValueAtTime(58, t + 0.92);
-
-      var tLp = ctx.createBiquadFilter();
-      tLp.type = "lowpass";
-      tLp.frequency.setValueAtTime(420, t);
-
-      var sputter = ctx.createOscillator();
-      var sputterGain = ctx.createGain();
-      sputter.type = "sine";
-      sputter.frequency.setValueAtTime(24, t);
-      sputter.frequency.linearRampToValueAtTime(42, t + 0.35);
-      sputter.frequency.linearRampToValueAtTime(16, t + 0.9);
-      sputterGain.gain.setValueAtTime(24, t);
-      sputter.connect(sputterGain);
-      sputterGain.connect(thrust.frequency);
-
-      var tGain = ctx.createGain();
-      tGain.gain.setValueAtTime(0.001, t);
-      tGain.gain.linearRampToValueAtTime(0.22, t + 0.05);
-      tGain.gain.exponentialRampToValueAtTime(0.001, t + 0.95);
-
-      noise.connect(bp);
-      bp.connect(nGain);
-      nGain.connect(ctx.destination);
-      thrust.connect(tLp);
-      tLp.connect(tGain);
-      tGain.connect(ctx.destination);
-
-      noise.start(t);
-      thrust.start(t);
-      sputter.start(t);
-      noise.stop(t + 0.98);
-      thrust.stop(t + 0.98);
-      sputter.stop(t + 0.98);
-    },
-  };
 
   var SFX = {
     coin: function (force) {
@@ -453,7 +178,51 @@
       o.stop(t + 0.28);
     },
     prankBass: function (force) {
-      FOLEY.tremor(force === true);
+      var ctx = ensureAudio(force);
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      var noise = ctx.createBufferSource();
+      noise.buffer = getBrownNoiseBuffer(ctx);
+      var lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(320, t);
+      lp.frequency.exponentialRampToValueAtTime(72, t + 0.68);
+      lp.Q.setValueAtTime(4.5, t);
+      var nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.001, t);
+      nGain.gain.linearRampToValueAtTime(0.36, t + 0.04);
+      nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+
+      var flutter = ctx.createOscillator();
+      var fGain = ctx.createGain();
+      flutter.type = "sine";
+      flutter.frequency.setValueAtTime(18, t);
+      flutter.frequency.linearRampToValueAtTime(10, t + 0.65);
+      fGain.gain.setValueAtTime(68, t);
+      flutter.connect(fGain);
+      fGain.connect(lp.frequency);
+
+      noise.connect(lp);
+      lp.connect(nGain);
+      nGain.connect(ctx.destination);
+
+      var sub = ctx.createOscillator();
+      var sGain = ctx.createGain();
+      sub.type = "triangle";
+      sub.frequency.setValueAtTime(95, t);
+      sub.frequency.exponentialRampToValueAtTime(38, t + 0.66);
+      sGain.gain.setValueAtTime(0.001, t);
+      sGain.gain.linearRampToValueAtTime(0.28, t + 0.04);
+      sGain.gain.exponentialRampToValueAtTime(0.001, t + 0.68);
+      sub.connect(sGain);
+      sGain.connect(ctx.destination);
+
+      noise.start(t);
+      noise.stop(t + 0.72);
+      flutter.start(t);
+      flutter.stop(t + 0.72);
+      sub.start(t);
+      sub.stop(t + 0.72);
     },
     blackhole: function (force) {
       var ctx = ensureAudio(force);
@@ -839,10 +608,11 @@
     startFxLoop();
   }
 
-  function spawnLaserSparks(x, y) {
+  function spawnLaserSparks(x, y, count) {
     if (prefersReducedMotion) return;
-    var colors = ["#c8ff00", "#ff2a85", "#00f0ff"];
-    for (var i = 0; i < 14; i++) {
+    var colors = ["#c8ff00", "#ff2a85", "#00f0ff", "#ffb800"];
+    var n = count || 14;
+    for (var i = 0; i < n; i++) {
       var ang = Math.random() * Math.PI * 2;
       var spd = 3 + Math.random() * 8;
       pushFx({
@@ -856,8 +626,8 @@
         drag: 0.94,
         rot: Math.random() * 3,
         vrot: 0.2,
-        size: 4 + Math.random() * 3,
-        life: 26 + Math.floor(Math.random() * 12),
+        size: 4 + Math.random() * 3.5,
+        life: 26 + Math.floor(Math.random() * 14),
         bounce: false,
       });
     }
@@ -872,11 +642,11 @@
         kind: "ring",
         x: x,
         y: y,
-        r: 12 + k * 14,
-        vr: 9 + k * 3.5,
+        r: 10 + k * 12,
+        vr: 8 + k * 3,
         color: color || "#c8ff00",
-        life: 25 + k * 4,
-        maxLife: 25 + k * 4,
+        life: 22 + k * 4,
+        maxLife: 22 + k * 4,
       });
     }
     startFxLoop();
@@ -925,544 +695,7 @@
   }
 
   // =========================================================================
-  // 4. Spotlight Card Segmented Tab Switcher (Live Preview <-> Screenshots)
-  // =========================================================================
-  document.querySelectorAll(".spotlight-card").forEach(function (card) {
-    var tabs = card.querySelectorAll(".spotlight-tab-btn");
-    var panes = card.querySelectorAll(".spotlight-pane");
-    if (!tabs.length || !panes.length) return;
-
-    tabs.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var target = btn.getAttribute("data-tab-target");
-        tabs.forEach(function (b) {
-          var isActive = b === btn;
-          b.classList.toggle("active", isActive);
-          b.setAttribute("aria-selected", String(isActive));
-        });
-        panes.forEach(function (pane) {
-          pane.classList.toggle("active", pane.getAttribute("data-pane") === target);
-        });
-        SFX.tick();
-      });
-    });
-  });
-
-  // =========================================================================
-  // 5. BESPOKE PLAYABLE PREVIEWS (Embedded in Spotlight & /app/<slug>/)
-  // =========================================================================
-
-  // --- 5A. DRAMA DOSE — Persona Quote Engine (5 Personas x 7 = 35 Original Quotes) ---
-  var DRAMA_QUOTES = {
-    cold: [
-      { q: "They didn't forget to text you back. You were just the commercial break.", s: 94 },
-      { q: "Most 'bad timing' is just polite branding for 'not interested enough'.", s: 91 },
-      { q: "People rarely change; their patience for pretending just expires.", s: 96 },
-      { q: "If you have to decode their effort like ancient hieroglyphics, the answer is no.", s: 89 },
-      { q: "Closure is a luxury brand you have to manufacture yourself.", s: 86 },
-      { q: "You're not 'too much' — you just ordered gourmet energy at a vending machine.", s: 92 },
-      { q: "Silence is never empty. It is the loudest spreadsheet of priorities you'll ever read.", s: 95 },
-    ],
-    villain: [
-      { q: "Being misunderstood is cheaper than explaining yourself to people committed to misreading you.", s: 95 },
-      { q: "Stop shrinking to fit into rooms you were clearly built to outgrow.", s: 88 },
-      { q: "They called you cold the exact second you stopped setting yourself on fire to keep them warm.", s: 98 },
-      { q: "Politeness ends where disrespect starts taking notes.", s: 93 },
-      { q: "I don't hold grudges. I maintain an executive-level archive of lessons.", s: 91 },
-      { q: "Let them write you as the villain in their story — at least your character has plot relevance.", s: 97 },
-      { q: "Forgive them, sure. Just don't hand them the spare keys to the castle twice.", s: 90 },
-    ],
-    toxic: [
-      { q: "People who swear 'I hate drama' are almost always the executive producers of Season 4.", s: 96 },
-      { q: "You saw the red flag, bought matching curtains, and called it aesthetic.", s: 99 },
-      { q: "Stop giving Wi-Fi password loyalty to people who treat you like airplane mode.", s: 92 },
-      { q: "Your intuition sent three certified emails and you still clicked 'Remind Me Tomorrow'.", s: 95 },
-      { q: "They miss the benefits of your kindness, not the responsibility of respecting you.", s: 94 },
-      { q: "You don't need another sign from the universe. The billboard is literally blinking neon.", s: 90 },
-      { q: "Funny how 'you changed' always translates to 'you stopped letting me walk over you'.", s: 97 },
-    ],
-    overthink: [
-      { q: "3:14 AM brain update: let's replay an awkward sentence from 2019 in 4K Dolby Surround.", s: 84 },
-      { q: "You rehearsed seven versions of a conversation that took 12 seconds and went completely fine.", s: 82 },
-      { q: "Half your exhaustion comes from winning arguments inside your head against people who are asleep.", s: 91 },
-      { q: "Overthinking is just paying interest on a disaster you haven't even purchased yet.", s: 88 },
-      { q: "Reading 'k.' at 1:47 AM shouldn't trigger a full forensic investigation, yet here we are.", s: 86 },
-      { q: "Your mind builds three escape plans before your coffee even cools down.", s: 83 },
-      { q: "Not every pause in a chat is a secret plot twist. Sometimes people just dropped their phone.", s: 87 },
-    ],
-    main: [
-      { q: "Act like the soundtrack just kicked in — half of confidence is refusing to apologize for existing.", s: 89 },
-      { q: "Be the plot twist they didn't budget for, and bring sunglasses.", s: 93 },
-      { q: "Your peace isn't negotiable just because someone else forgot how to regulate theirs.", s: 91 },
-      { q: "Upgrade quietly. Let the updated version introduce itself without a press release.", s: 94 },
-      { q: "Walk out of dead-end chapters before the credits roll on your best years.", s: 90 },
-      { q: "Some people were cast as one-episode cameos. Stop trying to sign them for a spin-off.", s: 96 },
-      { q: "Standards aren't arrogance; they're spam filters for your nervous system.", s: 92 },
-    ],
-  };
-
-  document.querySelectorAll('.live-preview[data-preview="drama_dose"]').forEach(function (root) {
-    var pills = root.querySelectorAll(".persona-pill");
-    var quoteEl = root.querySelector("[data-drama-quote]");
-    var barEl = root.querySelector("[data-savage-bar]");
-    var valEl = root.querySelector("[data-savage-val]");
-    var nextBtn = root.querySelector("[data-drama-next]");
-    var copyBtn = root.querySelector("[data-drama-copy]");
-
-    var currentPersona = "cold";
-    var indices = { cold: 0, villain: 0, toxic: 0, overthink: 0, main: 0 };
-    var activeQuoteText = "";
-
-    function renderQuote(animateWords) {
-      var list = DRAMA_QUOTES[currentPersona] || DRAMA_QUOTES.cold;
-      var idx = indices[currentPersona] % list.length;
-      var item = list[idx];
-      activeQuoteText = item.q;
-
-      if (quoteEl) {
-        if (prefersReducedMotion || !animateWords) {
-          quoteEl.textContent = "“" + item.q + "”";
-        } else {
-          var words = ("“" + item.q + "”").split(" ");
-          quoteEl.innerHTML = words
-            .map(function (w, i) {
-              return '<span class="quote-word" style="animation-delay:' + Math.min(i * 22, 340) + 'ms">' + w + "</span>";
-            })
-            .join("");
-        }
-      }
-      if (barEl) barEl.style.width = item.s + "%";
-      if (valEl) valEl.textContent = item.s + "%";
-    }
-
-    pills.forEach(function (pill) {
-      pill.addEventListener("click", function () {
-        currentPersona = pill.getAttribute("data-persona") || "cold";
-        pills.forEach(function (p) {
-          p.classList.toggle("active", p === pill);
-        });
-        SFX.tick();
-        renderQuote(true);
-      });
-    });
-
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        indices[currentPersona] = (indices[currentPersona] + 1) % DRAMA_QUOTES[currentPersona].length;
-        SFX.laser();
-        renderQuote(true);
-      });
-    }
-
-    if (copyBtn) {
-      copyBtn.addEventListener("click", function () {
-        var textToCopy = "“" + activeQuoteText + "” — Drama Dose (fapesoft.com)";
-        var done = function () {
-          var orig = copyBtn.getAttribute("data-orig") || copyBtn.textContent;
-          copyBtn.setAttribute("data-orig", orig);
-          copyBtn.textContent = "Copied! ✓";
-          SFX.coin();
-          setTimeout(function () {
-            copyBtn.textContent = orig;
-          }, 1600);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(textToCopy).then(done).catch(done);
-        } else {
-          done();
-        }
-      });
-    }
-
-    renderQuote(false);
-  });
-
-  // --- 5B. YES OR NO — High-Stakes Dilemma Simulator (30 Curated Dilemmas) ---
-  var DILEMMAS = [
-    { cat: "FRIENDSHIP SPLIT", q: "Take $1,000,000 right now, but your best friend loses every memory of you?", yes: 19, yesC: "Ice-cold billionaire energy. Hope the yacht feels cozy.", noC: "Ride-or-die loyalty certified. Respect." },
-    { cat: "DATING & SECRETS", q: "Read every text your crush ever sent about you — with zero undo button?", yes: 51, yesC: "Dead-even split! You'd rather burn in truth than wonder.", noC: "Smart protector of inner peace. Some doors stay shut." },
-    { cat: "SOCIAL PARADOX", q: "Receive $500,000, but every time you lie your phone plays a loud air horn?", yes: 68, yesC: "Rich & radically honest by force. Bold move.", noC: "Social survival requires white lies. Fair play." },
-    { cat: "MONEY & CHAOS", q: "Never pay rent again, but you can only live in homes with zero mirrors?", yes: 79, yesC: "Free housing beats hair checks every single day.", noC: "You refuse to leave the house looking suspicious." },
-    { cat: "MORAL EDGE", q: "Get a button that erases one embarrassing moment — but transfers it to a random stranger?", yes: 63, yesC: "Chaotic neutral mastermind. Sorry, stranger.", noC: "High karma score! You own your cringe with honor." },
-    { cat: "HIGH STAKES", q: "Know the exact date you'll become rich — even if the screen might say 'Never'?", yes: 49, yesC: "Pure 50/50 cliffhanger! You crave spoilers for real life.", noC: "Mystery keeps the hustle alive." },
-    { cat: "SOCIAL PARADOX", q: "Be able to pause time for 10 minutes a day, but you age twice as fast while paused?", yes: 74, yesC: "Strategic nap & deadline god-mode unlocked.", noC: "Not trading youth for ten extra minutes!" },
-    { cat: "FRIENDSHIP SPLIT", q: "Swap bank accounts with your closest friend right now without checking their balance first?", yes: 42, yesC: "High-roller gambler trusting the squad!", noC: "You know their spending habits way too well." },
-    { cat: "DATING & SECRETS", q: "Date your absolute 10/10 dream person, but they chew loudly during every quiet movie scene?", yes: 56, yesC: "Noise-canceling earbuds exist for a reason.", noC: "Dealbreaker detected. Peace of mind wins." },
-    { cat: "MONEY & CHAOS", q: "Give up music forever in exchange for $5,000,000 tax-free?", yes: 23, yesC: "Pure spreadsheet pragmatist. Silence just got expensive.", noC: "Certified vibe defender! No price tag on playlists." },
-    { cat: "ABSURD DEAL", q: "Teleport anywhere on Earth instantly, but you always arrive wearing a ridiculous random hat?", yes: 92, yesC: "Free first-class travel AND iconic chaotic drip.", noC: "Wait — you turned down teleportation over hats?!" },
-    { cat: "MORAL EDGE", q: "Always know when someone is lying to you, even when it ruins every surprise party and compliment?", yes: 47, yesC: "Walking human lie-detector. Brutal but powerful.", noC: "Some polite illusions keep society running." },
-    { cat: "HIGH STAKES", q: "Delete all social media forever starting tonight for $250,000?", yes: 81, yesC: "Instant mental peace + a quarter million. Easy W.", noC: "The algorithm still owns your soul." },
-    { cat: "FRIENDSHIP SPLIT", q: "Let your group chat pick your hairstyle for an entire year for $100,000?", yes: 77, yesC: "A terrible mullet heals; $100K compounds.", noC: "You've seen your friends' memes. Too risky." },
-    { cat: "SOCIAL PARADOX", q: "Speak every language on Earth fluently, but permanently lose the ability to whisper?", yes: 66, yesC: "Global superstar with permanent stadium volume.", noC: "Stealth mode matters more than polyglot flex." },
-    { cat: "MONEY & CHAOS", q: "Get $10,000 every time you embarrass yourself in public — would you quit your job?", yes: 84, yesC: "Professional public menace making six figures a week.", noC: "Dignity stays priceless in this house." },
-    { cat: "DATING & SECRETS", q: "Know the exact percentage of people in any room who secretly admire you?", yes: 72, yesC: "Either an instant ego boost or villain origin story.", noC: "Zero need for live audience ratings." },
-    { cat: "ABSURD DEAL", q: "Press a button with a 90% chance of $2M and a 10% chance of turning into a banana for a month?", yes: 76, yesC: "High-potassium gambler! Worth the peel risk.", noC: "Refusing to risk becoming smoothie ingredients." },
-    { cat: "MORAL EDGE", q: "Live to 150 in perfect health, but never be allowed to leave your current city?", yes: 31, yesC: "Homebody legend building a local dynasty.", noC: "Passport over longevity — the world is too big." },
-    { cat: "HIGH STAKES", q: "Trade 5 years of your memory for the skill to master any hobby in 24 hours?", yes: 44, yesC: "Speedrunning every talent on Earth!", noC: "Memories are worth more than cheat codes." },
-    { cat: "SOCIAL PARADOX", q: "Have your entire search history printed in a book, OR lose your phone for 12 months?", yes: 28, yesC: "Fearless transparency! Nothing left to hide.", noC: "Smart call — throwing the phone in a lake is safer." },
-    { cat: "MONEY & CHAOS", q: "Eat ONLY your favorite food for 365 days in exchange for free flights for life?", yes: 73, yesC: "Same meal, new continent every weekend!", noC: "Day 19 would break even the strongest soul." },
-    { cat: "FRIENDSHIP SPLIT", q: "Take $50,000, or let someone you truly dislike get $500,000 so you get $250,000?", yes: 38, yesC: "Petty discipline! Principle beats extra zeros.", noC: "Financial genius — let them enjoy while you cash $250K." },
-    { cat: "DATING & SECRETS", q: "Relive your worst heartbreak once more if it guaranteed you'd meet your soulmate next month?", yes: 69, yesC: "Hopeless romantic with armored resilience.", noC: "Never re-subscribing to that emotional trauma." },
-    { cat: "ABSURD DEAL", q: "Have a personal theme song play out loud every time you enter a room — forever?", yes: 61, yesC: "Main character entrance unlocked permanently.", noC: "Imagine sneaking in late to a meeting with bass drops." },
-    { cat: "HIGH STAKES", q: "Time-travel 500 years into the future with zero return ticket?", yes: 48, yesC: "Pure sci-fi explorer energy! See you in 2526.", noC: "2026 still has pizza, friends, and good games." },
-    { cat: "SOCIAL PARADOX", q: "Never need sleep again, but you also can never dream or take a cozy nap?", yes: 59, yesC: "24/7 productivity & gaming machine activated.", noC: "Sunday afternoon naps are sacred human rights." },
-    { cat: "MORAL EDGE", q: "Gain an extra 40 IQ points, but immediately lose all sense of humor?", yes: 17, yesC: "Pure Vulcan logic mode engaged.", noC: "Laughing beats being a joyless genius every time." },
-    { cat: "MONEY & CHAOS", q: "Let an AI roast you live in front of 10,000 people for $50,000?", yes: 71, yesC: "Emotional damage fades by Tuesday; $50K stays.", noC: "Protecting your Aura at any financial cost." },
-    { cat: "FRIENDSHIP SPLIT", q: "Play Truth or Dare where every single dare is chosen by your funniest friend?", yes: 64, yesC: "Zero survival instinct, 100% party legend.", noC: "You know exactly how chaotic your friend is." },
-  ];
-
-  document.querySelectorAll('.live-preview[data-preview="yes_or_no"]').forEach(function (root) {
-    var catEl = root.querySelector("[data-dilemma-cat]");
-    var numEl = root.querySelector("[data-dilemma-num]");
-    var qEl = root.querySelector("[data-dilemma-q]");
-    var wrapEl = root.querySelector("[data-split-wrap]");
-    var yesBar = root.querySelector("[data-split-yes]");
-    var noBar = root.querySelector("[data-split-no]");
-    var commentEl = root.querySelector("[data-dilemma-comment]");
-    var voteBtns = root.querySelectorAll("[data-dilemma-vote]");
-    var nextBtn = root.querySelector("[data-dilemma-next]");
-
-    var idx = Math.floor(Math.random() * DILEMMAS.length);
-
-    function renderDilemma() {
-      var d = DILEMMAS[idx];
-      if (catEl) catEl.textContent = d.cat;
-      if (numEl) numEl.textContent = "CARD #" + String(idx + 1).padStart(2, "0") + " / " + DILEMMAS.length;
-      if (qEl) qEl.textContent = d.q;
-      if (wrapEl) wrapEl.classList.remove("visible");
-      if (yesBar) yesBar.style.width = "50%";
-      if (noBar) noBar.style.width = "50%";
-    }
-
-    voteBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var choice = btn.getAttribute("data-dilemma-vote");
-        var d = DILEMMAS[idx];
-        var yPct = d.yes;
-        var nPct = 100 - yPct;
-        if (wrapEl) wrapEl.classList.add("visible");
-        requestAnimationFrame(function () {
-          if (yesBar) {
-            yesBar.style.width = Math.max(16, yPct) + "%";
-            yesBar.textContent = "YES " + yPct + "%";
-          }
-          if (noBar) {
-            noBar.style.width = Math.max(16, nPct) + "%";
-            noBar.textContent = "NO " + nPct + "%";
-          }
-        });
-        if (commentEl) {
-          commentEl.textContent =
-            "You picked " + choice + " (" + (choice === "YES" ? yPct : nPct) + "%) — " +
-            (choice === "YES" ? d.yesC : d.noC);
-        }
-        SFX.coin();
-      });
-    });
-
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        idx = (idx + 1) % DILEMMAS.length;
-        SFX.tick();
-        renderDilemma();
-      });
-    }
-
-    renderDilemma();
-  });
-
-  // --- 5C. ARE YOU A BANANA? — 3-Question Undercover Potassium Interrogation ---
-  var BANANA_QUESTIONS = [
-    {
-      q: "Be honest: how do you react when someone turns on a kitchen blender?",
-      choices: [
-        { label: "Pure primal terror — I hide behind the toaster.", delta: 34 },
-        { label: "Mildly uncomfortable, depends on the smoothie recipe.", delta: 16 },
-        { label: "I love smoothies! Pass the oat milk.", delta: -8 },
-      ],
-    },
-    {
-      q: "You spend 3 hours in direct sunlight. What happens to your skin?",
-      choices: [
-        { label: "I develop mysterious brown freckles and get sweeter.", delta: 36 },
-        { label: "I turn slightly yellow-ish and need shade.", delta: 19 },
-        { label: "Regular human sunburn and immediate regret.", delta: -10 },
-      ],
-    },
-    {
-      q: "A monkey makes intense eye contact with you at the zoo. Your move?",
-      choices: [
-        { label: "Fake a human cough and casually zip up my trenchcoat.", delta: 35 },
-        { label: "Nod respectfully like we share a complicated history.", delta: 18 },
-        { label: "Wave and take a totally normal selfie.", delta: -6 },
-      ],
-    },
-    {
-      q: "Quick posture check: how straight is your spine right now?",
-      choices: [
-        { label: "Suspiciously curved at an ergonomic 22-degree arc.", delta: 33 },
-        { label: "Bent slightly to the left, don't judge me.", delta: 17 },
-        { label: "Ramrod straight like a certified tax-paying mammal.", delta: -8 },
-      ],
-    },
-    {
-      q: "Where do you prefer to hang out with your closest friends?",
-      choices: [
-        { label: "Attached together in a tight bunch of 5 or 6.", delta: 35 },
-        { label: "Chilling in a wooden bowl on the kitchen counter.", delta: 24 },
-        { label: "Literally any café that serves espresso.", delta: -9 },
-      ],
-    },
-    {
-      q: "Someone drops a yellow jacket on the floor. People slip on it. Thoughts?",
-      choices: [
-        { label: "Respect. That's ancestral comedy right there.", delta: 31 },
-        { label: "I feel strangely proud and mildly exposed.", delta: 18 },
-        { label: "Pick it up — safety hazard!", delta: -7 },
-      ],
-    },
-    {
-      q: "How quickly do you bruise emotionally OR physically?",
-      choices: [
-        { label: "One gentle bump in a backpack and I'm mush.", delta: 34 },
-        { label: "Give me two days and I start turning dramatic.", delta: 17 },
-        { label: "Built like a brick. Zero bruising.", delta: -9 },
-      ],
-    },
-    {
-      q: "What is your honest opinion on 'Banana Bread'?",
-      choices: [
-        { label: "Do NOT speak of that horror movie in this house.", delta: 36 },
-        { label: "Wait... is that what happens when we retire?", delta: 21 },
-        { label: "Delicious with butter and walnuts!", delta: -10 },
-      ],
-    },
-    {
-      q: "Pick the outfit that feels most natural on a Monday morning:",
-      choices: [
-        { label: "Seamless matte-yellow peel with a tiny grocery sticker.", delta: 37 },
-        { label: "Green when I wake up, brighter yellow by Thursday.", delta: 22 },
-        { label: "Hoodie and sneakers like a normal human.", delta: -8 },
-      ],
-    },
-    {
-      q: "If a scientist tested your blood right now, what element would spike?",
-      choices: [
-        { label: "Dangerous, legally concerning levels of Potassium (K).", delta: 35 },
-        { label: "50% caffeine, 50% tropical starch.", delta: 16 },
-        { label: "Just normal human iron and questionable sleep.", delta: -8 },
-      ],
-    },
-    {
-      q: "Have you ever been mistaken for a telephone by a toddler?",
-      choices: [
-        { label: "Every single week. Ring-ring, cover nearly blown.", delta: 33 },
-        { label: "Once, and I accidentally answered 'Hello?'.", delta: 19 },
-        { label: "No, I have arms and a face.", delta: -7 },
-      ],
-    },
-    {
-      q: "Final check: could you secretly be an avocado or a chicken instead?",
-      choices: [
-        { label: "Nice try! I am definitely NOT a yellow tropical berry.", delta: 30 },
-        { label: "Honestly my produce identity is still under review.", delta: 15 },
-        { label: "100% mammal, stop interrogating me!", delta: -6 },
-      ],
-    },
-  ];
-
-  document.querySelectorAll('.live-preview[data-preview="are_you_a_banana"]').forEach(function (root) {
-    var stepEl = root.querySelector("[data-banana-step]");
-    var suspEl = root.querySelector("[data-banana-susp]");
-    var barEl = root.querySelector("[data-banana-bar]");
-    var quizEl = root.querySelector("[data-banana-quiz]");
-    var qEl = root.querySelector("[data-banana-q]");
-    var choicesEl = root.querySelector("[data-banana-choices]");
-    var cardEl = root.querySelector("[data-banana-card]");
-    var verdictEl = root.querySelector("[data-banana-verdict]");
-    var subEl = root.querySelector("[data-banana-sub]");
-    var retakeBtn = root.querySelector("[data-banana-retake]");
-
-    var runQuestions = [];
-    var step = 0;
-    var suspicion = 15;
-
-    function pickThreeQuestions() {
-      var copy = BANANA_QUESTIONS.slice();
-      for (var i = copy.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = copy[i];
-        copy[i] = copy[j];
-        copy[j] = tmp;
-      }
-      return copy.slice(0, 3);
-    }
-
-    function updateHud() {
-      var clamped = Math.max(4, Math.min(99, suspicion));
-      if (stepEl) stepEl.textContent = step < 3 ? "INTERROGATION " + (step + 1) + " / 3" : "FILE CLASSIFIED";
-      if (suspEl) suspEl.textContent = clamped + "%";
-      if (barEl) barEl.style.width = clamped + "%";
-    }
-
-    function showDiagnosticCard() {
-      var pct = Math.max(4, Math.min(99, suspicion));
-      if (quizEl) quizEl.style.display = "none";
-      if (cardEl) cardEl.classList.add("visible");
-      updateHud();
-
-      var title = "";
-      var sub = "";
-      if (pct >= 80) {
-        title = pct + "% CAVENDISH IN TRENCHCOAT — Cover blown!";
-        sub = "Alert the produce department. Step away from all blenders and download the full test to verify your peel.";
-      } else if (pct >= 55) {
-        title = pct + "% PLANTAIN HYBRID — Suspiciously curved.";
-        sub = "You passed as human on paper, yet your potassium aura is setting off airport scanners.";
-      } else if (pct >= 30) {
-        title = pct + "% UNDERCOVER AVOCADO — Wrong produce aisle.";
-        sub = "Not quite a banana, still definitely hiding in a fruit bowl. Take the full 40+ question quiz in-app!";
-      } else {
-        title = pct + "% BANANA — Certified boring human, try again.";
-        sub = "Zero potassium mischief detected. Suspiciously normal... which is exactly what a spy banana would fake.";
-      }
-
-      if (verdictEl) verdictEl.textContent = title;
-      if (subEl) subEl.textContent = sub;
-      SFX.win();
-      if (pct >= 80) {
-        var r = root.getBoundingClientRect();
-        spawnConfettiBurst(r.left + r.width * 0.5, r.top + r.height * 0.4, 28);
-      }
-    }
-
-    function renderQuestion() {
-      if (step >= runQuestions.length) {
-        showDiagnosticCard();
-        return;
-      }
-      if (quizEl) quizEl.style.display = "";
-      if (cardEl) cardEl.classList.remove("visible");
-      updateHud();
-
-      var qObj = runQuestions[step];
-      if (qEl) qEl.textContent = qObj.q;
-      if (choicesEl) {
-        choicesEl.innerHTML = "";
-        qObj.choices.forEach(function (ch) {
-          var b = document.createElement("button");
-          b.type = "button";
-          b.className = "banana-choice-btn";
-          b.textContent = ch.label;
-          b.addEventListener("click", function () {
-            suspicion = Math.max(4, Math.min(99, suspicion + ch.delta));
-            step += 1;
-            SFX.tick();
-            renderQuestion();
-          });
-          choicesEl.appendChild(b);
-        });
-      }
-    }
-
-    function startTest() {
-      runQuestions = pickThreeQuestions();
-      step = 0;
-      suspicion = 15;
-      renderQuestion();
-    }
-
-    if (retakeBtn) {
-      retakeBtn.addEventListener("click", function () {
-        SFX.boing();
-        startTest();
-      });
-    }
-
-    startTest();
-  });
-
-  // --- 5D. FART SOUNDS — Acoustic Foley Synth & 3s Stealth Prank Bomb ---
-  document.querySelectorAll('.live-preview[data-preview="fart_sounds"]').forEach(function (root) {
-    var pads = root.querySelectorAll(".foley-pad[data-foley]");
-    var bombLed = root.querySelector("[data-bomb-led]");
-    var bombStatus = root.querySelector("[data-bomb-status]");
-    var bombBtn = root.querySelector("[data-bomb-btn]");
-    var bombTimer = null;
-    var bombActive = false;
-
-    function vibrateHostCard() {
-      var host = root.closest(".spotlight-card") || root;
-      host.classList.remove("card-vibrate");
-      void host.offsetWidth;
-      host.classList.add("card-vibrate");
-      setTimeout(function () {
-        host.classList.remove("card-vibrate");
-      }, 450);
-    }
-
-    var padColors = {
-      tremor: "#c8ff00",
-      brass: "#ffb800",
-      squeak: "#00f0ff",
-      jetpack: "#ff2a85",
-    };
-
-    pads.forEach(function (pad) {
-      pad.addEventListener("click", function () {
-        var kind = pad.getAttribute("data-foley");
-        pad.classList.add("lit");
-        setTimeout(function () {
-          pad.classList.remove("lit");
-        }, 300);
-
-        var rect = pad.getBoundingClientRect();
-        var cx = rect.left + rect.width * 0.5;
-        var cy = rect.top + rect.height * 0.5;
-
-        if (FOLEY[kind]) FOLEY[kind](true);
-        spawnShockwave(cx, cy, padColors[kind] || "#c8ff00", kind === "tremor" ? 3 : 2);
-        if (kind === "tremor" || kind === "jetpack") vibrateHostCard();
-      });
-    });
-
-    if (bombBtn) {
-      bombBtn.addEventListener("click", function () {
-        if (bombActive) return;
-        bombActive = true;
-        bombBtn.disabled = true;
-        if (bombLed) bombLed.classList.add("armed");
-
-        var count = 3;
-        var stepBomb = function () {
-          if (count > 0) {
-            if (bombStatus) bombStatus.textContent = "ARMED — Detonating in " + count + "...";
-            SFX.tick(true);
-            count -= 1;
-            bombTimer = setTimeout(stepBomb, 950);
-          } else {
-            if (bombLed) bombLed.classList.remove("armed");
-            if (bombStatus) bombStatus.textContent = "💥 BOOM! Stealth prank deployed — blame the chair!";
-            FOLEY.tremor(true);
-            setTimeout(function () { FOLEY.brass(true); }, 110);
-            vibrateHostCard();
-            var rect = root.getBoundingClientRect();
-            spawnShockwave(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, "#ff2a85", 3);
-            spawnShockwave(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, "#c8ff00", 2);
-            bombTimer = setTimeout(function () {
-              bombActive = false;
-              bombBtn.disabled = false;
-              if (bombStatus) bombStatus.textContent = "Stealth Prank Timer ready (3s delay)";
-            }, 1700);
-          }
-        };
-        stepBomb();
-      });
-    }
-  });
-
-  // =========================================================================
-  // 6. Kinetic Falling & Bouncing Typography + RGB Cyber-Scramble Brand
+  // 4. Kinetic Falling & Bouncing Typography + RGB Cyber-Scramble Brand
   // =========================================================================
   var activeDropAnims = new WeakMap();
 
@@ -1500,7 +733,7 @@
     if (!letters.length) return;
 
     var rect = titleEl.getBoundingClientRect();
-    var floorY = Math.max(46, Math.min(96, rect.height * 0.95));
+    var floorY = Math.max(46, Math.min(92, rect.height * 0.95));
     var bodies = letters.map(function (span) {
       span.classList.remove("is-rewinding");
       span.classList.add("is-falling");
@@ -1562,45 +795,36 @@
     activeDropAnims.set(titleEl, rafId);
   }
 
-  function initKineticTitles() {
-    document.querySelectorAll('.kinetic-drop-title[data-kinetic="true"]').forEach(function (el) {
-      splitKineticTitle(el);
-      if (el.getAttribute("data-kinetic-bound") === "1") return;
-      el.setAttribute("data-kinetic-bound", "1");
+  document.querySelectorAll('.kinetic-drop-title[data-kinetic="true"]').forEach(function (el) {
+    splitKineticTitle(el);
+    var pointerDown = false;
+    var swipeStartX = 0;
 
-      var pointerDown = false;
-      var swipeStartX = 0;
-
-      el.addEventListener("pointerover", function (e) {
-        if (e.target && e.target.classList && e.target.classList.contains("k-letter")) {
-          SFX.letterTick();
-        }
-      });
-
-      el.addEventListener("pointerdown", function (e) {
-        pointerDown = true;
-        swipeStartX = e.clientX;
-      });
-
-      el.addEventListener("pointermove", function (e) {
-        if (!pointerDown) return;
-        if (Math.abs(e.clientX - swipeStartX) > 36) {
-          pointerDown = false;
-          triggerKineticDrop(el);
-        }
-      });
-
-      window.addEventListener("pointerup", function () {
-        pointerDown = false;
-      });
-
-      el.addEventListener("click", function () {
-        triggerKineticDrop(el);
-      });
+    el.addEventListener("pointerover", function (e) {
+      if (e.target && e.target.classList && e.target.classList.contains("k-letter")) {
+        SFX.letterTick();
+      }
     });
-  }
+    el.addEventListener("pointerdown", function (e) {
+      pointerDown = true;
+      swipeStartX = e.clientX;
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!pointerDown) return;
+      if (Math.abs(e.clientX - swipeStartX) > 36) {
+        pointerDown = false;
+        triggerKineticDrop(el);
+      }
+    });
+    window.addEventListener("pointerup", function () {
+      pointerDown = false;
+    });
+    el.addEventListener("click", function () {
+      triggerKineticDrop(el);
+    });
+  });
 
-  // RGB Cyber-Scramble Glitch on Fapesoft brand (Hero + Navbar)
+  // RGB Cyber-Scramble Glitch on Fapesoft brand (Compact Strip + Navbar)
   var SCRAMBLE_CHARS = "#@$%&*01∆Ω⚡X7";
   function runBrandScramble(el) {
     if (prefersReducedMotion || !el) return;
@@ -1637,7 +861,7 @@
   });
 
   // =========================================================================
-  // 7. Multi-App Talking Mascot System (12 Real Apps, 36 Quips, Anti-Repeat 3)
+  // 5. Multi-App Talking Mascot System (12 Real Apps, 36 Quips, Anti-Repeat 3)
   // =========================================================================
   var MASCOT_QUIPS = [
     {
@@ -1647,7 +871,7 @@
       color: "#c8ff00",
       lines: [
         "DNA scan complete: 96.4% Cavendish Banana. Please avoid blenders immediately.",
-        "Warning: Pressing forbidden buttons is a textbook banana symptom.",
+        "Warning: Pressing forbidden footer buttons is a textbook banana symptom.",
         "You clicked DO NOT PRESS. That is peak potassium-deprived behavior.",
       ],
     },
@@ -1692,7 +916,7 @@
       lines: [
         "SCAN COMPLETE: -10,000 Aura detected for obeying zero warning labels.",
         "AI Verdict: Main character confidence, NPC impulse control.",
-        "Your Aura color is currently 'Pressed the Big Red Button Anyway'.",
+        "Your Aura color is currently 'Pressed the Secret Footer Button Anyway'.",
       ],
     },
     {
@@ -1735,7 +959,7 @@
       color: "#c8ff00",
       lines: [
         "If every impulsive click paid $1, you'd already own a yacht.",
-        "Trivia check: What's worth more than pressing random buttons? Winning Cash Quiz!",
+        "Trivia check: What's worth more than pressing hidden buttons? Winning Cash Quiz!",
         "High roller detected. Step into the Fun Money Challenge!",
       ],
     },
@@ -1756,7 +980,7 @@
       badge: "💘 LOVE METER",
       color: "#ff2a85",
       lines: [
-        "Compatibility Scan: You + Giant Warning Buttons = 100% True Love!",
+        "Compatibility Scan: You + Hidden Warning Buttons = 100% True Love!",
         "Sparks are flying! Check your real crush percentage on Love Test Calculator.",
         "Cupid reports you have a toxic relationship with 'DO NOT PRESS' signs.",
       ],
@@ -1827,7 +1051,8 @@
   }
 
   // =========================================================================
-  // 8. Chaos Button (⚠️ DO NOT PRESS) + Combo Meter + 8 Rotating/Boss Gags!
+  // 6. Scattered Easter Eggs: Footer Chaos Button, Double-Click Icons,
+  //    5 Logo Clicks & Keyboard Codes (banana / fart / chaos / Konami Code)
   // =========================================================================
   var chaosBtn = document.getElementById("chaosBtn");
   var chaosCountEl = document.getElementById("chaosCount");
@@ -1836,6 +1061,8 @@
   var restoreGravityBtn = document.getElementById("restoreGravityBtn");
   var hackOverlay = document.getElementById("hackOverlay");
   var heroGlitch = document.getElementById("heroGlitch");
+  var achievementToast = document.getElementById("achievementToast");
+  var achievementTitle = document.getElementById("achievementTitle");
 
   var chaosClicks = 0;
   var comboStreak = 0;
@@ -1845,17 +1072,30 @@
   var discoTimer = null;
   var discoLaserInterval = null;
   var hackTimer = null;
+  var achTimer = null;
+
+  function showAchievement(titleText) {
+    SFX.achievement();
+    if (achievementTitle && titleText) achievementTitle.textContent = titleText;
+    if (achievementToast) {
+      achievementToast.classList.add("open");
+      clearTimeout(achTimer);
+      achTimer = setTimeout(function () {
+        achievementToast.classList.remove("open");
+      }, 5200);
+    }
+  }
 
   function updateComboMeter() {
     comboStreak += 1;
     clearTimeout(comboResetTimer);
     comboResetTimer = setTimeout(function () {
       comboStreak = 0;
-      if (comboMeter) comboMeter.className = "combo-meter notranslate";
+      if (comboMeter) comboMeter.className = "combo-meter combo-meter-sm notranslate";
     }, 3400);
 
     if (!comboMeter || comboStreak < 2) return;
-    comboMeter.className = "combo-meter active notranslate";
+    comboMeter.className = "combo-meter combo-meter-sm active notranslate";
     if (comboStreak >= 20) {
       comboMeter.textContent = "COMBO x" + comboStreak + " REALITY BROKEN!";
       comboMeter.classList.add("tier-broken");
@@ -1885,6 +1125,18 @@
         SFX.boing();
       }, 3600);
     }
+  }
+
+  function triggerSeismicBass() {
+    SFX.prankBass();
+    document.body.classList.remove("seismic-shake");
+    void document.body.offsetWidth;
+    document.body.classList.add("seismic-shake");
+    if (heroGlitch) runBrandScramble(heroGlitch);
+    showTalkingMascot();
+    setTimeout(function () {
+      document.body.classList.remove("seismic-shake");
+    }, 480);
   }
 
   function triggerBlackHole() {
@@ -1922,6 +1174,17 @@
     }, 2500);
   }
 
+  function unlockBananaOverlord() {
+    showAchievement("SUPREME BANANA OVERLORD");
+    spawnGoldenBananaRain();
+  }
+
+  function unlockKonamiChaos() {
+    showAchievement("KONAMI CHAOS MASTER");
+    triggerCyberDisco();
+    spawnPhysicsFountain(fxW * 0.5, fxH * 0.72);
+  }
+
   if (exitOverdriveBtn) {
     exitOverdriveBtn.addEventListener("click", function () { setOverdrive(false); SFX.boing(); });
   }
@@ -1931,7 +1194,7 @@
 
   document.addEventListener("click", function (e) {
     if (document.body.classList.contains("overdrive-mode")) {
-      spawnLaserSparks(e.clientX, e.clientY);
+      spawnLaserSparks(e.clientX, e.clientY, 14);
       SFX.laser();
     }
   });
@@ -1945,22 +1208,14 @@
       var gagIdx = chaosClicks <= 8 ? chaosClicks - 1 : Math.floor(Math.random() * 8);
       var rect = chaosBtn.getBoundingClientRect();
       var ox = rect.left + rect.width * 0.5;
-      var oy = rect.top + rect.height * 0.3;
+      var oy = Math.min(rect.top, fxH - 60);
 
       if (gagIdx === 0) {
         SFX.boing();
         spawnPhysicsFountain(ox, oy);
         showTalkingMascot();
       } else if (gagIdx === 1) {
-        SFX.prankBass();
-        document.body.classList.remove("seismic-shake");
-        void document.body.offsetWidth;
-        document.body.classList.add("seismic-shake");
-        if (heroGlitch) runBrandScramble(heroGlitch);
-        showTalkingMascot();
-        setTimeout(function () {
-          document.body.classList.remove("seismic-shake");
-        }, 480);
+        triggerSeismicBass();
       } else if (gagIdx === 2) {
         SFX.glitch();
         showTalkingMascot();
@@ -1986,8 +1241,94 @@
     });
   }
 
+  // Double-click any App Icon -> Neon Spark Burst + Arcade Coin Sound!
+  document.querySelectorAll(".app-dblclick-icon").forEach(function (iconEl) {
+    var hostLink = iconEl.closest("a");
+    var target = hostLink || iconEl;
+    target.addEventListener("dblclick", function (e) {
+      e.preventDefault();
+      var rect = iconEl.getBoundingClientRect();
+      var cx = rect.left + rect.width * 0.5;
+      var cy = rect.top + rect.height * 0.5;
+      iconEl.classList.remove("icon-pop");
+      void iconEl.offsetWidth;
+      iconEl.classList.add("icon-pop");
+      SFX.coin(true);
+      spawnLaserSparks(cx, cy, 18);
+      spawnShockwave(cx, cy, "#c8ff00", 2);
+      setTimeout(function () {
+        iconEl.classList.remove("icon-pop");
+      }, 460);
+    });
+  });
+
+  // 5 Rapid Clicks on Navbar Logo -> Banana Overlord
+  var brandLogo = document.getElementById("brandLogo");
+  var logoClicks = 0;
+  var logoResetTimer = null;
+  if (brandLogo) {
+    brandLogo.addEventListener("click", function (e) {
+      logoClicks += 1;
+      clearTimeout(logoResetTimer);
+      logoResetTimer = setTimeout(function () { logoClicks = 0; }, 2200);
+      if (logoClicks >= 2 && window.location.pathname === "/") e.preventDefault();
+      if (logoClicks >= 5) {
+        e.preventDefault();
+        logoClicks = 0;
+        unlockBananaOverlord();
+      } else if (logoClicks >= 2) {
+        SFX.tick();
+      }
+    });
+  }
+
+  // Keyboard Secret Codes: "banana", "fart", "chaos", and Konami Code!
+  var keyBuffer = "";
+  var KONAMI_SEQ = [
+    "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
+    "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"
+  ];
+  var konamiIdx = 0;
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && slotModal && slotModal.classList.contains("open")) closeSlotModal();
+    var tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    // Check Konami Code sequence
+    var expected = KONAMI_SEQ[konamiIdx];
+    var pressed = e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (pressed === expected) {
+      konamiIdx += 1;
+      if (konamiIdx === KONAMI_SEQ.length) {
+        konamiIdx = 0;
+        unlockKonamiChaos();
+      }
+    } else {
+      konamiIdx = pressed === KONAMI_SEQ[0] ? 1 : 0;
+    }
+
+    // Check typed word codes
+    if (e.key && e.key.length === 1) {
+      keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-10);
+      if (keyBuffer.indexOf("banana") !== -1) {
+        keyBuffer = "";
+        unlockBananaOverlord();
+      } else if (keyBuffer.indexOf("fart") !== -1) {
+        keyBuffer = "";
+        triggerSeismicBass();
+      } else if (keyBuffer.indexOf("chaos") !== -1) {
+        keyBuffer = "";
+        var nextOv = !document.body.classList.contains("overdrive-mode");
+        setOverdrive(nextOv);
+        SFX.laser();
+        spawnConfettiBurst(fxW * 0.5, fxH * 0.35, 40);
+      }
+    }
+  });
+
   // =========================================================================
-  // 9. Arcade Slot Machine (🎰 FEELING LUCKY? SPIN AN APP)
+  // 7. Arcade Slot Machine (🎰 Random App button in filter bar)
   // =========================================================================
   var slotOpenBtn = document.getElementById("slotOpenBtn");
   var slotModal = document.getElementById("slotModal");
@@ -2070,196 +1411,33 @@
   if (slotSpinBtn) slotSpinBtn.addEventListener("click", runSlotSpin);
 
   // =========================================================================
-  // 10. Secret Easter Egg (5 rapid logo clicks OR typing "banana")
+  // 8. Pure English Default + Explicit-Only Full-Page Google Translate
   // =========================================================================
-  var achievementToast = document.getElementById("achievementToast");
-  var achTimer = null;
-
-  function unlockBananaOverlord() {
-    SFX.achievement();
-    spawnGoldenBananaRain();
-    if (achievementToast) {
-      achievementToast.classList.add("open");
-      clearTimeout(achTimer);
-      achTimer = setTimeout(function () { achievementToast.classList.remove("open"); }, 5200);
-    }
-  }
-
-  var brandLogo = document.getElementById("brandLogo");
-  var logoClicks = 0;
-  var logoResetTimer = null;
-  if (brandLogo) {
-    brandLogo.addEventListener("click", function (e) {
-      logoClicks += 1;
-      clearTimeout(logoResetTimer);
-      logoResetTimer = setTimeout(function () { logoClicks = 0; }, 2200);
-      if (logoClicks >= 2 && window.location.pathname === "/") e.preventDefault();
-      if (logoClicks >= 5) {
-        e.preventDefault();
-        logoClicks = 0;
-        unlockBananaOverlord();
-      } else if (logoClicks >= 2) {
-        SFX.tick();
-      }
-    });
-  }
-
-  var keyBuffer = "";
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && slotModal && slotModal.classList.contains("open")) closeSlotModal();
-    var tag = (e.target && e.target.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-    if (e.key && e.key.length === 1) {
-      keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-8);
-      if (keyBuffer.indexOf("banana") !== -1) {
-        keyBuffer = "";
-        unlockBananaOverlord();
-      }
-    }
-  });
-
-  // =========================================================================
-  // 11. Dual-Level Multilingual Engine (Instant UI Dict + Headless Google Translate)
-  // =========================================================================
-  var UI_DICT = {
-    en: {
-      nav_home: "Home", nav_apps: "Apps", nav_contact: "Contact", nav_privacy: "Privacy",
-      hero_badge: "Indie Arcade & Chaos Studio", hero_title_pre: "Playful Games & Chaotic Apps Crafted by",
-      hero_lead: "Founded by Francesco Pelanda in Italy — crafting viral party games, mind-bending puzzles, savage AI roasts, hilarious soundboards, and zero-boring utilities for Android & iOS.",
-      hero_explore: "Try Live Previews", stat_apps: "Live Apps & Games", stat_eco: "Major Ecosystems (Android & iOS)",
-      stat_free_val: "Free", stat_free: "Instant Play Experiences", spot_badge: "Featured Spotlight",
-      spot_title: "Flagship Picks — Playable Right Here", spot_sub: "Test custom interactive previews or browse full HD screenshots inside every flagship card.",
-      btn_open_app: "Open App Page", btn_view_details: "View Details", cat_title: "Complete App & Game Catalog",
-      cat_sub: "Automatically synced with our official Google Play developer profiles and Apple App Store catalog.",
-      cat_full_btn: "Open Full Catalog →", filter_all: "All", filter_games: "Games", filter_ent: "Entertainment & Utilities",
-      search_placeholder: "Search apps instantly...", empty_state: "No apps match your current filter or search. Try selecting All or clearing your search query.",
-      about_badge: "About Fapesoft", about_title: "Built for fun, speed, and everyday usefulness", about_btn_contact: "Get in Touch",
-      about_btn_privacy: "Privacy & Safety", detail_screenshots: "Screenshots", detail_hint: "Drag to scroll · Click any screenshot to zoom",
-      detail_about: "About this app", detail_info: "App Details", detail_more: "More from Fapesoft",
-      detail_more_sub: "Explore similar games and apps from our studio catalog.", btn_play: "Get it on Google Play",
-      btn_ios: "Download on App Store", footer_explore: "Explore", footer_legal: "Legal & Policies", footer_privacy_req: "Privacy Requests", shots_unit: "shots",
-    },
-    it: {
-      nav_home: "Home", nav_apps: "App", nav_contact: "Contatti", nav_privacy: "Privacy",
-      hero_badge: "Studio Indie Arcade & Chaos", hero_title_pre: "Giochi Folli e App Geniali Creati da",
-      hero_lead: "Fondato da Francesco Pelanda in Italia — creiamo party game virali, puzzle stimolanti, roast spietati con AI, soundboard esilaranti e utility zero-noia per Android e iOS.",
-      hero_explore: "Prova le Demo Live", stat_apps: "App e Giochi Attivi", stat_eco: "Ecosistemi Principali (Android e iOS)",
-      stat_free_val: "Gratis", stat_free: "Esperienze Immediate da Giocare", spot_badge: "In Evidenza",
-      spot_title: "Le App di Punta — Giocabili Subito Qui", spot_sub: "Prova le mini-preview interattive su misura o sfoglia tutti gli screenshot HD direttamente in ogni scheda.",
-      btn_open_app: "Apri Scheda App", btn_view_details: "Scopri di più", cat_title: "Catalogo Completo App e Giochi",
-      cat_sub: "Sincronizzato automaticamente con i nostri profili ufficiali Google Play e Apple App Store.",
-      cat_full_btn: "Apri Catalogo Completo →", filter_all: "Tutte", filter_games: "Giochi", filter_ent: "Intrattenimento & Utility",
-      search_placeholder: "Cerca subito un'app...", empty_state: "Nessuna app corrisponde ai filtri attuali. Prova a selezionare Tutte o a svuotare la ricerca.",
-      about_badge: "Chi è Fapesoft", about_title: "Create per divertimento, velocità e utilità quotidiana", about_btn_contact: "Contattaci",
-      about_btn_privacy: "Privacy & Sicurezza", detail_screenshots: "Screenshot", detail_hint: "Trascina per scorrere · Clicca per ingrandire",
-      detail_about: "Informazioni sull'app", detail_info: "Dettagli App", detail_more: "Altre app di Fapesoft",
-      detail_more_sub: "Scopri altri giochi e app simili del nostro studio.", btn_play: "Scarica su Google Play",
-      btn_ios: "Scarica su App Store", footer_explore: "Esplora", footer_legal: "Note Legali e Policy", footer_privacy_req: "Richieste Privacy", shots_unit: "foto",
-    },
-    es: {
-      nav_home: "Inicio", nav_apps: "Apps", nav_contact: "Contacto", nav_privacy: "Privacidad",
-      hero_badge: "Estudio Indie Arcade & Caos", hero_title_pre: "Juegos Divertidos y Apps Locas de",
-      hero_lead: "Fundado por Francesco Pelanda en Italia — creamos juegos de fiesta virales, rompecabezas, roasts con IA, tablas de sonidos y utilidades rápidas para Android e iOS.",
-      hero_explore: "Probar Demos", stat_apps: "Apps y Juegos Activos", stat_eco: "Ecosistemas Principales (Android e iOS)",
-      stat_free_val: "Gratis", stat_free: "Experiencias Listas para Jugar", spot_badge: "Destacados",
-      spot_title: "Apps Estrella — Jugables Aquí Mismo", spot_sub: "Prueba demos interactivas a medida o explora todas las capturas HD dentro de cada tarjeta.",
-      btn_open_app: "Ver Página", btn_view_details: "Ver Detalles", cat_title: "Catálogo Completo de Apps y Juegos",
-      cat_sub: "Sincronizado automáticamente con nuestros perfiles oficiales de Google Play y Apple App Store.",
-      cat_full_btn: "Ver Catálogo Completo →", filter_all: "Todas", filter_games: "Juegos", filter_ent: "Entretenimiento y Utilidades",
-      search_placeholder: "Buscar apps al instante...", empty_state: "Ninguna app coincide con tu filtro o búsqueda.",
-      about_badge: "Sobre Fapesoft", about_title: "Hechas para diversión, velocidad y uso diario", about_btn_contact: "Contáctanos",
-      about_btn_privacy: "Privacidad y Seguridad", detail_screenshots: "Capturas de pantalla", detail_hint: "Arrastra para desplazar · Haz clic para ampliar",
-      detail_about: "Acerca de esta app", detail_info: "Detalles de la App", detail_more: "Más de Fapesoft",
-      detail_more_sub: "Explora juegos y apps similares de nuestro estudio.", btn_play: "Disponible en Google Play",
-      btn_ios: "Descargar en App Store", footer_explore: "Explorar", footer_legal: "Legal y Políticas", footer_privacy_req: "Solicitudes de Privacidad", shots_unit: "capturas",
-    },
-    fr: {
-      nav_home: "Accueil", nav_apps: "Apps", nav_contact: "Contact", nav_privacy: "Confidentialité",
-      hero_badge: "Studio Indé Arcade & Chaos", hero_title_pre: "Jeux Déjantés et Apps Utiles Créés par",
-      hero_lead: "Fondé par Francesco Pelanda en Italie — des jeux de soirée viraux, casse-têtes, roasts IA, boîtes à sons et utilitaires rapides pour Android et iOS.",
-      hero_explore: "Essayer les Démos", stat_apps: "Apps & Jeux Actifs", stat_eco: "Écosystèmes Majeurs (Android & iOS)",
-      stat_free_val: "Gratuit", stat_free: "Expériences Instantanées", spot_badge: "À la Une",
-      spot_title: "Sélection Phare — Jouable Ici", spot_sub: "Testez nos démos interactives sur mesure ou parcourez toutes les captures HD dans chaque carte.",
-      btn_open_app: "Voir la Fiche", btn_view_details: "Voir Détails", cat_title: "Catalogue Complet d'Apps & Jeux",
-      cat_sub: "Synchronisé automatiquement avec nos profils officiels Google Play et Apple App Store.",
-      cat_full_btn: "Voir Tout le Catalogue →", filter_all: "Toutes", filter_games: "Jeux", filter_ent: "Divertissement & Utilitaires",
-      search_placeholder: "Rechercher une app...", empty_state: "Aucune app ne correspond à votre filtre.",
-      about_badge: "À propos de Fapesoft", about_title: "Conçues pour le plaisir, la vitesse et le quotidien", about_btn_contact: "Nous Contacter",
-      about_btn_privacy: "Confidentialité & Sécurité", detail_screenshots: "Captures d'écran", detail_hint: "Glissez pour défiler · Cliquez pour zoomer",
-      detail_about: "À propos de cette app", detail_info: "Informations", detail_more: "Plus par Fapesoft",
-      detail_more_sub: "Découvrez d'autres jeux et apps de notre studio.", btn_play: "Disponible sur Google Play",
-      btn_ios: "Télécharger sur l'App Store", footer_explore: "Explorer", footer_legal: "Mentions Légales", footer_privacy_req: "Demandes de Données", shots_unit: "captures",
-    },
-    de: {
-      nav_home: "Start", nav_apps: "Apps", nav_contact: "Kontakt", nav_privacy: "Datenschutz",
-      hero_badge: "Indie Arcade & Chaos Studio", hero_title_pre: "Wilde Spiele & Smarte Apps von",
-      hero_lead: "Gegründet von Francesco Pelanda in Italien — wir entwickeln virale Partyspiele, Denksport-Rätsel, freche KI-Roasts, Soundboards und schnelle Alltags-Tools für Android & iOS.",
-      hero_explore: "Live-Demos Testen", stat_apps: "Aktive Apps & Spiele", stat_eco: "Große Plattformen (Android & iOS)",
-      stat_free_val: "Gratis", stat_free: "Sofort Spielbare Erlebnisse", spot_badge: "Highlights",
-      spot_title: "Top-Empfehlungen — Direkt Spielbar", spot_sub: "Teste interaktive Mini-Demos oder sieh dir alle HD-Screenshots direkt in jeder Karte an.",
-      btn_open_app: "App-Seite Öffnen", btn_view_details: "Details Ansehen", cat_title: "Kompletter App- & Spiele-Katalog",
-      cat_sub: "Automatisch synchronisiert mit unseren offiziellen Google Play- und Apple App Store-Profilen.",
-      cat_full_btn: "Zum Gesamtkatalog →", filter_all: "Alle", filter_games: "Spiele", filter_ent: "Unterhaltung & Tools",
-      search_placeholder: "Apps sofort suchen...", empty_state: "Keine Apps passen zum aktuellen Filter.",
-      about_badge: "Über Fapesoft", about_title: "Entwickelt für Spaß, Tempo und Alltagstauglichkeit", about_btn_contact: "Kontakt Aufnehmen",
-      about_btn_privacy: "Datenschutz & Sicherheit", detail_screenshots: "Screenshots", detail_hint: "Ziehen zum Scrollen · Klicken zum Vergrößern",
-      detail_about: "Über diese App", detail_info: "App-Details", detail_more: "Mehr von Fapesoft",
-      detail_more_sub: "Entdecke ähnliche Spiele und Apps aus unserem Studio.", btn_play: "Bei Google Play laden",
-      btn_ios: "Im App Store laden", footer_explore: "Entdecken", footer_legal: "Rechtliches & Richtlinien", footer_privacy_req: "Datenschutz-Anfragen", shots_unit: "Bilder",
-    },
-    pt: {
-      nav_home: "Início", nav_apps: "Apps", nav_contact: "Contato", nav_privacy: "Privacidade",
-      hero_badge: "Estúdio Indie Arcade & Caos", hero_title_pre: "Jogos Insanos e Apps Inteligentes da",
-      hero_lead: "Fundado por Francesco Pelanda na Itália — criando jogos de festa virais, quebra-cabeças, roasts com IA, soundboards e utilitários rápidos para Android e iOS.",
-      hero_explore: "Testar Demos", stat_apps: "Apps e Jogos Ativos", stat_eco: "Ecossistemas Principais (Android e iOS)",
-      stat_free_val: "Grátis", stat_free: "Experiências Prontas para Jogar", spot_badge: "Em Destaque",
-      spot_title: "Destaques — Jogáveis Agora Mesmo", spot_sub: "Teste prévias interativas sob medida ou veja todas as capturas HD em cada card.",
-      btn_open_app: "Abrir Página", btn_view_details: "Ver Detalhes", cat_title: "Catálogo Completo de Apps e Jogos",
-      cat_sub: "Sincronizado automaticamente com nossos perfis oficiais do Google Play e Apple App Store.",
-      cat_full_btn: "Abrir Catálogo Completo →", filter_all: "Todos", filter_games: "Jogos", filter_ent: "Entretenimento e Utilitários",
-      search_placeholder: "Pesquisar apps...", empty_state: "Nenhum app corresponde ao filtro atual.",
-      about_badge: "Sobre a Fapesoft", about_title: "Feitos para diversão, velocidade e uso diário", about_btn_contact: "Fale Conosco",
-      about_btn_privacy: "Privacidade e Segurança", detail_screenshots: "Capturas de Tela", detail_hint: "Arraste para rolar · Clique para ampliar",
-      detail_about: "Sobre este app", detail_info: "Detalhes do App", detail_more: "Mais da Fapesoft",
-      detail_more_sub: "Explore outros jogos e apps semelhantes do nosso estúdio.", btn_play: "Disponível no Google Play",
-      btn_ios: "Baixar na App Store", footer_explore: "Explorar", footer_legal: "Legal e Políticas", footer_privacy_req: "Pedidos de Privacidade", shots_unit: "telas",
-    },
-  };
-
   var SUPPORTED_LANGS = ["en", "it", "es", "fr", "de", "pt", "ja", "ko"];
   var langSelect = document.getElementById("langSelect");
   var gtLoaded = false;
 
+  // Remove any legacy auto-detected language key from earlier site versions
+  try {
+    window.localStorage.removeItem("fapesoft_lang");
+  } catch (e) {}
+
   function setGoogTransCookie(lang) {
     var domain = window.location.hostname;
-    var val = lang === "en" ? "" : "/en/" + lang;
-    var exp = lang === "en" ? "; expires=Thu, 01 Jan 1970 00:00:00 GMT" : "";
-    document.cookie = "googtrans=" + val + "; path=/" + exp;
-    if (domain && domain !== "localhost" && domain.indexOf(".") !== -1) {
-      document.cookie = "googtrans=" + val + "; path=/; domain=." + domain + exp;
-    }
-  }
-
-  function applyInstantUiDict(lang) {
-    var dict = UI_DICT[lang] || UI_DICT.en;
-    document.documentElement.lang = lang;
-    document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      var key = el.getAttribute("data-i18n");
-      if (dict[key]) {
-        el.textContent = dict[key];
-        if (el.getAttribute("data-kinetic") === "true") {
-          el.setAttribute("data-kinetic-raw", dict[key]);
-        }
+    if (lang === "en") {
+      var expire = "; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
+      document.cookie = "googtrans=" + expire;
+      if (domain && domain !== "localhost" && domain.indexOf(".") !== -1) {
+        document.cookie = "googtrans=" + expire + "; domain=" + domain;
+        document.cookie = "googtrans=" + expire + "; domain=." + domain;
       }
-    });
-    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
-      var key = el.getAttribute("data-i18n-placeholder");
-      if (dict[key]) el.setAttribute("placeholder", dict[key]);
-    });
-    document.querySelectorAll("[data-shots-count]").forEach(function (el) {
-      el.textContent = el.getAttribute("data-shots-count") + " " + (dict.shots_unit || "shots");
-    });
-    initKineticTitles();
+      return;
+    }
+    var val = "/en/" + lang;
+    document.cookie = "googtrans=" + val + "; path=/";
+    if (domain && domain !== "localhost" && domain.indexOf(".") !== -1) {
+      document.cookie = "googtrans=" + val + "; path=/; domain=." + domain;
+    }
   }
 
   function triggerGoogleTranslate(lang) {
@@ -2302,27 +1480,27 @@
     }
   }
 
-  function detectInitialLang() {
-    var saved = null;
-    try { saved = window.localStorage.getItem("fapesoft_lang"); } catch (e) {}
-    if (saved && SUPPORTED_LANGS.indexOf(saved) !== -1) return saved;
-    var browserLang = (navigator.language || navigator.userLanguage || "en").slice(0, 2).toLowerCase();
-    return SUPPORTED_LANGS.indexOf(browserLang) !== -1 ? browserLang : "en";
+  var activeLang = "en";
+  try {
+    var saved = window.localStorage.getItem("fapesoft_site_lang");
+    if (saved && SUPPORTED_LANGS.indexOf(saved) !== -1) activeLang = saved;
+  } catch (e) {}
+
+  if (activeLang === "en") {
+    // Strictly clear any residual Google Translate cookie so English is 100% pure
+    setGoogTransCookie("en");
+  } else {
+    triggerGoogleTranslate(activeLang);
   }
 
-  var initialLang = detectInitialLang();
   if (langSelect) {
-    langSelect.value = initialLang;
-    if (initialLang !== "en") {
-      applyInstantUiDict(initialLang);
-      triggerGoogleTranslate(initialLang);
-    } else {
-      initKineticTitles();
-    }
+    langSelect.value = activeLang;
     langSelect.addEventListener("change", function () {
       var chosen = langSelect.value;
-      try { window.localStorage.setItem("fapesoft_lang", chosen); } catch (e) {}
-      applyInstantUiDict(chosen);
+      if (SUPPORTED_LANGS.indexOf(chosen) === -1) chosen = "en";
+      try {
+        window.localStorage.setItem("fapesoft_site_lang", chosen);
+      } catch (e) {}
       if (chosen === "en") {
         setGoogTransCookie("en");
         if (gtLoaded) window.location.reload();
@@ -2330,12 +1508,10 @@
         triggerGoogleTranslate(chosen);
       }
     });
-  } else {
-    initKineticTitles();
   }
 
   // =========================================================================
-  // 12. Mobile Nav, GPU Scroll Progress Bar, Back-to-Top & Hero Counters
+  // 9. Mobile Nav, GPU Scroll Progress Bar & Back-to-Top
   // =========================================================================
   var navToggle = document.getElementById("navToggle");
   var navMenu = document.getElementById("navMenu");
@@ -2376,22 +1552,8 @@
     });
   }
 
-  document.querySelectorAll("[data-count-to]").forEach(function (el) {
-    var target = parseInt(el.getAttribute("data-count-to") || "0", 10);
-    if (prefersReducedMotion || isNaN(target)) { el.textContent = String(target); return; }
-    var duration = 700;
-    var start = null;
-    function step(ts) {
-      if (!start) start = ts;
-      var p = Math.min(1, (ts - start) / duration);
-      el.textContent = String(Math.round((1 - Math.pow(1 - p, 3)) * target));
-      if (p < 1) window.requestAnimationFrame(step);
-    }
-    window.requestAnimationFrame(step);
-  });
-
   // =========================================================================
-  // 13. Zero-Lag Holographic Foil 3D Tilt (Excludes Interactive Previews/Tabs)
+  // 10. Zero-Lag Holographic Foil 3D Tilt (Cached rect on pointerenter ONLY!)
   // =========================================================================
   if (isFinePointer && !prefersReducedMotion) {
     document.querySelectorAll(".app-card, .spotlight-card").forEach(function (card) {
@@ -2410,11 +1572,7 @@
         "pointermove",
         function (e) {
           if (!cachedRect || document.body.classList.contains("zero-gravity") || document.body.classList.contains("blackhole-active")) return;
-          if (
-            e.target &&
-            e.target.closest &&
-            e.target.closest(".live-preview, .spotlight-tabs, .spotlight-carousel-wrap")
-          ) {
+          if (e.target && e.target.closest && e.target.closest(".spotlight-carousel-wrap")) {
             card.style.setProperty("--rx", "0deg");
             card.style.setProperty("--ry", "0deg");
             return;
@@ -2448,7 +1606,7 @@
   }
 
   // =========================================================================
-  // 14. Filters, Search, Drag-to-Scroll Carousels, HD Lightbox & Netlify Forms
+  // 11. Filters, Search, Drag-to-Scroll Carousels, HD Lightbox & Netlify Forms
   // =========================================================================
   var filterButtons = document.querySelectorAll("[data-filter]");
   var appCards = document.querySelectorAll(".app-card[data-platforms]");
@@ -2566,7 +1724,6 @@
     if (prevEl) prevEl.addEventListener("click", function () { trackEl.scrollBy({ left: -stepPx, behavior: prefersReducedMotion ? "auto" : "smooth" }); });
     if (nextEl) nextEl.addEventListener("click", function () { trackEl.scrollBy({ left: stepPx, behavior: prefersReducedMotion ? "auto" : "smooth" }); });
 
-    // Prevent ghost image drag & white/blue browser selection boxes
     trackEl.addEventListener("dragstart", function (e) { e.preventDefault(); });
 
     trackEl.addEventListener("mousedown", function (e) {

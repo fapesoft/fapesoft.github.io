@@ -53,10 +53,10 @@
       <div class="nav-menu" id="navMenu">
         <nav aria-label="Primary navigation">
           <ul class="nav-links">
-            <li><a href="/" data-i18n="nav_home">Home</a></li>
-            <li><a href="/app/" class="active" data-i18n="nav_apps">Apps</a></li>
-            <li><a href="/contact/" data-i18n="nav_contact">Contact</a></li>
-            <li><a href="/privacy-policy/" data-i18n="nav_privacy">Privacy</a></li>
+            <li><a href="/">Home</a></li>
+            <li><a href="/app/" class="active">Apps</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/privacy-policy/">Privacy</a></li>
           </ul>
         </nav>
         <div class="nav-cta-group">
@@ -105,7 +105,7 @@
     <div class="achievement-icon" aria-hidden="true">&#127942;</div>
     <div>
       <div class="achievement-label notranslate" translate="no">SECRET ACHIEVEMENT UNLOCKED</div>
-      <div class="achievement-title notranslate" translate="no">SUPREME BANANA OVERLORD</div>
+      <div class="achievement-title notranslate" id="achievementTitle" translate="no">SUPREME BANANA OVERLORD</div>
     </div>
   </div>
 
@@ -126,8 +126,8 @@
     <section class="page-banner">
       <div class="container">
         <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Official Store Catalog</span>
-        <h1 class="kinetic-drop-title" data-kinetic="true" data-i18n="cat_title">Complete App &amp; Game Catalog</h1>
-        <p data-i18n="cat_sub">Automatically synced with our official Google Play developer profiles and Apple App Store catalog.</p>
+        <h1 class="kinetic-drop-title" data-kinetic="true">All Apps &amp; Games (29)</h1>
+        <p>Automatically synced with our official Google Play developer profiles and Apple App Store catalog.</p>
       </div>
     </section>
 
@@ -135,15 +135,16 @@
       <div class="container">
       <div class="filter-toolbar" role="region" aria-label="Filter and search apps">
         <div class="filter-pills">
-          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true" data-i18n="filter_all">All</button>
+          <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All</button>
           <button type="button" class="filter-btn notranslate" translate="no" data-filter="android" aria-pressed="false">Android</button>
           <button type="button" class="filter-btn notranslate" translate="no" data-filter="ios" aria-pressed="false">iOS</button>
-          <button type="button" class="filter-btn" data-filter="games" aria-pressed="false" data-i18n="filter_games">Games</button>
-          <button type="button" class="filter-btn" data-filter="entertainment_utilities" aria-pressed="false" data-i18n="filter_ent">Entertainment &amp; Utilities</button>
+          <button type="button" class="filter-btn" data-filter="games" aria-pressed="false">Games</button>
+          <button type="button" class="filter-btn" data-filter="entertainment_utilities" aria-pressed="false">Entertainment &amp; Utilities</button>
+          <button type="button" id="slotOpenBtn" class="btn btn-slot btn-sm">&#127920; Random App</button>
         </div>
         <div class="search-wrap">
-          <input type="search" id="appSearch" class="search-input" data-i18n-placeholder="search_placeholder" placeholder="Search apps instantly..." aria-label="Search apps by name or category" />
-          <span class="results-count notranslate" translate="no" id="resultsCount">29 apps</span>
+          <input type="search" id="appSearch" class="search-input" placeholder="Search apps instantly..." aria-label="Search apps by name or category" />
+          <span class="results-count" id="resultsCount">29 apps</span>
         </div>
       </div>
 
@@ -151,7 +152,7 @@
         <article class="app-card" data-platforms="android,ios" data-group="games" data-search="Yes or No: Party Dilemma Game Yes or No: Party Game &amp; Polls Word Hard dilemmas, red flags, social polls &amp; 5 multiplayer party games with friends">
           <div class="app-card-top">
             <a href="/app/yes_or_no/" class="app-icon-link">
-              <img src="/assets/apps/yes_or_no/icon_sm.webp" alt="Yes or No: Party Dilemma Game icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/yes_or_no/icon_sm.webp" alt="Yes or No: Party Dilemma Game icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/yes_or_no/">Yes or No: Party Dilemma Game</a></h3>
@@ -160,14 +161,14 @@
           </div>
           <p class="app-desc">Hard dilemmas, red flags, social polls &amp; 5 multiplayer party games with friends</p>
           <div class="app-actions">
-            <a href="/app/yes_or_no/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/yes_or_no/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=yesorno.com.yesorno" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Yes or No: Party Dilemma Game on Google Play" aria-label="Get Yes or No: Party Dilemma Game on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6443583549" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Yes or No: Party Dilemma Game on App Store" aria-label="Download Yes or No: Party Dilemma Game on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="games" data-search="Are you a banana? Are you a banana? Word What if I told you your boss at work is a banana?">
           <div class="app-card-top">
             <a href="/app/are_you_a_banana/" class="app-icon-link">
-              <img src="/assets/apps/are_you_a_banana/icon_sm.webp" alt="Are you a banana? icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/are_you_a_banana/icon_sm.webp" alt="Are you a banana? icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/are_you_a_banana/">Are you a banana?</a></h3>
@@ -176,14 +177,14 @@
           </div>
           <p class="app-desc">What if I told you your boss at work is a banana?</p>
           <div class="app-actions">
-            <a href="/app/are_you_a_banana/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/are_you_a_banana/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.fp.are_you_a_banana" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Are you a banana? on Google Play" aria-label="Get Are you a banana? on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6446297047" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Are you a banana? on App Store" aria-label="Download Are you a banana? on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="games" data-search="Never Done : Test Your Limits Never Done: Test your limits Word What did most people ever do? Find out by downloading Never Done game">
           <div class="app-card-top">
             <a href="/app/neverdone/" class="app-icon-link">
-              <img src="/assets/apps/neverdone/icon_sm.webp" alt="Never Done : Test Your Limits icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/neverdone/icon_sm.webp" alt="Never Done : Test Your Limits icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/neverdone/">Never Done : Test Your Limits</a></h3>
@@ -192,14 +193,14 @@
           </div>
           <p class="app-desc">What did most people ever do? Find out by downloading Never Done game</p>
           <div class="app-actions">
-            <a href="/app/neverdone/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/neverdone/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=neverhaveiever.com.neverhaveiever" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Never Done : Test Your Limits on Google Play" aria-label="Get Never Done : Test Your Limits on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id1660207397" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Never Done : Test Your Limits on App Store" aria-label="Download Never Done : Test Your Limits on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="entertainment_utilities" data-search="URL opener app Links Wallet, Save your links Productivity Use URL app for save  and archive music video, link, url, news. URL app is here!">
           <div class="app-card-top">
             <a href="/app/url_opener/" class="app-icon-link">
-              <img src="/assets/apps/url_opener/icon_sm.webp" alt="URL opener app icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/url_opener/icon_sm.webp" alt="URL opener app icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/url_opener/">URL opener app</a></h3>
@@ -208,14 +209,14 @@
           </div>
           <p class="app-desc">Use URL app for save  and archive music video, link, url, news. URL app is here!</p>
           <div class="app-actions">
-            <a href="/app/url_opener/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/url_opener/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=savelink.com.save_link" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get URL opener app on Google Play" aria-label="Get URL opener app on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6444254299" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download URL opener app on App Store" aria-label="Download URL opener app on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="games" data-search="Guess the Animal Sounds Guess Animal Sounds Educational Animal Sounds HD: Guess, Save &amp; Explore - Cat, Dog, Aquatic, Dragon &amp; Kraken">
           <div class="app-card-top">
             <a href="/app/animal_sound/" class="app-icon-link">
-              <img src="/assets/apps/animal_sound/icon_sm.webp" alt="Guess the Animal Sounds icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/animal_sound/icon_sm.webp" alt="Guess the Animal Sounds icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/animal_sound/">Guess the Animal Sounds</a></h3>
@@ -224,14 +225,14 @@
           </div>
           <p class="app-desc">Animal Sounds HD: Guess, Save &amp; Explore - Cat, Dog, Aquatic, Dragon &amp; Kraken</p>
           <div class="app-actions">
-            <a href="/app/animal_sound/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/animal_sound/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=animalsounds.com.animalsounds" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Guess the Animal Sounds on Google Play" aria-label="Get Guess the Animal Sounds on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6444868952" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Guess the Animal Sounds on App Store" aria-label="Download Guess the Animal Sounds on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="entertainment_utilities" data-search="Countdown Timer Countdown to an event Lifestyle Countdown timer allows you to set a timer to yours events in different mode">
           <div class="app-card-top">
             <a href="/app/countdown_timer/" class="app-icon-link">
-              <img src="/assets/apps/countdown_timer/icon_sm.webp" alt="Countdown Timer icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/countdown_timer/icon_sm.webp" alt="Countdown Timer icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/countdown_timer/">Countdown Timer</a></h3>
@@ -240,14 +241,14 @@
           </div>
           <p class="app-desc">Countdown timer allows you to set a timer to yours events in different mode</p>
           <div class="app-actions">
-            <a href="/app/countdown_timer/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/countdown_timer/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=countdowntimerevent.com.countdown" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Countdown Timer on Google Play" aria-label="Get Countdown Timer on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id1586440691" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Countdown Timer on App Store" aria-label="Download Countdown Timer on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="entertainment_utilities" data-search="Weight Loss Tracker + Weight Loss Tracker + Health &amp; Fitness Weigh in, monitor your weight to track weight loss or gain w/ weight tracker app">
           <div class="app-card-top">
             <a href="/app/weight_loss_tracker/" class="app-icon-link">
-              <img src="/assets/apps/weight_loss_tracker/icon_sm.webp" alt="Weight Loss Tracker + icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/weight_loss_tracker/icon_sm.webp" alt="Weight Loss Tracker + icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/weight_loss_tracker/">Weight Loss Tracker +</a></h3>
@@ -256,14 +257,14 @@
           </div>
           <p class="app-desc">Weigh in, monitor your weight to track weight loss or gain w/ weight tracker app</p>
           <div class="app-actions">
-            <a href="/app/weight_loss_tracker/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/weight_loss_tracker/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.fp.weight_tracker" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Weight Loss Tracker + on Google Play" aria-label="Get Weight Loss Tracker + on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6443739023" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Weight Loss Tracker + on App Store" aria-label="Download Weight Loss Tracker + on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="entertainment_utilities" data-search="Drama Dose: Real Daily Quotes Drama Dose: Daily Quotes &amp; AI Lifestyle Daily sarcasm &amp; funny quotes. The best motivational app for honest affirmations">
           <div class="app-card-top">
             <a href="/app/drama_dose/" class="app-icon-link">
-              <img src="/assets/apps/drama_dose/icon_sm.webp" alt="Drama Dose: Real Daily Quotes icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/drama_dose/icon_sm.webp" alt="Drama Dose: Real Daily Quotes icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/drama_dose/">Drama Dose: Real Daily Quotes</a></h3>
@@ -272,14 +273,14 @@
           </div>
           <p class="app-desc">Daily sarcasm &amp; funny quotes. The best motivational app for honest affirmations</p>
           <div class="app-actions">
-            <a href="/app/drama_dose/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/drama_dose/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.quotes.dramadose" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Drama Dose: Real Daily Quotes on Google Play" aria-label="Get Drama Dose: Real Daily Quotes on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6748951149" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Drama Dose: Real Daily Quotes on App Store" aria-label="Download Drama Dose: Real Daily Quotes on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="entertainment_utilities" data-search="QR code scanner &amp; generator QR Code Scan &amp; Generator Tools Fast and reliable QR code &amp; barcode scanner, reader, and generator app">
           <div class="app-card-top">
             <a href="/app/qr_code/" class="app-icon-link">
-              <img src="/assets/apps/qr_code/icon_sm.webp" alt="QR code scanner &amp; generator icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/qr_code/icon_sm.webp" alt="QR code scanner &amp; generator icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/qr_code/">QR code scanner &amp; generator</a></h3>
@@ -288,14 +289,14 @@
           </div>
           <p class="app-desc">Fast and reliable QR code &amp; barcode scanner, reader, and generator app</p>
           <div class="app-actions">
-            <a href="/app/qr_code/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/qr_code/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.fp.qrcode" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get QR code scanner &amp; generator on Google Play" aria-label="Get QR code scanner &amp; generator on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id1585495723" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download QR code scanner &amp; generator on App Store" aria-label="Download QR code scanner &amp; generator on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="entertainment_utilities" data-search="Rand1, Random number generator Rand1 Tools Generate random numbers or names with weight probability, range. Save your list.">
           <div class="app-card-top">
             <a href="/app/rand1/" class="app-icon-link">
-              <img src="/assets/apps/rand1/icon_sm.webp" alt="Rand1, Random number generator icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/rand1/icon_sm.webp" alt="Rand1, Random number generator icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/rand1/">Rand1, Random number generator</a></h3>
@@ -304,14 +305,14 @@
           </div>
           <p class="app-desc">Generate random numbers or names with weight probability, range. Save your list.</p>
           <div class="app-actions">
-            <a href="/app/rand1/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/rand1/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.fp.rand_one" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Rand1, Random number generator on Google Play" aria-label="Get Rand1, Random number generator on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id1668316347" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Rand1, Random number generator on App Store" aria-label="Download Rand1, Random number generator on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="games" data-search="100IQ - Daily Word Quiz 100IQ Word Can you guess the secret word? Play daily trivia, quiz &amp; AI word challenges!">
           <div class="app-card-top">
             <a href="/app/100iq/" class="app-icon-link">
-              <img src="/assets/apps/100iq/icon_sm.webp" alt="100IQ - Daily Word Quiz icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/100iq/icon_sm.webp" alt="100IQ - Daily Word Quiz icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/100iq/">100IQ - Daily Word Quiz</a></h3>
@@ -320,14 +321,14 @@
           </div>
           <p class="app-desc">Can you guess the secret word? Play daily trivia, quiz &amp; AI word challenges!</p>
           <div class="app-actions">
-            <a href="/app/100iq/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/100iq/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.quizpuzzle.youknow" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get 100IQ - Daily Word Quiz on Google Play" aria-label="Get 100IQ - Daily Word Quiz on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6742372487" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download 100IQ - Daily Word Quiz on App Store" aria-label="Download 100IQ - Daily Word Quiz on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="games" data-search="Brainliant Brainliant Puzzle Test your mind and exceed the world IQ benchmark, is your Brain Brillant enough?">
           <div class="app-card-top">
             <a href="/app/brainliant/" class="app-icon-link">
-              <img src="/assets/apps/brainliant/icon_sm.webp" alt="Brainliant icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/brainliant/icon_sm.webp" alt="Brainliant icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/brainliant/">Brainliant</a></h3>
@@ -336,14 +337,14 @@
           </div>
           <p class="app-desc">Test your mind and exceed the world IQ benchmark, is your Brain Brillant enough?</p>
           <div class="app-actions">
-            <a href="/app/brainliant/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/brainliant/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.iqbraintest.gameofbrains" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Brainliant on Google Play" aria-label="Get Brainliant on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6477601523" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Brainliant on App Store" aria-label="Download Brainliant on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android,ios" data-group="entertainment_utilities" data-search="Do-it easily, Chic to-do list Do-it easily, Chich to-do list Productivity Do-it easily, remind your to-do &amp; tasks by setting colorful and trendy reminders">
           <div class="app-card-top">
             <a href="/app/do_it_easily/" class="app-icon-link">
-              <img src="/assets/apps/do_it_easily/icon_sm.webp" alt="Do-it easily, Chic to-do list icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/do_it_easily/icon_sm.webp" alt="Do-it easily, Chic to-do list icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/do_it_easily/">Do-it easily, Chic to-do list</a></h3>
@@ -352,14 +353,14 @@
           </div>
           <p class="app-desc">Do-it easily, remind your to-do &amp; tasks by setting colorful and trendy reminders</p>
           <div class="app-actions">
-            <a href="/app/do_it_easily/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/do_it_easily/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.fp.todolist" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Do-it easily, Chic to-do list on Google Play" aria-label="Get Do-it easily, Chic to-do list on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id1662115793" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Do-it easily, Chic to-do list on App Store" aria-label="Download Do-it easily, Chic to-do list on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="Fart Sounds: Prank Soundboard Entertainment 400+ funny fart noises, 2-phone remote prank, stealth screen &amp; fart mini-games!">
           <div class="app-card-top">
             <a href="/app/fart_sounds/" class="app-icon-link">
-              <img src="/assets/apps/fart_sounds/icon_sm.webp" alt="Fart Sounds: Prank Soundboard icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/fart_sounds/icon_sm.webp" alt="Fart Sounds: Prank Soundboard icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/fart_sounds/">Fart Sounds: Prank Soundboard</a></h3>
@@ -368,14 +369,14 @@
           </div>
           <p class="app-desc">400+ funny fart noises, 2-phone remote prank, stealth screen &amp; fart mini-games!</p>
           <div class="app-actions">
-            <a href="/app/fart_sounds/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/fart_sounds/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=fartsounds.com.fartsounds" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Fart Sounds: Prank Soundboard on Google Play" aria-label="Get Fart Sounds: Prank Soundboard on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="games" data-search="Would You Rather Casual Choose between two difficult choices in this would you rather trivia quiz game">
           <div class="app-card-top">
             <a href="/app/would_you_rather/" class="app-icon-link">
-              <img src="/assets/apps/would_you_rather/icon_sm.webp" alt="Would You Rather icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/would_you_rather/icon_sm.webp" alt="Would You Rather icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/would_you_rather/">Would You Rather</a></h3>
@@ -384,14 +385,14 @@
           </div>
           <p class="app-desc">Choose between two difficult choices in this would you rather trivia quiz game</p>
           <div class="app-actions">
-            <a href="/app/would_you_rather/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/would_you_rather/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=wouldyourather.com.would_you_rather" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Would You Rather on Google Play" aria-label="Get Would You Rather on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="Longest fart sounds challenge Music &amp; Audio Have fun finding out who makes the longest fart sound in this fart challenge.">
           <div class="app-card-top">
             <a href="/app/longest_fart_sounds_challenge/" class="app-icon-link">
-              <img src="/assets/apps/longest_fart_sounds_challenge/icon_sm.webp" alt="Longest fart sounds challenge icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/longest_fart_sounds_challenge/icon_sm.webp" alt="Longest fart sounds challenge icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/longest_fart_sounds_challenge/">Longest fart sounds challenge</a></h3>
@@ -400,14 +401,14 @@
           </div>
           <p class="app-desc">Have fun finding out who makes the longest fart sound in this fart challenge.</p>
           <div class="app-actions">
-            <a href="/app/longest_fart_sounds_challenge/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/longest_fart_sounds_challenge/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=longestfartsoundschallenge.com.longest_fart_sounds_challenge" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Longest fart sounds challenge on Google Play" aria-label="Get Longest fart sounds challenge on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="100% Love test calculator Entertainment Love Test determines how much you&#x27;re in love, how compatible you&#x27;re by name">
           <div class="app-card-top">
             <a href="/app/love_test_calculator/" class="app-icon-link">
-              <img src="/assets/apps/love_test_calculator/icon_sm.webp" alt="100% Love test calculator icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/love_test_calculator/icon_sm.webp" alt="100% Love test calculator icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/love_test_calculator/">100% Love test calculator</a></h3>
@@ -416,14 +417,14 @@
           </div>
           <p class="app-desc">Love Test determines how much you&#x27;re in love, how compatible you&#x27;re by name</p>
           <div class="app-actions">
-            <a href="/app/love_test_calculator/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/love_test_calculator/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.fp.lovetestcalculator.love_test" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get 100% Love test calculator on Google Play" aria-label="Get 100% Love test calculator on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="Fart sounds lite Entertainment Who farted? Choose your favorite fart and play the farts noise with your friends">
           <div class="app-card-top">
             <a href="/app/fart_sounds_lite/" class="app-icon-link">
-              <img src="/assets/apps/fart_sounds_lite/icon_sm.webp" alt="Fart sounds lite icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/fart_sounds_lite/icon_sm.webp" alt="Fart sounds lite icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/fart_sounds_lite/">Fart sounds lite</a></h3>
@@ -432,14 +433,14 @@
           </div>
           <p class="app-desc">Who farted? Choose your favorite fart and play the farts noise with your friends</p>
           <div class="app-actions">
-            <a href="/app/fart_sounds_lite/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/fart_sounds_lite/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=fartsounds.fartsounds.fartsounds" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Fart sounds lite on Google Play" aria-label="Get Fart sounds lite on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="Aura Scan: AI Roast &amp; Prank Entertainment Face scanner vibe check! A brutal AI lie detector &amp; photo roast prank games.">
           <div class="app-card-top">
             <a href="/app/aura_scan/" class="app-icon-link">
-              <img src="/assets/apps/aura_scan/icon_sm.webp" alt="Aura Scan: AI Roast &amp; Prank icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/aura_scan/icon_sm.webp" alt="Aura Scan: AI Roast &amp; Prank icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/aura_scan/">Aura Scan: AI Roast &amp; Prank</a></h3>
@@ -448,14 +449,14 @@
           </div>
           <p class="app-desc">Face scanner vibe check! A brutal AI lie detector &amp; photo roast prank games.</p>
           <div class="app-actions">
-            <a href="/app/aura_scan/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/aura_scan/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.ai.scan.prank.aura_scan" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Aura Scan: AI Roast &amp; Prank on Google Play" aria-label="Get Aura Scan: AI Roast &amp; Prank on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="Bird sounds Entertainment Play the sound of birds, this app simulate the sounds of different birds.">
           <div class="app-card-top">
             <a href="/app/bird_sounds/" class="app-icon-link">
-              <img src="/assets/apps/bird_sounds/icon_sm.webp" alt="Bird sounds icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/bird_sounds/icon_sm.webp" alt="Bird sounds icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/bird_sounds/">Bird sounds</a></h3>
@@ -464,14 +465,14 @@
           </div>
           <p class="app-desc">Play the sound of birds, this app simulate the sounds of different birds.</p>
           <div class="app-actions">
-            <a href="/app/bird_sounds/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/bird_sounds/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=birdsounds.com.birdsounds" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Bird sounds on Google Play" aria-label="Get Bird sounds on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="games" data-search="Cash Quiz: Fun Money Challenge Simulation Name your price! How much would you do it for? Join the social money quiz!">
           <div class="app-card-top">
             <a href="/app/cash_quiz/" class="app-icon-link">
-              <img src="/assets/apps/cash_quiz/icon_sm.webp" alt="Cash Quiz: Fun Money Challenge icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/cash_quiz/icon_sm.webp" alt="Cash Quiz: Fun Money Challenge icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/cash_quiz/">Cash Quiz: Fun Money Challenge</a></h3>
@@ -480,14 +481,14 @@
           </div>
           <p class="app-desc">Name your price! How much would you do it for? Join the social money quiz!</p>
           <div class="app-actions">
-            <a href="/app/cash_quiz/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/cash_quiz/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.fp.cashit" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Cash Quiz: Fun Money Challenge on Google Play" aria-label="Get Cash Quiz: Fun Money Challenge on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="Crowd sound effects Entertainment Crowd city cheers you, play the Crowd sound effects, applause sounds awaits you">
           <div class="app-card-top">
             <a href="/app/crowd_sound_effects/" class="app-icon-link">
-              <img src="/assets/apps/crowd_sound_effects/icon_sm.webp" alt="Crowd sound effects icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/crowd_sound_effects/icon_sm.webp" alt="Crowd sound effects icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/crowd_sound_effects/">Crowd sound effects</a></h3>
@@ -496,14 +497,14 @@
           </div>
           <p class="app-desc">Crowd city cheers you, play the Crowd sound effects, applause sounds awaits you</p>
           <div class="app-actions">
-            <a href="/app/crowd_sound_effects/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/crowd_sound_effects/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=crowdsoundeffects.com.crowdsoundeffects" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Crowd sound effects on Google Play" aria-label="Get Crowd sound effects on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="Earnings statistics Lifestyle Time is money, but how much do you really earn every second, minute, hour ?">
           <div class="app-card-top">
             <a href="/app/earnings_statistics/" class="app-icon-link">
-              <img src="/assets/apps/earnings_statistics/icon_sm.webp" alt="Earnings statistics icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/earnings_statistics/icon_sm.webp" alt="Earnings statistics icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/earnings_statistics/">Earnings statistics</a></h3>
@@ -512,14 +513,14 @@
           </div>
           <p class="app-desc">Time is money, but how much do you really earn every second, minute, hour ?</p>
           <div class="app-actions">
-            <a href="/app/earnings_statistics/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/earnings_statistics/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.ceoearnings" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Earnings statistics on Google Play" aria-label="Get Earnings statistics on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="games" data-search="Endless air horn Music Prank your friend with endless air horn sounds">
           <div class="app-card-top">
             <a href="/app/endless_air_horn/" class="app-icon-link">
-              <img src="/assets/apps/endless_air_horn/icon_sm.webp" alt="Endless air horn icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/endless_air_horn/icon_sm.webp" alt="Endless air horn icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/endless_air_horn/">Endless air horn</a></h3>
@@ -528,14 +529,14 @@
           </div>
           <p class="app-desc">Prank your friend with endless air horn sounds</p>
           <div class="app-actions">
-            <a href="/app/endless_air_horn/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/endless_air_horn/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=airhorn.com.airhorn" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Endless air horn on Google Play" aria-label="Get Endless air horn on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="Flashlight Tools Very fast flashlight LED always in your hands. Customize the speed of the torch">
           <div class="app-card-top">
             <a href="/app/flashlight/" class="app-icon-link">
-              <img src="/assets/apps/flashlight/icon_sm.webp" alt="Flashlight icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/flashlight/icon_sm.webp" alt="Flashlight icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/flashlight/">Flashlight</a></h3>
@@ -544,7 +545,7 @@
           </div>
           <p class="app-desc">Very fast flashlight LED always in your hands. Customize the speed of the torch</p>
           <div class="app-actions">
-            <a href="/app/flashlight/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/flashlight/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=flashlightflashlight.com.flashlight" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Flashlight on Google Play" aria-label="Get Flashlight on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
@@ -552,7 +553,7 @@
 Click on the screen to turn the flashlight on/off">
           <div class="app-card-top">
             <a href="/app/flashlight_application/" class="app-icon-link">
-              <img src="/assets/apps/flashlight_application/icon_sm.webp" alt="Flashlight Application icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/flashlight_application/icon_sm.webp" alt="Flashlight Application icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/flashlight_application/">Flashlight Application</a></h3>
@@ -562,14 +563,14 @@ Click on the screen to turn the flashlight on/off">
           <p class="app-desc">Simple flashlight application
 Click on the screen to turn the flashlight on/off</p>
           <div class="app-actions">
-            <a href="/app/flashlight_application/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/flashlight_application/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=flashlightapplication.com.flashlightapplication" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Flashlight Application on Google Play" aria-label="Get Flashlight Application on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="Simple Calculator Tools Perform your calculations quickly and smartly, even using your voice.">
           <div class="app-card-top">
             <a href="/app/simple_calculator/" class="app-icon-link">
-              <img src="/assets/apps/simple_calculator/icon_sm.webp" alt="Simple Calculator icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/simple_calculator/icon_sm.webp" alt="Simple Calculator icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/simple_calculator/">Simple Calculator</a></h3>
@@ -578,14 +579,14 @@ Click on the screen to turn the flashlight on/off</p>
           </div>
           <p class="app-desc">Perform your calculations quickly and smartly, even using your voice.</p>
           <div class="app-actions">
-            <a href="/app/simple_calculator/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/simple_calculator/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=simplecalculator.com.simplecalculator" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Simple Calculator on Google Play" aria-label="Get Simple Calculator on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="entertainment_utilities" data-search="Sushi Memo Food &amp; Drink Create sushi orders online with your friends at the table, save your sushi order">
           <div class="app-card-top">
             <a href="/app/sushi_memo/" class="app-icon-link">
-              <img src="/assets/apps/sushi_memo/icon_sm.webp" alt="Sushi Memo icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/sushi_memo/icon_sm.webp" alt="Sushi Memo icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/sushi_memo/">Sushi Memo</a></h3>
@@ -594,14 +595,14 @@ Click on the screen to turn the flashlight on/off</p>
           </div>
           <p class="app-desc">Create sushi orders online with your friends at the table, save your sushi order</p>
           <div class="app-actions">
-            <a href="/app/sushi_memo/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/sushi_memo/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=com.fp.sushimemo" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Sushi Memo on Google Play" aria-label="Get Sushi Memo on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         <article class="app-card" data-platforms="android" data-group="games" data-search="Would You Rather Offline Trivia Answer all the questions what would you rather, will you answer like the others?">
           <div class="app-card-top">
             <a href="/app/would_you_rather_offline/" class="app-icon-link">
-              <img src="/assets/apps/would_you_rather_offline/icon_sm.webp" alt="Would You Rather Offline icon" class="app-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+              <img src="/assets/apps/would_you_rather_offline/icon_sm.webp" alt="Would You Rather Offline icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
               <h3 class="app-title"><a href="/app/would_you_rather_offline/">Would You Rather Offline</a></h3>
@@ -610,16 +611,33 @@ Click on the screen to turn the flashlight on/off</p>
           </div>
           <p class="app-desc">Answer all the questions what would you rather, will you answer like the others?</p>
           <div class="app-actions">
-            <a href="/app/would_you_rather_offline/" class="btn btn-primary btn-sm btn-details" data-i18n="btn_view_details">View Details</a>
+            <a href="/app/would_you_rather_offline/" class="btn btn-primary btn-sm btn-details">View Details</a>
             <a href="https://play.google.com/store/apps/details?id=wouldyouratheroffline.com.wouldyouratheroffline" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Would You Rather Offline on Google Play" aria-label="Get Would You Rather Offline on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a>
           </div>
         </article>
         </div>
         <div class="empty-state" id="emptyState">
-          <p data-i18n="empty_state">No apps match your current filter or search. Try selecting All or clearing your search query.</p>
+          <p>No apps match your current filter or search. Try selecting All or clearing your search query.</p>
         </div>
       </div>
     </section>
+
+    <div class="slot-modal" id="slotModal" role="dialog" aria-modal="true" aria-label="Fapesoft App Slot Machine">
+      <div class="slot-box">
+        <button type="button" class="slot-close" id="slotClose" aria-label="Close Slot Machine">&times;</button>
+        <h2 class="notranslate" translate="no">&#127920; FAPESOFT APP ROULETTE</h2>
+        <p class="slot-sub">Spin the arcade reel to discover your next favorite Fapesoft game or utility!</p>
+        <div class="slot-window">
+          <img id="slotIcon" src="/icon.png" alt="Selected app icon" class="slot-reel-icon" width="88" height="88" draggable="false" />
+          <div class="slot-reel-info">
+            <div id="slotCat" class="slot-reel-cat">READY TO SPIN</div>
+            <h3 id="slotTitle" class="slot-reel-title">Press SPIN to roll!</h3>
+          </div>
+        </div>
+        <button type="button" id="slotSpinBtn" class="btn btn-primary" style="width: 100%; font-size: 1rem;">&#9889; SPIN THE REEL!</button>
+        <div class="slot-result-actions" id="slotResultActions"></div>
+      </div>
+    </div>
   </main>
 
   <button type="button" class="back-to-top" id="backToTop" aria-label="Back to top">&uarr;</button>
@@ -636,11 +654,11 @@ Click on the screen to turn the flashlight on/off</p>
         </div>
 
         <div class="footer-col">
-          <h3 data-i18n="footer_explore">Explore</h3>
+          <h3>Explore</h3>
           <ul>
-            <li><a href="/" data-i18n="nav_home">Home</a></li>
+            <li><a href="/">Home</a></li>
             <li><a href="/app/">All Apps &amp; Games</a></li>
-            <li><a href="/contact/" data-i18n="nav_contact">Contact &amp; Support</a></li>
+            <li><a href="/contact/">Contact &amp; Support</a></li>
             <li><a href="https://play.google.com/store/apps/dev?id=5854026384585450911" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Google Play — Fapesoft</a></li>
             <li><a href="https://play.google.com/store/apps/dev?id=5058925095315741358" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Google Play — Sounds Studio</a></li>
             <li><a href="https://apps.apple.com/developer/francesco-pelanda/id1565356297" target="_blank" rel="noopener noreferrer" class="notranslate" translate="no">Apple App Store Profile</a></li>
@@ -648,7 +666,7 @@ Click on the screen to turn the flashlight on/off</p>
         </div>
 
         <div class="footer-col">
-          <h3 data-i18n="footer_legal">Legal &amp; Policies</h3>
+          <h3>Legal &amp; Policies</h3>
           <ul>
             <li><a href="/privacy-policy/">Privacy Policy</a></li>
             <li><a href="/terms-conditions/">Terms &amp; Conditions</a></li>
@@ -658,7 +676,7 @@ Click on the screen to turn the flashlight on/off</p>
         </div>
 
         <div class="footer-col">
-          <h3 data-i18n="footer_privacy_req">Privacy Requests</h3>
+          <h3>Privacy Requests</h3>
           <ul>
             <li><a href="/account-delete/">Request Account Deletion</a></li>
             <li><a href="/data-delete/">Request Data Deletion</a></li>
@@ -670,7 +688,14 @@ Click on the screen to turn the flashlight on/off</p>
 
       <div class="footer-bottom">
         <span>&copy; 2026 <span class="notranslate" translate="no">Fapesoft</span> &mdash; <span class="notranslate" translate="no">Francesco Pelanda</span>. All rights reserved.</span>
-        <span class="notranslate" translate="no">Indie Arcade &amp; Chaos Studio &middot; Italy</span>
+        <div class="footer-easter-group">
+          <span class="footer-lab-tag notranslate" translate="no">Fapesoft Lab v2.6 &middot; Italy</span>
+          <span class="combo-meter combo-meter-sm notranslate" id="comboMeter" translate="no">COMBO x2</span>
+          <button type="button" id="chaosBtn" class="btn-chaos-mini notranslate" translate="no" title="Seriously, do not press">
+            <span>&#9888;&#65039; DO NOT PRESS</span>
+            <span class="chaos-count-mini" id="chaosCount">0</span>
+          </button>
+        </div>
       </div>
     </div>
   </footer>
