@@ -33,6 +33,7 @@
     <div class="bg-glow bg-glow-3"></div>
   </div>
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="holiday-stage" id="holidayStage" aria-hidden="true"></div>
   <div class="blackhole-vortex" id="blackholeVortex" aria-hidden="true"></div>
   <div class="hack-overlay" id="hackOverlay" aria-hidden="true">
     <div class="hack-box">
@@ -46,7 +47,10 @@
   <header class="site-header" id="siteHeader">
     <div class="container nav-inner">
       <a href="/" class="brand notranslate" id="brandLogo" translate="no" aria-label="Fapesoft Home">
-        <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" draggable="false" />
+        <span class="brand-icon-wrap">
+          <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" draggable="false" />
+          <span class="holiday-logo-hat" id="navHolidayHat" aria-hidden="true"></span>
+        </span>
         <span class="scramble-brand" data-scramble="Fapesoft">Fapesoft</span>
       </a>
 
@@ -94,6 +98,7 @@
         </button>
       </div>
     </div>
+    <div class="holiday-lights-bar" id="holidayLightsBar" aria-hidden="true"></div>
   </header>
 
   <div class="chaos-status-bar" id="chaosStatusBar">
@@ -249,20 +254,20 @@
             <a href="https://play.google.com/store/apps/details?id=com.fp.weight_tracker" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Weight Loss Tracker + on Google Play" aria-label="Get Weight Loss Tracker + on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6443739023" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Weight Loss Tracker + on App Store" aria-label="Download Weight Loss Tracker + on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
-        <article class="app-card" data-platforms="android,ios" data-group="entertainment_utilities" data-search="Drama Dose: Real Daily Quotes Drama Dose: Daily Quotes &amp; AI Lifestyle Daily sarcasm &amp; funny quotes. The best motivational app for honest affirmations">
+        <article class="app-card" data-platforms="android,ios" data-group="entertainment_utilities" data-search="Sarky: Quotes &amp; Friends Widget Drama Dose: Daily Quotes &amp; AI Lifestyle Daily motivation, Stoic philosophy or sarcastic roasts. Friend widget &amp; pact">
           <div class="app-card-top">
-            <a href="/app/drama_dose/" class="app-icon-link">
-              <img src="/assets/apps/drama_dose/icon_sm.webp" alt="Drama Dose: Real Daily Quotes icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
+            <a href="/app/sarky/" class="app-icon-link">
+              <img src="/assets/apps/sarky/icon_sm.webp" alt="Sarky: Quotes &amp; Friends Widget icon" class="app-icon app-dblclick-icon" width="66" height="66" loading="lazy" decoding="async" draggable="false" />
             </a>
             <div class="app-meta">
-              <h3 class="app-title"><a href="/app/drama_dose/">Drama Dose: Real Daily Quotes</a></h3>
+              <h3 class="app-title"><a href="/app/sarky/">Sarky: Quotes &amp; Friends Widget</a></h3>
               <div class="badges-row"><span class="badge badge-android notranslate" translate="no">Android</span><span class="badge badge-ios notranslate" translate="no">iOS</span><span class="badge badge-cat">Lifestyle</span><span class="badge badge-rating notranslate" translate="no"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg> 4.2</span></div>
             </div>
           </div>
-          <p class="app-desc">Daily sarcasm &amp; funny quotes. The best motivational app for honest affirmations</p>
+          <p class="app-desc">Daily motivation, Stoic philosophy or sarcastic roasts. Friend widget &amp; pact</p>
           <div class="app-actions">
-            <a href="/app/drama_dose/" class="btn btn-primary btn-sm btn-details">View Details</a>
-            <a href="https://play.google.com/store/apps/details?id=com.quotes.dramadose" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Drama Dose: Real Daily Quotes on Google Play" aria-label="Get Drama Dose: Real Daily Quotes on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6748951149" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Drama Dose: Real Daily Quotes on App Store" aria-label="Download Drama Dose: Real Daily Quotes on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
+            <a href="/app/sarky/" class="btn btn-primary btn-sm btn-details">View Details</a>
+            <a href="https://play.google.com/store/apps/details?id=com.quotes.dramadose" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Get Sarky: Quotes &amp; Friends Widget on Google Play" aria-label="Get Sarky: Quotes &amp; Friends Widget on Google Play"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814L13.793 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .61-.92zm1.803-.452l11.27 6.38-2.37 2.37-8.9-8.75zm12.46 7.054l2.74 1.55c.78.44.78 1.63 0 2.07l-2.74 1.55-2.62-2.58 2.62-2.59zM5.413 22.638l8.9-8.75 2.37 2.37-11.27 6.38z"/></svg></a><a href="https://apps.apple.com/app/id6748951149" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm notranslate" translate="no" title="Download Sarky: Quotes &amp; Friends Widget on App Store" aria-label="Download Sarky: Quotes &amp; Friends Widget on App Store"><svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.67-.81 1.12-1.94 1-3.08-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.97 1.08.08 2.16-.54 2.83-1.34z"/></svg></a>
           </div>
         </article>
         </div>
@@ -331,6 +336,22 @@
         <span>&copy; 2026 <span class="notranslate" translate="no">Fapesoft</span> &mdash; <span class="notranslate" translate="no">Francesco Pelanda</span>. All rights reserved.</span>
         <div class="footer-easter-group">
           <span class="footer-lab-tag notranslate" translate="no">Fapesoft Lab v2.6 &middot; Italy</span>
+          <label class="holiday-picker notranslate" translate="no" title="Preview Seasonal &amp; Holiday Themes">
+            <span aria-hidden="true">&#127917;</span>
+            <select id="holidayThemeSelect" class="holiday-select" aria-label="Holiday Theme Preview">
+              <option value="auto">Theme: Auto (Live Calendar)</option>
+              <option value="default">Default Cyber</option>
+              <option value="newyear">&#127878; New Year</option>
+              <option value="christmas">&#127877; Christmas</option>
+              <option value="halloween">&#127875; Halloween</option>
+              <option value="carnival">&#127917; Carnival</option>
+              <option value="valentine">&#128152; Valentine (Sarky)</option>
+              <option value="stpatrick">&#127808; St. Patrick</option>
+              <option value="aprilfools">&#129313; April Fools</option>
+              <option value="easter">&#128035; Easter Hunt</option>
+              <option value="summer">&#9728;&#65039; Summer Vibes</option>
+            </select>
+          </label>
           <span class="combo-meter combo-meter-sm notranslate" id="comboMeter" translate="no">COMBO x2</span>
           <button type="button" id="chaosBtn" class="btn-chaos-mini notranslate" translate="no" title="Seriously, do not press">
             <span>&#9888;&#65039; DO NOT PRESS</span>

@@ -97,6 +97,9 @@ body {
 .app-card-top,
 .app-actions,
 .footer-easter-group,
+.holiday-picker,
+.holiday-banner-pill,
+.holiday-stage,
 .btn-chaos-mini,
 .kinetic-drop-title,
 .k-letter,
@@ -676,6 +679,338 @@ a:hover {
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+}
+
+.studio-strip-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-brand-wrap,
+.brand-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.holiday-logo-hat {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  pointer-events: none;
+  z-index: 6;
+  display: none;
+  line-height: 1;
+}
+
+.holiday-logo-hat.active {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: hatSway 2.8s ease-in-out infinite alternate;
+}
+
+.holiday-logo-hat svg {
+  width: 26px;
+  height: 22px;
+  display: block;
+}
+
+.holiday-logo-hat.hero-hat {
+  top: -17px;
+  left: 16px;
+  transform: translate3d(0, 0, 0);
+}
+
+.holiday-logo-hat.hero-hat svg {
+  width: 34px;
+  height: 28px;
+}
+
+.holiday-banner-pill {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 215, 0, 0.14);
+  border: 1px solid var(--lime);
+  color: var(--lime);
+  font-family: var(--font-arcade);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.holiday-banner-pill.active {
+  display: inline-flex;
+}
+
+.holiday-banner-pill:hover {
+  transform: translateY(-1px) scale(1.03);
+  background: rgba(255, 215, 0, 0.24);
+}
+
+/* Hanging Holiday Lights & Cobweb Strip under Navbar (Zero Blur, Pure GPU) */
+.holiday-lights-bar {
+  display: none;
+  position: relative;
+  height: 16px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.holiday-lights-bar.is-christmas {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+  padding: 0 12px;
+  border-top: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.xmas-bulb {
+  width: 9px;
+  height: 12px;
+  border-radius: 50% 50% 55% 55%;
+  margin-top: 2px;
+  animation: bulbTwinkle 1.6s ease-in-out infinite alternate;
+}
+
+.xmas-bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation-delay: 0s; }
+.xmas-bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: 0.4s; }
+.xmas-bulb:nth-child(4n+3) { background: #ffd700; box-shadow: 0 0 8px #ffd700; animation-delay: 0.8s; }
+.xmas-bulb:nth-child(4n)   { background: #00f0ff; box-shadow: 0 0 8px #00f0ff; animation-delay: 1.2s; }
+
+.holiday-lights-bar.is-halloween {
+  display: block;
+  height: 0;
+  overflow: visible;
+}
+
+.halloween-web {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  width: 84px;
+  height: 84px;
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* Ambient Seasonal Stage (Flying Santa Sleigh, Clickable Gifts, Hidden Easter Eggs) */
+.holiday-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 265;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.santa-sleigh-actor {
+  position: fixed;
+  top: 78px;
+  left: -260px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 2rem;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+  z-index: 266;
+}
+
+.santa-gift-drop {
+  position: fixed;
+  font-size: 1.75rem;
+  line-height: 1;
+  background: none;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 268;
+  will-change: transform;
+  transition: transform 0.12s ease;
+}
+
+.santa-gift-drop:hover { transform: scale(1.25); }
+
+.easter-hidden-egg {
+  position: fixed;
+  z-index: 267;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: #14182a;
+  border: 2px solid #ffe066;
+  box-shadow: 0 0 14px rgba(255, 224, 102, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  pointer-events: auto;
+  animation: eggBob 2.2s ease-in-out infinite alternate;
+}
+
+.easter-hidden-egg.found {
+  opacity: 0;
+  transform: scale(1.8);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* Seasonal Palette Takeover Overrides (Pure CSS Variables, 0 Blur!) */
+body[data-holiday="newyear"] {
+  --lime: #ffd700;
+  --cyan: #00f0ff;
+  --pink: #ff2a85;
+  --amber: #ffe57f;
+}
+body[data-holiday="newyear"] .studio-strip-inner {
+  border-color: rgba(255, 215, 0, 0.45);
+  background:
+    radial-gradient(ellipse 46% 90% at 92% 50%, rgba(255, 215, 0, 0.18), transparent 72%),
+    radial-gradient(ellipse 40% 85% at 8% 50%, rgba(255, 42, 133, 0.18), transparent 72%),
+    #0b0e19;
+}
+
+body[data-holiday="christmas"] {
+  --lime: #22c55e;
+  --pink: #ef4444;
+  --cyan: #ffd700;
+}
+body[data-holiday="christmas"] .studio-strip-inner {
+  border-color: rgba(239, 68, 68, 0.45);
+  background:
+    radial-gradient(ellipse 48% 90% at 90% 50%, rgba(34, 197, 94, 0.18), transparent 72%),
+    radial-gradient(ellipse 42% 85% at 10% 50%, rgba(239, 68, 68, 0.18), transparent 72%),
+    #0b0f17;
+}
+
+body[data-holiday="halloween"] {
+  --lime: #ff6b00;
+  --pink: #a855f7;
+  --cyan: #ff9e00;
+}
+body[data-holiday="halloween"] .studio-strip-inner {
+  border-color: rgba(255, 107, 0, 0.48);
+  background:
+    radial-gradient(ellipse 48% 90% at 90% 50%, rgba(168, 85, 247, 0.2), transparent 72%),
+    radial-gradient(ellipse 42% 85% at 10% 50%, rgba(255, 107, 0, 0.2), transparent 72%),
+    #0c0814;
+}
+
+body[data-holiday="carnival"] {
+  --lime: #ffe600;
+  --pink: #ff1e90;
+  --cyan: #00f0ff;
+  --violet: #9d4edd;
+}
+
+body[data-holiday="valentine"] {
+  --lime: #ff4d8d;
+  --pink: #ff1744;
+  --cyan: #ff85b3;
+}
+body[data-holiday="valentine"] .studio-strip-inner {
+  border-color: rgba(255, 77, 141, 0.48);
+  background:
+    radial-gradient(ellipse 50% 90% at 88% 50%, rgba(255, 23, 68, 0.2), transparent 72%),
+    radial-gradient(ellipse 42% 85% at 12% 50%, rgba(255, 133, 179, 0.16), transparent 72%),
+    #120813;
+}
+
+body[data-holiday="stpatrick"] {
+  --lime: #00ff88;
+  --cyan: #ffd700;
+  --pink: #10b981;
+}
+body[data-holiday="stpatrick"] .studio-strip-inner {
+  border-color: rgba(0, 255, 136, 0.45);
+  background:
+    radial-gradient(ellipse 48% 90% at 90% 50%, rgba(255, 215, 0, 0.16), transparent 72%),
+    radial-gradient(ellipse 42% 85% at 10% 50%, rgba(0, 255, 136, 0.18), transparent 72%),
+    #07120d;
+}
+
+body[data-holiday="aprilfools"] {
+  --lime: #ffea00;
+  --pink: #ff00cc;
+  --cyan: #00ffea;
+}
+body[data-holiday="aprilfools"] .brand-icon {
+  transform: rotate(168deg);
+}
+body[data-holiday="aprilfools"] #heroGlitch {
+  transform: rotate(-3deg);
+}
+
+body[data-holiday="easter"] {
+  --lime: #b8ff6b;
+  --pink: #ff7ac6;
+  --cyan: #72efdd;
+  --amber: #ffe066;
+}
+
+body[data-holiday="summer"] {
+  --lime: #ff7b54;
+  --pink: #ff3e7f;
+  --cyan: #00e5ff;
+  --amber: #ffd166;
+}
+body[data-holiday="summer"] .studio-strip-inner {
+  border-color: rgba(255, 123, 84, 0.48);
+  background:
+    radial-gradient(ellipse 48% 90% at 90% 50%, rgba(0, 229, 255, 0.18), transparent 72%),
+    radial-gradient(ellipse 42% 85% at 10% 50%, rgba(255, 123, 84, 0.2), transparent 72%),
+    #120b15;
+}
+
+/* Footer Holiday Preview / Time Machine Selector */
+.holiday-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #0d1221;
+  border: 1px solid var(--border);
+  font-family: var(--font-arcade);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.holiday-picker:hover {
+  border-color: var(--cyan);
+  color: var(--text);
+}
+
+.holiday-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-arcade);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  padding-right: 4px;
+}
+
+.holiday-select option {
+  background: #0c101d;
+  color: #f8fafc;
 }
 
 .studio-strip-title {
@@ -1341,6 +1676,9 @@ body.zero-gravity .app-card:nth-child(3n) { transform: translate3d(0, -18px, 0) 
 @keyframes glitchShift2 { 0% { transform: translate3d(3px, 1px, 0); } 50% { transform: translate3d(-2px, -1px, 0); } 100% { transform: translate3d(2px, 0, 0); } }
 @keyframes seismicShake { 0%, 100% { transform: translate3d(0, 0, 0); } 12% { transform: translate3d(-9px, 5px, 0); } 25% { transform: translate3d(9px, -6px, 0); } 37% { transform: translate3d(-8px, -4px, 0); } 50% { transform: translate3d(7px, 5px, 0); } 62% { transform: translate3d(-5px, 3px, 0); } 75% { transform: translate3d(4px, -3px, 0); } 88% { transform: translate3d(-2px, 1px, 0); } }
 @keyframes iconPopBounce { 0% { transform: scale(1); } 35% { transform: scale(1.28) rotate(-8deg); } 70% { transform: scale(0.92) rotate(5deg); } 100% { transform: scale(1) rotate(0deg); } }
+@keyframes hatSway { 0% { transform: translate3d(-50%, 0, 0) rotate(-8deg); } 100% { transform: translate3d(-50%, -2px, 0) rotate(8deg); } }
+@keyframes bulbTwinkle { 0% { opacity: 0.45; transform: scale(0.88); } 100% { opacity: 1; transform: scale(1.12); } }
+@keyframes eggBob { 0% { transform: translate3d(0, 0, 0) rotate(-6deg); } 100% { transform: translate3d(0, -6px, 0) rotate(6deg); } }
 @keyframes marqueeLeft { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
 @keyframes marqueeRight { 0% { transform: translate3d(-50%, 0, 0); } 100% { transform: translate3d(0, 0, 0); } }
 @keyframes cardPopIn { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.98); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }

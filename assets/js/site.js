@@ -345,7 +345,7 @@
   var fxCanvas = document.getElementById("fxCanvas");
   var fxCtx = fxCanvas ? fxCanvas.getContext("2d") : null;
   var fxItems = [];
-  var MAX_FX_PARTICLES = 55;
+  var MAX_FX_PARTICLES = 85;
   var fxRafId = null;
   var fxW = window.innerWidth;
   var fxH = window.innerHeight;
@@ -454,6 +454,25 @@
         continue;
       }
 
+      if (p.kind === "rocket") {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        fxCtx.save();
+        fxCtx.strokeStyle = p.color || "#ffd700";
+        fxCtx.lineWidth = 2.6;
+        fxCtx.beginPath();
+        fxCtx.moveTo(p.x, p.y);
+        fxCtx.lineTo(p.x - p.vx * 2.2, p.y - p.vy * 2.2);
+        fxCtx.stroke();
+        fxCtx.restore();
+        if (p.y <= p.targetY || p.vy >= -0.8) {
+          fxItems.splice(i, 1);
+          spawnFireworkBurst(p.x, p.y, p.palette);
+        }
+        continue;
+      }
+
       if (p.kind === "beam") {
         var ba = p.life / p.maxLife;
         fxCtx.save();
@@ -523,6 +542,11 @@
       } else if (p.kind === "spark") {
         fxCtx.fillStyle = p.color;
         fxCtx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size);
+      } else if (p.kind === "dot") {
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(0, 0, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
       }
       fxCtx.restore();
     }
@@ -668,6 +692,55 @@
         maxLife: 22,
       });
     }
+    startFxLoop();
+  }
+
+  function spawnFireworkBurst(cx, cy, customPalette) {
+    if (prefersReducedMotion) return;
+    var palettes = [
+      ["#ffd700", "#fff5b8", "#ff2a85", "#00f0ff"],
+      ["#00f0ff", "#c8ff00", "#ffffff", "#7c3aed"],
+      ["#ff2a85", "#ffd700", "#ff7b54", "#ffffff"],
+    ];
+    var colors = customPalette || palettes[Math.floor(Math.random() * palettes.length)];
+    var count = 26;
+    for (var i = 0; i < count; i++) {
+      var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+      var spd = 2.6 + Math.random() * 5.2;
+      pushFx({
+        kind: "dot",
+        color: colors[i % colors.length],
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        g: 0.085,
+        drag: 0.965,
+        rot: 0,
+        vrot: 0,
+        size: 2.2 + Math.random() * 2.1,
+        life: 44 + Math.floor(Math.random() * 22),
+        bounce: false,
+      });
+    }
+    spawnShockwave(cx, cy, colors[0], 1);
+    startFxLoop();
+  }
+
+  function launchFireworkRocket(targetX, targetY) {
+    if (prefersReducedMotion) return;
+    var x = typeof targetX === "number" ? targetX : fxW * (0.14 + Math.random() * 0.72);
+    var ty = typeof targetY === "number" ? targetY : fxH * (0.14 + Math.random() * 0.36);
+    pushFx({
+      kind: "rocket",
+      x: x + (Math.random() - 0.5) * 50,
+      y: fxH + 10,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: -(9.5 + Math.random() * 3.5),
+      targetY: ty,
+      color: "#ffd700",
+      life: 90,
+    });
     startFxLoop();
   }
 
@@ -887,14 +960,14 @@
       ],
     },
     {
-      slug: "drama_dose",
-      name: "Drama Dose: Real Daily Quotes",
-      badge: "🔥 TRUTH BOMB",
+      slug: "sarky",
+      name: "Sarky: Quotes & Friends Widget",
+      badge: "🔥 SARKY REALITY CHECK",
       color: "#ff2a85",
       lines: [
-        "Daily Truth: You ignore red flags in real life just like you ignored that button.",
-        "Plot twist: Even your browser tab just side-eyed that click.",
-        "Real talk: Your curiosity has zero brakes and honestly we respect the drama.",
+        "Sarky Daily Truth: You ignore red flags in real life just like you ignored that button.",
+        "Plot twist: Even your browser tab just side-eyed that click. Get Sarky for more.",
+        "Stoic wisdom meets brutal sarcasm — pin Sarky to your home screen with friends.",
       ],
     },
     {
@@ -1041,6 +1114,29 @@
         if (idx >= line.length) clearInterval(typewriterTimer);
       }, 18);
     }
+  }
+
+  function showSpecificMascot(slug, customLine, customBadge) {
+    if (!roastToast || !roastMsg) return;
+    var picked = MASCOT_QUIPS[0];
+    for (var i = 0; i < MASCOT_QUIPS.length; i++) {
+      if (MASCOT_QUIPS[i].slug === slug) {
+        picked = MASCOT_QUIPS[i];
+        break;
+      }
+    }
+    var line = customLine || picked.lines[Math.floor(Math.random() * picked.lines.length)];
+    roastToast.style.setProperty("--toast-accent", picked.color);
+    if (roastIcon) roastIcon.src = "/assets/apps/" + picked.slug + "/icon_sm.webp";
+    if (roastBadge) roastBadge.textContent = customBadge || picked.badge;
+    if (roastAppName) roastAppName.textContent = picked.name;
+    if (roastLink) {
+      roastLink.href = "/app/" + picked.slug + "/";
+      roastLink.textContent = "Open " + picked.name + " →";
+    }
+    roastToast.classList.add("open");
+    clearInterval(typewriterTimer);
+    roastMsg.textContent = line;
   }
 
   if (roastClose && roastToast) {
@@ -1835,4 +1931,576 @@
       statusBox.innerHTML = "<h3>" + title + "</h3><p>" + msg + "</p>";
     }
   });
+
+  // =========================================================================
+  // 12. Dynamic Holiday & Seasonal Takeover Engine (Live Calendar + Time Machine)
+  // =========================================================================
+  function computeGregorianEaster(year) {
+    var a = year % 19;
+    var b = Math.floor(year / 100);
+    var c = year % 100;
+    var d = Math.floor(b / 4);
+    var e = b % 4;
+    var f = Math.floor((b + 8) / 25);
+    var g = Math.floor((b - f + 1) / 3);
+    var h = (19 * a + b - d - g + 15) % 30;
+    var i = Math.floor(c / 4);
+    var k = c % 4;
+    var l = (32 + 2 * e + 2 * i - h - k) % 7;
+    var m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var month = Math.floor((h + l - 7 * m + 114) / 31); // 3=March, 4=April
+    var day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(year, month - 1, day);
+  }
+
+  function detectHolidayForDate(now) {
+    var y = now.getFullYear();
+    var m = now.getMonth() + 1;
+    var d = now.getDate();
+
+    // 1. New Year's Eve & New Year Week (Dec 28 - Jan 6)
+    if ((m === 12 && d >= 28) || (m === 1 && d <= 6)) return "newyear";
+    // 2. Christmas Season (Dec 8 - Dec 27)
+    if (m === 12 && d >= 8 && d <= 27) return "christmas";
+    // 3. Halloween Spooky Takeover (Oct 24 - Nov 2)
+    if ((m === 10 && d >= 24) || (m === 11 && d <= 2)) return "halloween";
+    // 4. Valentine's Day — Sarky Edition (Feb 13 - Feb 15)
+    if (m === 2 && d >= 13 && d <= 15) return "valentine";
+    // 5. Carnival Arcade Party (Feb 10 - Feb 25, excluding Feb 13-15)
+    if (m === 2 && d >= 10 && d <= 25) return "carnival";
+    // 6. St. Patrick's Lucky Arcade (Mar 15 - Mar 19)
+    if (m === 3 && d >= 15 && d <= 19) return "stpatrick";
+    // 7. April Fools' Chaos Day (Apr 1)
+    if (m === 4 && d === 1) return "aprilfools";
+    // 8. Easter Egg Hunt Week (Easter - 4 days through Easter Monday + 1)
+    var easter = computeGregorianEaster(y);
+    var todayMid = new Date(y, now.getMonth(), d).getTime();
+    var diffDays = Math.round((todayMid - easter.getTime()) / 86400000);
+    if (diffDays >= -4 && diffDays <= 2) return "easter";
+    // 9. Mid-Summer & Ferragosto Vibes (Aug 1 - Aug 20)
+    if (m === 8 && d >= 1 && d <= 20) return "summer";
+
+    return "default";
+  }
+
+  var HOLIDAY_HATS = {
+    newyear:
+      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M4 22L8 7L15 15L18 4L21 15L28 7L32 22H4Z" fill="#ffd700" stroke="#ff2a85" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<rect x="6" y="21" width="24" height="5" rx="2.5" fill="#00f0ff"/>' +
+      '<circle cx="18" cy="4" r="2.2" fill="#ffffff"/></svg>',
+    christmas:
+      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M5 23C8 9 19 3 30 10C25 11 24 16 25 23H5Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>' +
+      '<rect x="3" y="21" width="25" height="5.5" rx="2.75" fill="#ffffff"/>' +
+      '<circle cx="31" cy="11" r="3.4" fill="#ffffff"/></svg>',
+    halloween:
+      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="16.5" y="2" width="3" height="6" rx="1.2" fill="#22c55e"/>' +
+      '<ellipse cx="18" cy="17" rx="13" ry="9.5" fill="#ff6b00" stroke="#a855f7" stroke-width="1.6"/>' +
+      '<polygon points="12,15 15,12 16,16" fill="#05060b"/>' +
+      '<polygon points="24,15 21,12 20,16" fill="#05060b"/>' +
+      '<path d="M11 20L14 22L18 19.5L22 22L25 20" stroke="#05060b" stroke-width="2" stroke-linecap="round"/></svg>',
+    carnival:
+      '<svg viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M2 11C5 4 13 4 18 9C23 4 31 4 34 11C33 19 25 22 18 17C11 22 3 19 2 11Z" fill="#ff1e90" stroke="#ffe600" stroke-width="1.8"/>' +
+      '<ellipse cx="11.5" cy="12" rx="3.8" ry="2.6" fill="#05060b"/>' +
+      '<ellipse cx="24.5" cy="12" rx="3.8" ry="2.6" fill="#05060b"/></svg>',
+    valentine:
+      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M18 25L6 14.5C3 11.5 3.5 6.5 7.5 5C11 3.8 14.5 5.5 18 9.2C21.5 5.5 25 3.8 28.5 5C32.5 6.5 33 11.5 30 14.5L18 25Z" fill="#ff1744" stroke="#ff85b3" stroke-width="1.6"/>' +
+      '<line x1="3" y1="22" x2="33" y2="5" stroke="#ffd700" stroke-width="2" stroke-linecap="round"/></svg>',
+    stpatrick:
+      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="9" y="4" width="18" height="17" rx="2" fill="#00c864" stroke="#00ff88" stroke-width="1.5"/>' +
+      '<rect x="9" y="16" width="18" height="4" fill="#05060b"/>' +
+      '<rect x="15.5" y="16" width="5" height="4" fill="#ffd700"/>' +
+      '<rect x="3" y="20" width="30" height="4.5" rx="2.2" fill="#00c864" stroke="#ffd700" stroke-width="1.3"/></svg>',
+    aprilfools:
+      '<svg viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M4 12C9 4 20 4 26 12C20 20 9 20 4 12Z" fill="#00ffea" stroke="#ff00cc" stroke-width="1.8"/>' +
+      '<polygon points="25,12 34,5 32,12 34,19" fill="#ffea00"/>' +
+      '<circle cx="11" cy="10.5" r="2" fill="#05060b"/></svg>',
+    easter:
+      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<ellipse cx="12" cy="12" rx="4.2" ry="10.5" transform="rotate(-12 12 12)" fill="#ffffff" stroke="#ff7ac6" stroke-width="1.6"/>' +
+      '<ellipse cx="12" cy="13" rx="1.8" ry="6" transform="rotate(-12 12 13)" fill="#ff7ac6"/>' +
+      '<ellipse cx="24" cy="12" rx="4.2" ry="10.5" transform="rotate(12 24 12)" fill="#ffffff" stroke="#72efdd" stroke-width="1.6"/>' +
+      '<ellipse cx="24" cy="13" rx="1.8" ry="6" transform="rotate(12 24 13)" fill="#72efdd"/></svg>',
+    summer:
+      '<svg viewBox="0 0 36 20" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<rect x="2" y="4" width="14" height="10" rx="2" fill="#05060b" stroke="#00e5ff" stroke-width="2"/>' +
+      '<rect x="20" y="4" width="14" height="10" rx="2" fill="#05060b" stroke="#ff7b54" stroke-width="2"/>' +
+      '<line x1="16" y1="8" x2="20" y2="8" stroke="#ffd166" stroke-width="2.5"/>' +
+      '<line x1="5" y1="7" x2="9" y2="7" stroke="#ffffff" stroke-width="1.6"/>' +
+      '<line x1="23" y1="7" x2="27" y2="7" stroke="#ffffff" stroke-width="1.6"/></svg>',
+  };
+
+  var SARKY_VALENTINE_QUIPS = [
+    "Sarky Valentine Check: Roses are red, violets are blue, they saw your text 4 hours ago and chose peace.",
+    "Happy Valentine's Day! Remember: downloading Fapesoft apps is cheaper than couples therapy.",
+    "Love is in the air — mostly because nobody wants to admit they still haven't booked a restaurant.",
+    "Your soulmate is probably doomscrolling right now too. At least Sarky keeps it honest.",
+  ];
+
+  var navHolidayHat = document.getElementById("navHolidayHat");
+  var heroHolidayHat = document.getElementById("heroHolidayHat");
+  var holidayBannerPill = document.getElementById("holidayBannerPill");
+  var holidayLightsBar = document.getElementById("holidayLightsBar");
+  var holidayStage = document.getElementById("holidayStage");
+  var holidayThemeSelect = document.getElementById("holidayThemeSelect");
+
+  var activeHoliday = "default";
+  var holidayIntervals = [];
+  var holidayTimeouts = [];
+  var holidayClickHandler = null;
+  var santaFlyRaf = null;
+  var easterFoundCount = 0;
+
+  function clearHolidayEngine() {
+    holidayIntervals.forEach(function (id) { clearInterval(id); });
+    holidayIntervals = [];
+    holidayTimeouts.forEach(function (id) { clearTimeout(id); });
+    holidayTimeouts = [];
+    if (santaFlyRaf) {
+      window.cancelAnimationFrame(santaFlyRaf);
+      santaFlyRaf = null;
+    }
+    if (holidayClickHandler) {
+      document.removeEventListener("click", holidayClickHandler);
+      holidayClickHandler = null;
+    }
+    if (holidayStage) holidayStage.innerHTML = "";
+    if (holidayLightsBar) {
+      holidayLightsBar.className = "holiday-lights-bar";
+      holidayLightsBar.innerHTML = "";
+    }
+    if (navHolidayHat) {
+      navHolidayHat.className = "holiday-logo-hat";
+      navHolidayHat.innerHTML = "";
+    }
+    if (heroHolidayHat) {
+      heroHolidayHat.className = "holiday-logo-hat hero-hat";
+      heroHolidayHat.innerHTML = "";
+    }
+    if (holidayBannerPill) {
+      holidayBannerPill.className = "holiday-banner-pill";
+      holidayBannerPill.textContent = "";
+      holidayBannerPill.onclick = null;
+    }
+    document.body.removeAttribute("data-holiday");
+  }
+
+  function spawnAmbientSprite(glyphs, fromBottom) {
+    if (prefersReducedMotion || document.hidden) return;
+    var g = glyphs[Math.floor(Math.random() * glyphs.length)];
+    pushFx({
+      kind: "sprite",
+      sprite: getEmojiSprite(g),
+      x: Math.random() * fxW,
+      y: fromBottom ? fxH + 24 : -24,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: fromBottom ? -(1.4 + Math.random() * 1.8) : 1.3 + Math.random() * 1.8,
+      g: 0,
+      drag: 0.998,
+      rot: (Math.random() - 0.5) * 0.6,
+      vrot: (Math.random() - 0.5) * 0.04,
+      size: 24 + Math.floor(Math.random() * 12),
+      life: 240,
+      bounce: false,
+    });
+    startFxLoop();
+  }
+
+  function spawnSnowflake() {
+    if (prefersReducedMotion || document.hidden) return;
+    var near = Math.random() > 0.45;
+    pushFx({
+      kind: "dot",
+      color: near ? "rgba(255,255,255,0.88)" : "rgba(186,230,253,0.55)",
+      x: Math.random() * fxW,
+      y: -8,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: near ? 1.5 + Math.random() * 1.1 : 0.8 + Math.random() * 0.6,
+      g: 0,
+      drag: 1,
+      rot: 0,
+      vrot: 0,
+      size: near ? 2.6 + Math.random() * 1.6 : 1.5 + Math.random() * 1.0,
+      life: 360,
+      bounce: false,
+    });
+    startFxLoop();
+  }
+
+  function launchSantaSleigh() {
+    if (!holidayStage || prefersReducedMotion || document.hidden || activeHoliday !== "christmas") return;
+    var existing = holidayStage.querySelector(".santa-sleigh-actor");
+    if (existing) existing.remove();
+
+    var sleigh = document.createElement("div");
+    sleigh.className = "santa-sleigh-actor";
+    sleigh.textContent = "🎅🛷🦌🦌";
+    holidayStage.appendChild(sleigh);
+
+    var startX = -260;
+    var endX = fxW + 260;
+    var startTs = performance.now();
+    var duration = 6400;
+    var droppedCount = 0;
+
+    function dropGiftAt(gx, gy) {
+      if (!holidayStage || activeHoliday !== "christmas") return;
+      var gift = document.createElement("button");
+      gift.type = "button";
+      gift.className = "santa-gift-drop";
+      gift.textContent = "🎁";
+      gift.title = "Click to open Santa's gift!";
+      gift.style.left = Math.round(gx) + "px";
+      gift.style.top = Math.round(gy) + "px";
+      holidayStage.appendChild(gift);
+
+      var y = gy;
+      var fallRaf = null;
+      var caught = false;
+
+      gift.addEventListener("click", function (e) {
+        e.stopPropagation();
+        caught = true;
+        if (fallRaf) window.cancelAnimationFrame(fallRaf);
+        var r = gift.getBoundingClientRect();
+        gift.remove();
+        SFX.coin(true);
+        spawnConfettiBurst(r.left + r.width * 0.5, r.top + r.height * 0.5, 22);
+        var treats = ["🍬", "🪙", "✨", "🍪"];
+        for (var k = 0; k < 6; k++) {
+          pushFx({
+            kind: "sprite",
+            sprite: getEmojiSprite(treats[k % treats.length]),
+            x: r.left + r.width * 0.5,
+            y: r.top + r.height * 0.5,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -4 - Math.random() * 5,
+            g: 0.34,
+            drag: 0.98,
+            rot: 0,
+            vrot: (Math.random() - 0.5) * 0.2,
+            size: 26,
+            life: 80,
+            bounce: false,
+          });
+        }
+        startFxLoop();
+      });
+
+      function stepGift() {
+        if (caught || activeHoliday !== "christmas") return;
+        y += 2.3;
+        gift.style.transform = "translate3d(0px, " + (y - gy).toFixed(1) + "px, 0px)";
+        if (y < fxH + 40) {
+          fallRaf = window.requestAnimationFrame(stepGift);
+        } else {
+          gift.remove();
+        }
+      }
+      fallRaf = window.requestAnimationFrame(stepGift);
+    }
+
+    function stepSleigh(now) {
+      if (activeHoliday !== "christmas") {
+        sleigh.remove();
+        return;
+      }
+      var p = (now - startTs) / duration;
+      if (p >= 1) {
+        sleigh.remove();
+        santaFlyRaf = null;
+        return;
+      }
+      var x = startX + (endX - startX) * p;
+      var bob = Math.sin(p * Math.PI * 6) * 14;
+      sleigh.style.transform = "translate3d(" + x.toFixed(1) + "px, " + bob.toFixed(1) + "px, 0px)";
+
+      if (Math.random() < 0.38) {
+        pushFx({
+          kind: "dot",
+          color: Math.random() > 0.5 ? "#ffd700" : "#ffffff",
+          x: x + 18,
+          y: 94 + bob,
+          vx: -1.5,
+          vy: 0.6 + Math.random(),
+          g: 0.03,
+          drag: 0.98,
+          rot: 0,
+          vrot: 0,
+          size: 2.3,
+          life: 32,
+          bounce: false,
+        });
+        startFxLoop();
+      }
+      if ((droppedCount === 0 && p > 0.34) || (droppedCount === 1 && p > 0.66)) {
+        droppedCount += 1;
+        dropGiftAt(Math.max(40, Math.min(fxW - 60, x + 36)), 98 + bob);
+      }
+      santaFlyRaf = window.requestAnimationFrame(stepSleigh);
+    }
+    santaFlyRaf = window.requestAnimationFrame(stepSleigh);
+  }
+
+  function spawnEasterEggs() {
+    if (!holidayStage) return;
+    easterFoundCount = 0;
+    var spots = [
+      { left: "18px", top: "24%" },
+      { right: "18px", top: "54%" },
+      { left: "22px", bottom: "94px" },
+    ];
+    spots.forEach(function (pos, idx) {
+      var egg = document.createElement("button");
+      egg.type = "button";
+      egg.className = "easter-hidden-egg";
+      egg.textContent = "🥚";
+      egg.title = "Hidden Golden Easter Egg #" + (idx + 1);
+      Object.keys(pos).forEach(function (k) { egg.style[k] = pos[k]; });
+      egg.addEventListener("click", function () {
+        if (egg.classList.contains("found")) return;
+        egg.classList.add("found");
+        easterFoundCount += 1;
+        var r = egg.getBoundingClientRect();
+        SFX.coin(true);
+        spawnConfettiBurst(r.left + 18, r.top + 18, 24);
+        if (holidayBannerPill) {
+          holidayBannerPill.textContent =
+            easterFoundCount >= 3
+              ? "🏆 EASTER HUNT COMPLETE (3 / 3)!"
+              : "🐣 EASTER EGG HUNT: " + easterFoundCount + " / 3 FOUND";
+        }
+        if (easterFoundCount >= 3) {
+          showAchievement("GOLDEN EGG HUNTER (3/3)");
+        }
+      });
+      holidayStage.appendChild(egg);
+    });
+  }
+
+  function applyHolidayTheme(key) {
+    clearHolidayEngine();
+    var resolved = key === "auto" ? detectHolidayForDate(new Date()) : key;
+    activeHoliday = resolved;
+    if (resolved === "default") return;
+
+    document.body.setAttribute("data-holiday", resolved);
+
+    // 1. Dynamic Logo Hats (Navbar + Compact Studio Banner)
+    if (HOLIDAY_HATS[resolved]) {
+      if (navHolidayHat) {
+        navHolidayHat.innerHTML = HOLIDAY_HATS[resolved];
+        navHolidayHat.classList.add("active");
+      }
+      if (heroHolidayHat) {
+        heroHolidayHat.innerHTML = HOLIDAY_HATS[resolved];
+        heroHolidayHat.classList.add("active");
+      }
+    }
+
+    // 2. Holiday-Specific Effects, Banner Pill & Interactions
+    if (resolved === "newyear") {
+      var updateNewYearPill = function () {
+        if (!holidayBannerPill) return;
+        var now = new Date();
+        var m = now.getMonth() + 1;
+        var d = now.getDate();
+        if (m === 12 && d === 31) {
+          var nextYear = now.getFullYear() + 1;
+          var target = new Date(nextYear, 0, 1, 0, 0, 0).getTime();
+          var diff = Math.max(0, Math.floor((target - now.getTime()) / 1000));
+          var hh = String(Math.floor(diff / 3600)).padStart(2, "0");
+          var mm = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+          var ss = String(diff % 60).padStart(2, "0");
+          holidayBannerPill.textContent = "🎆 " + nextYear + " COUNTDOWN · " + hh + ":" + mm + ":" + ss;
+        } else if (m === 1 && d <= 6) {
+          holidayBannerPill.textContent = "🥂 HAPPY NEW YEAR " + now.getFullYear() + "! · TAP FOR FIREWORKS";
+        } else {
+          var yr = m === 12 ? now.getFullYear() + 1 : now.getFullYear();
+          holidayBannerPill.textContent = "🎆 HAPPY NEW YEAR " + yr + "! · TAP FOR FIREWORKS";
+        }
+      };
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        updateNewYearPill();
+        holidayIntervals.push(setInterval(updateNewYearPill, 1000));
+        holidayBannerPill.onclick = function () {
+          SFX.win();
+          launchFireworkRocket(fxW * 0.28, fxH * 0.22);
+          holidayTimeouts.push(setTimeout(function () { launchFireworkRocket(fxW * 0.52, fxH * 0.18); }, 240));
+          holidayTimeouts.push(setTimeout(function () { launchFireworkRocket(fxW * 0.76, fxH * 0.24); }, 480));
+        };
+      }
+      // Initial welcome firework + calibrated ambient launches
+      holidayTimeouts.push(setTimeout(function () { launchFireworkRocket(); }, 700));
+      holidayIntervals.push(
+        setInterval(function () {
+          if (!document.hidden) launchFireworkRocket();
+        }, 2600)
+      );
+      // Extra instant firework burst wherever you click on non-interactive background!
+      holidayClickHandler = function (e) {
+        if (e.target && e.target.closest && e.target.closest("a, button, input, select, textarea, .lightbox, .slot-modal")) return;
+        spawnFireworkBurst(e.clientX, e.clientY);
+        SFX.tick();
+      };
+      document.addEventListener("click", holidayClickHandler);
+    } else if (resolved === "christmas") {
+      if (holidayLightsBar) {
+        holidayLightsBar.classList.add("is-christmas");
+        var bulbs = "";
+        for (var b = 0; b < 24; b++) bulbs += '<span class="xmas-bulb"></span>';
+        holidayLightsBar.innerHTML = bulbs;
+      }
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🎅 MERRY CHRISTMAS · CALL SANTA'S SLEIGH";
+        holidayBannerPill.onclick = function () {
+          SFX.coin();
+          launchSantaSleigh();
+        };
+      }
+      holidayIntervals.push(setInterval(spawnSnowflake, 190));
+      holidayTimeouts.push(setTimeout(launchSantaSleigh, 2200));
+      holidayIntervals.push(setInterval(launchSantaSleigh, 22000));
+    } else if (resolved === "halloween") {
+      if (holidayLightsBar) {
+        holidayLightsBar.classList.add("is-halloween");
+        holidayLightsBar.innerHTML =
+          '<svg class="halloween-web" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<path d="M80 0L0 0M80 0L12 36M80 0L38 64M80 0L80 80" stroke="#a855f7" stroke-width="1.4"/>' +
+          '<path d="M62 0Q64 16 80 18M42 0Q46 32 80 38M22 0Q30 48 80 58" stroke="#ff6b00" stroke-width="1.2"/></svg>';
+      }
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🎃 SPOOKY ARCADE WEEK · CLICK FOR PUMPKINS";
+        holidayBannerPill.onclick = function () {
+          SFX.boing();
+          spawnAmbientSprite(["🎃", "👻", "🦇"], false);
+        };
+      }
+      holidayIntervals.push(setInterval(function () { spawnAmbientSprite(["🦇", "👻", "🎃"], false); }, 1100));
+      holidayClickHandler = function (e) {
+        if (e.target && e.target.closest && e.target.closest("a, button, input, select, textarea")) return;
+        pushFx({
+          kind: "sprite",
+          sprite: getEmojiSprite("🎃"),
+          x: e.clientX,
+          y: e.clientY,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -8 - Math.random() * 4,
+          g: 0.42,
+          drag: 0.99,
+          rot: 0,
+          vrot: (Math.random() - 0.5) * 0.2,
+          size: 36,
+          life: 140,
+          bounce: true,
+        });
+        startFxLoop();
+        SFX.boing();
+      };
+      document.addEventListener("click", holidayClickHandler);
+    } else if (resolved === "carnival") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🎭 CARNIVAL ARCADE · POP CONFETTI";
+        holidayBannerPill.onclick = function () {
+          SFX.win();
+          spawnConfettiBurst(fxW * 0.5, fxH * 0.3, 44);
+        };
+      }
+      holidayIntervals.push(
+        setInterval(function () {
+          if (prefersReducedMotion || document.hidden) return;
+          var cols = ["#ffe600", "#ff1e90", "#00f0ff", "#9d4edd", "#c8ff00"];
+          pushFx({
+            kind: "rect",
+            color: cols[Math.floor(Math.random() * cols.length)],
+            x: Math.random() * fxW,
+            y: -12,
+            vx: (Math.random() - 0.5) * 1.8,
+            vy: 1.8 + Math.random() * 1.6,
+            g: 0.01,
+            drag: 0.995,
+            rot: Math.random() * 6,
+            vrot: (Math.random() - 0.5) * 0.14,
+            w: 9,
+            h: 5,
+            size: 10,
+            life: 240,
+            bounce: false,
+          });
+          startFxLoop();
+        }, 240)
+      );
+    } else if (resolved === "valentine") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "💘 SARKY VALENTINE · TAP FOR REALITY CHECK";
+        var vIdx = 0;
+        holidayBannerPill.onclick = function () {
+          var line = SARKY_VALENTINE_QUIPS[vIdx % SARKY_VALENTINE_QUIPS.length];
+          vIdx += 1;
+          SFX.laser();
+          showSpecificMascot("sarky", line, "💘 SARKY VALENTINE");
+        };
+      }
+      holidayIntervals.push(setInterval(function () { spawnAmbientSprite(["💘", "💖", "💔"], true); }, 950));
+    } else if (resolved === "stpatrick") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🍀 LUCKY ARCADE WEEK · TAP FOR GOLD";
+        holidayBannerPill.onclick = function () {
+          SFX.coin();
+          spawnConfettiBurst(fxW * 0.5, fxH * 0.3, 32);
+        };
+      }
+      holidayIntervals.push(setInterval(function () { spawnAmbientSprite(["🍀", "🪙", "✨"], false); }, 900));
+    } else if (resolved === "aprilfools") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🤡 APRIL FOOLS CHAOS · DO NOT TRUST US";
+        holidayBannerPill.onclick = function () {
+          SFX.boing();
+          spawnPhysicsFountain(fxW * 0.5, fxH * 0.4);
+        };
+      }
+      holidayIntervals.push(setInterval(function () { spawnAmbientSprite(["🍌", "🤡", "🐟"], false); }, 950));
+    } else if (resolved === "easter") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🐣 EASTER EGG HUNT: 0 / 3 FOUND";
+        holidayBannerPill.onclick = function () { SFX.tick(); };
+      }
+      spawnEasterEggs();
+    } else if (resolved === "summer") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "☀️ SUMMER SYNTHWAVE VIBES · COOL OFF";
+        holidayBannerPill.onclick = function () {
+          SFX.coin();
+          spawnShockwave(fxW * 0.5, fxH * 0.3, "#00e5ff", 3);
+        };
+      }
+      holidayIntervals.push(setInterval(function () { spawnAmbientSprite(["☀️", "🫧", "🌴", "✨"], true); }, 980));
+    }
+  }
+
+  // Always start in Auto (Live Calendar) on every page load
+  if (holidayThemeSelect) {
+    holidayThemeSelect.value = "auto";
+    holidayThemeSelect.addEventListener("change", function () {
+      var val = holidayThemeSelect.value || "auto";
+      SFX.coin();
+      applyHolidayTheme(val);
+    });
+  }
+  applyHolidayTheme("auto");
 })();

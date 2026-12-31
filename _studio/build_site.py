@@ -35,10 +35,10 @@ FB_VERIFICATION_META = (
 )
 
 FEATURED_SPOTLIGHT_SLUGS = [
-    ("drama_dose", "Daily Truth Bombs · AI Personas"),
+    ("sarky", "Daily Reality Checks · Brutal AI Wit"),
     ("yes_or_no", "4,200+ Ratings · High-Stakes Dilemmas"),
     ("are_you_a_banana", "4.6★ Cult Hit · Undercover Quiz"),
-    ("fart_sounds", "6,500+ Ratings · Foley & Stealth Pranks"),
+    ("fart_sounds", "6,500+ Ratings · Prank Soundboard"),
 ]
 
 SVG_PLAY = (
@@ -220,6 +220,7 @@ def render_layout(
     <div class="bg-glow bg-glow-3"></div>
   </div>
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="holiday-stage" id="holidayStage" aria-hidden="true"></div>
   <div class="blackhole-vortex" id="blackholeVortex" aria-hidden="true"></div>
   <div class="hack-overlay" id="hackOverlay" aria-hidden="true">
     <div class="hack-box">
@@ -233,7 +234,10 @@ def render_layout(
   <header class="site-header" id="siteHeader">
     <div class="container nav-inner">
       <a href="/" class="brand notranslate" id="brandLogo" translate="no" aria-label="Fapesoft Home">
-        <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" draggable="false" />
+        <span class="brand-icon-wrap">
+          <img src="/icon.png" alt="Fapesoft logo" class="brand-icon" width="34" height="34" draggable="false" />
+          <span class="holiday-logo-hat" id="navHolidayHat" aria-hidden="true"></span>
+        </span>
         <span class="scramble-brand" data-scramble="Fapesoft">Fapesoft</span>
       </a>
 
@@ -281,6 +285,7 @@ def render_layout(
         </button>
       </div>
     </div>
+    <div class="holiday-lights-bar" id="holidayLightsBar" aria-hidden="true"></div>
   </header>
 
   <div class="chaos-status-bar" id="chaosStatusBar">
@@ -363,6 +368,22 @@ def render_layout(
         <span>&copy; {year} <span class="notranslate" translate="no">Fapesoft</span> &mdash; <span class="notranslate" translate="no">Francesco Pelanda</span>. All rights reserved.</span>
         <div class="footer-easter-group">
           <span class="footer-lab-tag notranslate" translate="no">Fapesoft Lab v2.6 &middot; Italy</span>
+          <label class="holiday-picker notranslate" translate="no" title="Preview Seasonal &amp; Holiday Themes">
+            <span aria-hidden="true">&#127917;</span>
+            <select id="holidayThemeSelect" class="holiday-select" aria-label="Holiday Theme Preview">
+              <option value="auto">Theme: Auto (Live Calendar)</option>
+              <option value="default">Default Cyber</option>
+              <option value="newyear">&#127878; New Year</option>
+              <option value="christmas">&#127877; Christmas</option>
+              <option value="halloween">&#127875; Halloween</option>
+              <option value="carnival">&#127917; Carnival</option>
+              <option value="valentine">&#128152; Valentine (Sarky)</option>
+              <option value="stpatrick">&#127808; St. Patrick</option>
+              <option value="aprilfools">&#129313; April Fools</option>
+              <option value="easter">&#128035; Easter Hunt</option>
+              <option value="summer">&#9728;&#65039; Summer Vibes</option>
+            </select>
+          </label>
           <span class="combo-meter combo-meter-sm notranslate" id="comboMeter" translate="no">COMBO x2</span>
           <button type="button" id="chaosBtn" class="btn-chaos-mini notranslate" translate="no" title="Seriously, do not press">
             <span>&#9888;&#65039; DO NOT PRESS</span>
@@ -622,9 +643,15 @@ def build_home_page(
       <div class="container">
         <div class="studio-strip-inner">
           <div class="studio-strip-left">
-            <h1 class="studio-strip-title">
-              <span class="glitch-word scramble-brand notranslate" translate="no" data-text="Fapesoft" data-scramble="Fapesoft" id="heroGlitch">Fapesoft</span>
-            </h1>
+            <div class="studio-strip-title-row">
+              <h1 class="studio-strip-title">
+                <span class="hero-brand-wrap">
+                  <span class="glitch-word scramble-brand notranslate" translate="no" data-text="Fapesoft" data-scramble="Fapesoft" id="heroGlitch">Fapesoft</span>
+                  <span class="holiday-logo-hat hero-hat" id="heroHolidayHat" aria-hidden="true"></span>
+                </span>
+              </h1>
+              <button type="button" class="holiday-banner-pill" id="holidayBannerPill" aria-live="polite"></button>
+            </div>
             <p class="studio-strip-sub">Indie Mobile Apps, Party Games &amp; Unhinged Experiments &mdash; {counts['total_unique']} Live Titles on <span class="notranslate" translate="no">Android &amp; iOS</span></p>
           </div>
           <div class="studio-strip-actions">
@@ -673,7 +700,7 @@ def build_home_page(
             <span class="eyebrow">About Fapesoft</span>
             <h2 class="kinetic-drop-title" data-kinetic="true">Built for fun, speed, and everyday usefulness</h2>
             <p><span class="notranslate" translate="no">Fapesoft</span> is an independent mobile studio led by <strong class="notranslate" translate="no">Francesco Pelanda</strong> in Italy. What started as a passion for building creative worlds and playful mobile experiments has grown into a {counts['total_unique']}-app catalog spanning party games, brain teasers, AI entertainment, soundboards, and lightweight utilities.</p>
-            <p>Every experience is crafted to feel instant, clean, and memorable &mdash; whether you&rsquo;re challenging friends in <em>Yes or No</em>, <em>Never Done</em>, and <em>Are you a banana?</em>, flexing logic in <em>Brainliant</em> and <em>100IQ</em>, having a laugh with <em>Aura Scan</em> and <em>Fart Sounds</em>, or staying organized with <em>Weight Loss Tracker +</em> and <em>Do-it easily</em>.</p>
+            <p>Every experience is crafted to feel instant, clean, and memorable &mdash; whether you&rsquo;re challenging friends in <em>Yes or No</em>, <em>Never Done</em>, and <em>Are you a banana?</em>, flexing logic in <em>Brainliant</em> and <em>100IQ</em>, getting brutally honest daily laughs from <em>Sarky</em>, <em>Aura Scan</em>, and <em>Fart Sounds</em>, or staying organized with <em>Weight Loss Tracker +</em> and <em>Do-it easily</em>.</p>
             <div style="margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px;">
               <a href="/contact/" class="btn btn-secondary">Get in Touch</a>
               <a href="/privacy-policy/" class="btn btn-secondary">Privacy &amp; Safety</a>

@@ -79,7 +79,7 @@ PACKAGE_SLUG_MAP: dict[str, tuple[str, list[str]]] = {
     "com.fp.todolist": ("do_it_easily", []),
     "com.fp.weight_tracker": ("weight_loss_tracker", []),
     "com.quizpuzzle.youknow": ("100iq", []),
-    "com.quotes.dramadose": ("drama_dose", []),
+    "com.quotes.dramadose": ("sarky", ["drama_dose"]),
     # Account 2: Sounds app & Sounds effects
     "com.fp.are_you_a_banana": ("are_you_a_banana", []),
     "airhorn.com.airhorn": ("endless_air_horn", []),
@@ -90,6 +90,11 @@ PACKAGE_SLUG_MAP: dict[str, tuple[str, list[str]]] = {
         "longest_fart_sounds_challenge",
         [],
     ),
+}
+
+# Explicit Android package_id -> Apple App Store trackId pairs (survives rebrands during Apple review)
+EXPLICIT_ID_PAIRS: dict[str, str] = {
+    "com.quotes.dramadose": "6748951149",
 }
 
 IOS_ONLY_SLUG_MAP: dict[str, str] = {
@@ -374,12 +379,19 @@ def match_ios_to_android(
     pairs: list[tuple[dict[str, Any] | None, dict[str, Any] | None]] = []
     used_ios: set[str] = set()
 
+    ios_by_id = {a["ios_id"]: a for a in ios_apps if a.get("ios_id")}
     ios_by_norm_bundle = {normalize_id(a["bundle_id"]): a for a in ios_apps if a["bundle_id"]}
 
     for gp in gp_apps:
         matched_ios = None
+        explicit_ios_id = EXPLICIT_ID_PAIRS.get(gp["package_id"])
+        if explicit_ios_id and explicit_ios_id in ios_by_id:
+            cand = ios_by_id[explicit_ios_id]
+            if cand["ios_id"] not in used_ios:
+                matched_ios = cand
+
         norm_pkg = normalize_id(gp["package_id"])
-        if norm_pkg in ios_by_norm_bundle:
+        if matched_ios is None and norm_pkg in ios_by_norm_bundle:
             cand = ios_by_norm_bundle[norm_pkg]
             if cand["ios_id"] not in used_ios:
                 matched_ios = cand
@@ -528,7 +540,10 @@ def main() -> None:
         title = (gp["title"] if gp else ios["title"]).strip()
         gp_desc = gp["description"] if gp else ""
         ios_desc = ios["description"] if ios else ""
-        full_description = gp_desc if len(gp_desc) >= len(ios_desc) else ios_desc
+        if pkg in EXPLICIT_ID_PAIRS and gp_desc:
+            full_description = gp_desc
+        else:
+            full_description = gp_desc if len(gp_desc) >= len(ios_desc) else ios_desc
         short_description = make_short_description(
             gp["summary"] if gp else "", full_description
         )
@@ -564,7 +579,9 @@ def main() -> None:
             icon_candidates.append(ios["icon_url"])
 
         ss_urls: list[str] = []
-        if gp and len(gp["screenshots"]) >= 3:
+        if pkg in EXPLICIT_ID_PAIRS and gp and gp["screenshots"]:
+            ss_urls = gp["screenshots"]
+        elif gp and len(gp["screenshots"]) >= 3:
             ss_urls = gp["screenshots"]
         elif ios and ios["screenshots"]:
             ss_urls = ios["screenshots"]

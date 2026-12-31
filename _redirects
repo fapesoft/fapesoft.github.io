@@ -7,6 +7,8 @@
 # 301 Redirects: Renamed active legacy app slugs -> clean canonical URLs
 /app/100+_fart_sound /app/fart_sounds/ 301
 /app/100+_fart_sound/* /app/fart_sounds/ 301
+/app/drama_dose /app/sarky/ 301
+/app/drama_dose/* /app/sarky/ 301
 /app/never_have_i_ever /app/neverdone/ 301
 /app/never_have_i_ever/* /app/neverdone/ 301
 /app/primebrain /app/brainliant/ 301
