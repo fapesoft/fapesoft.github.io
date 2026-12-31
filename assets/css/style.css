@@ -693,57 +693,34 @@ a:hover {
   overflow: hidden;
 }
 
-/* New Year Sweeping Searchlights */
-.ny-searchlight {
+/* Solstice Luna Park Ferris Wheel Silhouette (static crisp SVG, zero full-screen repaint) */
+.lunapark-wheel-svg {
   position: absolute;
-  bottom: -40px;
-  width: 240px;
-  height: 280px;
-  transform-origin: bottom center;
+  right: 18px;
+  bottom: -24px;
+  width: 140px;
+  height: 140px;
   opacity: 0.34;
+  animation: wheelSpin 26s linear infinite;
   will-change: transform;
 }
-.ny-searchlight.left {
-  left: 12%;
-  background: linear-gradient(to top, rgba(255, 215, 0, 0.55) 0%, rgba(255, 215, 0, 0.14) 55%, transparent 100%);
-  clip-path: polygon(42% 100%, 58% 100%, 100% 0%, 0% 0%);
-  animation: searchlightLeft 4.8s ease-in-out infinite alternate;
-}
-.ny-searchlight.right {
-  right: 12%;
-  background: linear-gradient(to top, rgba(0, 240, 255, 0.5) 0%, rgba(255, 42, 133, 0.16) 55%, transparent 100%);
-  clip-path: polygon(42% 100%, 58% 100%, 100% 0%, 0% 0%);
-  animation: searchlightRight 5.4s ease-in-out infinite alternate;
-}
 
-/* St. Patrick Neon Rainbow Arch */
-.stpat-rainbow-svg {
-  position: absolute;
-  left: 50%;
-  bottom: -24px;
-  transform: translate3d(-50%, 0, 0);
-  width: 780px;
-  max-width: 100%;
-  height: auto;
-  opacity: 0.42;
-}
-
-/* Summer Synthwave Sun & Palms */
+/* Summer Synthwave Sun & Palms (compact crisp SVGs) */
 .summer-sun-svg {
   position: absolute;
   left: 50%;
   bottom: -36px;
   transform: translate3d(-50%, 0, 0);
-  width: 220px;
-  height: 150px;
-  opacity: 0.55;
+  width: 210px;
+  height: 140px;
+  opacity: 0.48;
 }
 .summer-palm {
   position: absolute;
   bottom: -8px;
-  width: 90px;
-  height: 100px;
-  opacity: 0.45;
+  width: 84px;
+  height: 94px;
+  opacity: 0.4;
 }
 .summer-palm.left { left: 6px; }
 .summer-palm.right { right: 6px; transform: scaleX(-1); }
@@ -755,46 +732,51 @@ a:hover {
   gap: 12px;
 }
 
-.hero-brand-wrap,
-.brand-icon-wrap {
+.hero-brand-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 10px;
 }
 
-.holiday-logo-hat {
-  position: absolute;
-  top: -13px;
-  left: 50%;
-  transform: translate3d(-50%, 0, 0);
-  pointer-events: none;
-  z-index: 6;
+/* Clean Non-Overlapping Side Logo Badge (crisp SVG + optional tag) */
+.holiday-logo-badge {
   display: none;
-  line-height: 1;
-}
-
-.holiday-logo-hat.active {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  animation: hatSway 2.8s ease-in-out infinite alternate;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  color: var(--lime);
+  font-family: var(--font-arcade);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  pointer-events: none;
+  vertical-align: middle;
 }
 
-.holiday-logo-hat svg {
-  width: 26px;
-  height: 22px;
+.holiday-logo-badge.active {
+  display: inline-flex;
+}
+
+.holiday-logo-badge svg {
+  width: 16px;
+  height: 16px;
   display: block;
+  flex-shrink: 0;
 }
 
-.holiday-logo-hat.hero-hat {
-  top: -17px;
-  left: 16px;
-  transform: translate3d(0, 0, 0);
+.holiday-logo-badge.hero-badge {
+  padding: 4px 10px;
+  font-size: 0.78rem;
 }
 
-.holiday-logo-hat.hero-hat svg {
-  width: 34px;
-  height: 28px;
+.holiday-logo-badge.hero-badge svg {
+  width: 20px;
+  height: 20px;
 }
 
 .holiday-banner-pill {
@@ -940,7 +922,7 @@ a:hover {
   will-change: transform;
 }
 
-/* Fixed Viewport Edge Scenography Layer (Mist, Waves, Lightning, Cobwebs, Gold Pots, Ruby Glow) */
+/* Fixed Viewport Edge Scenography Layer (Lightweight Crisp SVGs ONLY — zero full-screen blur/gradient repaints!) */
 .holiday-edge-fx {
   position: fixed;
   inset: 0;
@@ -952,57 +934,30 @@ a:hover {
 .lightning-flash {
   position: fixed;
   inset: 0;
-  background: rgba(235, 225, 255, 0.34);
+  background: rgba(235, 225, 255, 0.28);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.08s ease;
 }
 .lightning-flash.strike { opacity: 1; }
 
-.halloween-mist {
-  position: fixed;
-  left: -10%;
-  right: -10%;
-  bottom: -10px;
-  height: 130px;
-  background:
-    radial-gradient(ellipse 40% 80% at 20% 100%, rgba(168, 85, 247, 0.28), transparent 72%),
-    radial-gradient(ellipse 45% 90% at 55% 100%, rgba(34, 197, 94, 0.22), transparent 74%),
-    radial-gradient(ellipse 40% 80% at 85% 100%, rgba(255, 107, 0, 0.22), transparent 72%);
-  animation: mistDrift 8s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
 .corner-web {
   position: fixed;
-  width: 118px;
-  height: 118px;
-  opacity: 0.72;
+  width: 108px;
+  height: 108px;
+  opacity: 0.68;
 }
 .corner-web.tl { top: 64px; left: 0; transform: scaleX(-1); }
 .corner-web.tr { top: 64px; right: 0; }
 .corner-web.bl { bottom: 0; left: 0; transform: scale(-1, -1); }
 .corner-web.br { bottom: 0; right: 0; transform: scaleY(-1); }
 
-.hanging-spider {
-  position: fixed;
-  top: 64px;
-  right: 46px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: spiderDrop 5.5s ease-in-out infinite alternate;
-  will-change: transform;
-}
-.spider-thread { width: 1.5px; height: 68px; background: rgba(168, 85, 247, 0.65); }
-.spider-body { font-size: 1.35rem; line-height: 1; margin-top: -2px; }
-
 .summer-waves-wrap {
   position: fixed;
   left: 0;
   right: 0;
   bottom: -4px;
-  height: 64px;
+  height: 44px;
   overflow: hidden;
 }
 .summer-wave {
@@ -1010,27 +965,105 @@ a:hover {
   left: 0;
   bottom: 0;
   width: 200%;
-  height: 58px;
+  height: 42px;
   will-change: transform;
 }
-.summer-wave.w1 { opacity: 0.42; animation: waveRoll1 7s linear infinite; }
-.summer-wave.w2 { opacity: 0.34; bottom: -6px; animation: waveRoll2 10s linear infinite; }
+.summer-wave.w1 { opacity: 0.38; animation: waveRoll1 8s linear infinite; }
+.summer-wave.w2 { opacity: 0.28; bottom: -5px; animation: waveRoll2 11s linear infinite; }
 
 .gold-pot-corner {
   position: fixed;
   bottom: 10px;
-  font-size: 2.5rem;
+  font-size: 2.2rem;
   line-height: 1;
-  animation: potGlow 2.2s ease-in-out infinite alternate;
 }
 .gold-pot-corner.left { left: 16px; }
 .gold-pot-corner.right { right: 72px; }
 
-.valentine-edge-glow {
+/* Arcade Pixel Invaders Squadron, Pirate Ship, Rollercoaster, UFO & Floating Score Popups */
+.invader-alien {
   position: fixed;
-  inset: 0;
-  box-shadow: inset 0 0 70px rgba(255, 23, 68, 0.28);
-  animation: rubyPulse 2.8s ease-in-out infinite alternate;
+  top: 76px;
+  width: 34px;
+  height: 28px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: crosshair;
+  pointer-events: auto;
+  z-index: 267;
+  will-change: transform;
+}
+.invader-alien svg { width: 34px; height: 28px; display: block; }
+.invader-alien:hover { transform: scale(1.2); }
+
+.score-pop {
+  position: fixed;
+  z-index: 269;
+  font-family: var(--font-arcade);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #39ff14;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  animation: scoreFloat 0.85s ease-out forwards;
+}
+
+.pirate-ship-actor,
+.coaster-actor,
+.ufo-actor {
+  position: fixed;
+  pointer-events: none;
+  z-index: 266;
+  will-change: transform;
+}
+.pirate-ship-actor { bottom: 10px; left: -160px; font-size: 2.7rem; line-height: 1; }
+.coaster-actor { top: 96px; left: -240px; font-size: 2.3rem; line-height: 1; white-space: nowrap; }
+.ufo-actor { top: 82px; left: -140px; display: flex; flex-direction: column; align-items: center; }
+.ufo-saucer { font-size: 2.5rem; line-height: 1; }
+.ufo-beam {
+  width: 80px;
+  height: 120px;
+  background: linear-gradient(to bottom, rgba(34, 211, 238, 0.42), transparent);
+  clip-path: polygon(35% 0%, 65% 0%, 100% 100%, 0% 100%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.ufo-actor.beaming .ufo-beam { opacity: 1; }
+
+.bf-tag-pill {
+  position: fixed;
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: #030305;
+  border: 1.5px solid #ffd60a;
+  color: #ffd60a;
+  font-family: var(--font-arcade);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  z-index: 266;
+  will-change: transform;
+}
+
+/* Interactive Card States (Winter Frost Freeze, Cosmic UFO Levitation, Black Friday Overclock) */
+body.frost-frozen .spotlight-card,
+body.frost-frozen .app-card {
+  border-color: #7dd3fc !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.55), 0 12px 26px rgba(14, 165, 233, 0.25) !important;
+}
+
+.ufo-levitate {
+  transform: translate3d(0, -14px, 0) scale(1.02) !important;
+  border-color: #22d3ee !important;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.3s ease !important;
+}
+
+body.bf-overclock .spotlight-card,
+body.bf-overclock .app-card {
+  border-color: #ffd60a !important;
+  box-shadow: 0 0 0 2px rgba(255, 0, 85, 0.65) !important;
 }
 
 /* Interactive Seasonal Stage (Santa Convoy, Parachute Gifts, Cupid, Candy Hearts, Prank Popups, Easter Bunny/Eggs, DVD Bouncer) */
@@ -1144,51 +1177,6 @@ a:hover {
 
 .sarky-candy-heart:hover { transform: scale(1.12); background: #ffd700; color: #05060b; }
 
-.dvd-bouncer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  font-size: 3.1rem;
-  line-height: 1;
-  pointer-events: auto;
-  cursor: pointer;
-  z-index: 266;
-  will-change: transform;
-}
-
-.prank-popup {
-  position: fixed;
-  right: 22px;
-  top: 120px;
-  z-index: 269;
-  width: min(300px, calc(100vw - 44px));
-  background: #0d0818;
-  border: 2px solid #ffea00;
-  border-radius: 14px;
-  padding: 14px 16px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
-  pointer-events: auto;
-  font-family: var(--font-arcade);
-  animation: cardPopIn 0.24s ease;
-}
-
-.prank-popup-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.76rem;
-  font-weight: 800;
-  color: #ffea00;
-  margin-bottom: 6px;
-}
-
-.prank-popup p {
-  margin: 0 0 10px;
-  font-family: var(--font-sans);
-  font-size: 0.86rem;
-  color: #f8fafc;
-}
-
 .easter-bunny-actor {
   position: fixed;
   bottom: 12px;
@@ -1227,68 +1215,33 @@ a:hover {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
-/* Seasonal Palette & Card Scenography Overrides (Pure CSS Variables, 0 Blur!) */
-body[data-holiday="newyear"] {
+/* Exact 16 Seasonal Palette & Card Scenography Overrides (Pure CSS Variables, 0 Blur!) */
+body[data-holiday="new_year"] {
   --lime: #ffd700;
   --cyan: #00f0ff;
   --pink: #ff2a85;
   --amber: #ffe57f;
 }
-body[data-holiday="newyear"] .studio-strip-inner {
-  border-color: rgba(255, 215, 0, 0.58);
+body[data-holiday="new_year"] .studio-strip-inner {
+  border-color: rgba(255, 215, 0, 0.52);
   background:
-    radial-gradient(ellipse 46% 90% at 92% 50%, rgba(255, 215, 0, 0.22), transparent 72%),
-    radial-gradient(ellipse 40% 85% at 8% 50%, rgba(255, 42, 133, 0.22), transparent 72%),
+    radial-gradient(ellipse 46% 90% at 92% 50%, rgba(255, 215, 0, 0.18), transparent 72%),
+    radial-gradient(ellipse 40% 85% at 8% 50%, rgba(255, 42, 133, 0.18), transparent 72%),
     #0b0e19;
 }
-body[data-holiday="newyear"] .spotlight-card {
-  border-color: rgba(255, 215, 0, 0.52);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 215, 0, 0.35);
+body[data-holiday="new_year"] .spotlight-card {
+  border-color: rgba(255, 215, 0, 0.45);
 }
 
-body[data-holiday="christmas"] {
-  --lime: #22c55e;
-  --pink: #ef4444;
-  --cyan: #ffd700;
+body[data-holiday="winter_frost"] {
+  --lime: #38bdf8;
+  --cyan: #e0f2fe;
+  --pink: #818cf8;
+  --amber: #bae6fd;
 }
-body[data-holiday="christmas"] .studio-strip-inner {
-  border-color: rgba(239, 68, 68, 0.52);
-  background:
-    radial-gradient(ellipse 48% 90% at 90% 50%, rgba(34, 197, 94, 0.2), transparent 72%),
-    radial-gradient(ellipse 42% 85% at 10% 50%, rgba(239, 68, 68, 0.2), transparent 72%),
-    #0b0f17;
-}
-/* Fresh snow accumulated on top border of all app & spotlight cards */
-body[data-holiday="christmas"] .spotlight-card::before,
-body[data-holiday="christmas"] .app-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 11px;
-  z-index: 4;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 12% 0, #ffffff 8px, transparent 9px),
-    radial-gradient(circle at 28% 0, #e0f2fe 10px, transparent 11px),
-    radial-gradient(circle at 46% 0, #ffffff 9px, transparent 10px),
-    radial-gradient(circle at 66% 0, #f0f9ff 11px, transparent 12px),
-    radial-gradient(circle at 84% 0, #ffffff 9px, transparent 10px),
-    linear-gradient(to bottom, #ffffff 0%, #e0f2fe 55%, transparent 100%);
-}
-
-body[data-holiday="halloween"] {
-  --lime: #ff6b00;
-  --pink: #a855f7;
-  --cyan: #ff9e00;
-}
-body[data-holiday="halloween"] .studio-strip-inner {
-  border-color: rgba(255, 107, 0, 0.48);
-  background:
-    radial-gradient(ellipse 48% 90% at 90% 50%, rgba(168, 85, 247, 0.2), transparent 72%),
-    radial-gradient(ellipse 42% 85% at 10% 50%, rgba(255, 107, 0, 0.2), transparent 72%),
-    #0c0814;
+body[data-holiday="winter_frost"] .spotlight-card,
+body[data-holiday="winter_frost"] .app-card {
+  border-color: rgba(56, 189, 248, 0.42);
 }
 
 body[data-holiday="carnival"] {
@@ -1311,12 +1264,12 @@ body[data-holiday="valentine"] .studio-strip-inner {
     #120813;
 }
 
-body[data-holiday="stpatrick"] {
+body[data-holiday="st_patrick"] {
   --lime: #00ff88;
   --cyan: #ffd700;
   --pink: #10b981;
 }
-body[data-holiday="stpatrick"] .studio-strip-inner {
+body[data-holiday="st_patrick"] .studio-strip-inner {
   border-color: rgba(0, 255, 136, 0.45);
   background:
     radial-gradient(ellipse 48% 90% at 90% 50%, rgba(255, 215, 0, 0.16), transparent 72%),
@@ -1324,23 +1277,66 @@ body[data-holiday="stpatrick"] .studio-strip-inner {
     #07120d;
 }
 
-body[data-holiday="aprilfools"] {
-  --lime: #ffea00;
-  --pink: #ff00cc;
-  --cyan: #00ffea;
-}
-body[data-holiday="aprilfools"] .brand-icon {
-  transform: rotate(168deg);
-}
-body[data-holiday="aprilfools"] #heroGlitch {
-  transform: rotate(-3deg);
-}
-
 body[data-holiday="easter"] {
   --lime: #b8ff6b;
   --pink: #ff7ac6;
   --cyan: #72efdd;
   --amber: #ffe066;
+}
+
+body[data-holiday="sakura_spring"] {
+  --lime: #ff7eb6;
+  --cyan: #7ef9ff;
+  --pink: #ff4fa3;
+  --amber: #ffd1e6;
+}
+body[data-holiday="sakura_spring"] .studio-strip-inner {
+  border-color: rgba(255, 126, 182, 0.48);
+  background:
+    radial-gradient(ellipse 48% 90% at 88% 50%, rgba(126, 249, 255, 0.16), transparent 72%),
+    radial-gradient(ellipse 44% 85% at 12% 50%, rgba(255, 126, 182, 0.2), transparent 72%),
+    #120b16;
+}
+
+body[data-holiday="arcade_pixel"] {
+  --lime: #39ff14;
+  --pink: #ff00ff;
+  --cyan: #00f0ff;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+body[data-holiday="arcade_pixel"] .spotlight-card,
+body[data-holiday="arcade_pixel"] .app-card,
+body[data-holiday="arcade_pixel"] .studio-strip-inner {
+  border-color: rgba(57, 255, 20, 0.46);
+}
+
+body[data-holiday="solstice_lunapark"] {
+  --lime: #ffb703;
+  --pink: #fb5607;
+  --cyan: #00f5d4;
+  --amber: #ffd166;
+}
+body[data-holiday="solstice_lunapark"] .studio-strip-inner {
+  border-color: rgba(255, 183, 3, 0.5);
+  background:
+    radial-gradient(ellipse 48% 90% at 88% 50%, rgba(0, 245, 212, 0.16), transparent 72%),
+    radial-gradient(ellipse 44% 85% at 12% 50%, rgba(251, 86, 7, 0.2), transparent 72%),
+    #120c14;
+}
+
+body[data-holiday="pirate_island"] {
+  --lime: #f59e0b;
+  --cyan: #14b8a6;
+  --pink: #ef4444;
+  --amber: #fbbf24;
+}
+body[data-holiday="pirate_island"] .studio-strip-inner {
+  border-color: rgba(245, 158, 11, 0.48);
+  background:
+    radial-gradient(ellipse 48% 90% at 88% 50%, rgba(20, 184, 166, 0.18), transparent 72%),
+    radial-gradient(ellipse 44% 85% at 12% 50%, rgba(245, 158, 11, 0.18), transparent 72%),
+    #0c0f14;
 }
 
 body[data-holiday="summer"] {
@@ -1355,6 +1351,93 @@ body[data-holiday="summer"] .studio-strip-inner {
     radial-gradient(ellipse 48% 90% at 90% 50%, rgba(0, 229, 255, 0.18), transparent 72%),
     radial-gradient(ellipse 42% 85% at 10% 50%, rgba(255, 123, 84, 0.2), transparent 72%),
     #120b15;
+}
+
+body[data-holiday="back_to_school"] {
+  --lime: #eaff00;
+  --cyan: #38bdf8;
+  --pink: #fb7185;
+}
+body[data-holiday="back_to_school"] .studio-strip-inner {
+  border-color: rgba(234, 255, 0, 0.45);
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-color: #0b101d;
+}
+
+body[data-holiday="cosmic_space"] {
+  --lime: #22d3ee;
+  --pink: #8b5cf6;
+  --cyan: #a78bfa;
+  --amber: #38bdf8;
+}
+body[data-holiday="cosmic_space"] .studio-strip-inner {
+  border-color: rgba(139, 92, 246, 0.5);
+  background:
+    radial-gradient(ellipse 50% 90% at 88% 50%, rgba(34, 211, 238, 0.18), transparent 72%),
+    radial-gradient(ellipse 46% 85% at 14% 50%, rgba(139, 92, 246, 0.24), transparent 72%),
+    #080716;
+}
+
+body[data-holiday="halloween"] {
+  --lime: #ff6b00;
+  --pink: #a855f7;
+  --cyan: #ff9e00;
+}
+body[data-holiday="halloween"] .studio-strip-inner {
+  border-color: rgba(255, 107, 0, 0.48);
+  background:
+    radial-gradient(ellipse 48% 90% at 90% 50%, rgba(168, 85, 247, 0.2), transparent 72%),
+    radial-gradient(ellipse 42% 85% at 10% 50%, rgba(255, 107, 0, 0.2), transparent 72%),
+    #0c0814;
+}
+
+body[data-holiday="black_friday"] {
+  --bg: #030305;
+  --card: #09090e;
+  --lime: #ffd60a;
+  --pink: #ff0055;
+  --cyan: #00f0ff;
+}
+body[data-holiday="black_friday"] .studio-strip-inner {
+  border-color: rgba(255, 214, 10, 0.58);
+  background:
+    radial-gradient(ellipse 46% 90% at 90% 50%, rgba(255, 0, 85, 0.2), transparent 72%),
+    radial-gradient(ellipse 42% 85% at 10% 50%, rgba(255, 214, 10, 0.18), transparent 72%),
+    #050508;
+}
+
+body[data-holiday="christmas"] {
+  --lime: #22c55e;
+  --pink: #ef4444;
+  --cyan: #ffd700;
+}
+body[data-holiday="christmas"] .studio-strip-inner {
+  border-color: rgba(239, 68, 68, 0.52);
+  background:
+    radial-gradient(ellipse 48% 90% at 90% 50%, rgba(34, 197, 94, 0.2), transparent 72%),
+    radial-gradient(ellipse 42% 85% at 10% 50%, rgba(239, 68, 68, 0.2), transparent 72%),
+    #0b0f17;
+}
+body[data-holiday="christmas"] .spotlight-card::before,
+body[data-holiday="christmas"] .app-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 11px;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 0, #ffffff 8px, transparent 9px),
+    radial-gradient(circle at 28% 0, #e0f2fe 10px, transparent 11px),
+    radial-gradient(circle at 46% 0, #ffffff 9px, transparent 10px),
+    radial-gradient(circle at 66% 0, #f0f9ff 11px, transparent 12px),
+    radial-gradient(circle at 84% 0, #ffffff 9px, transparent 10px),
+    linear-gradient(to bottom, #ffffff 0%, #e0f2fe 55%, transparent 100%);
 }
 
 /* Footer Holiday Preview / Time Machine Selector */
@@ -2060,19 +2143,14 @@ body.zero-gravity .app-card:nth-child(3n) { transform: translate3d(0, -18px, 0) 
 @keyframes glitchShift2 { 0% { transform: translate3d(3px, 1px, 0); } 50% { transform: translate3d(-2px, -1px, 0); } 100% { transform: translate3d(2px, 0, 0); } }
 @keyframes seismicShake { 0%, 100% { transform: translate3d(0, 0, 0); } 12% { transform: translate3d(-9px, 5px, 0); } 25% { transform: translate3d(9px, -6px, 0); } 37% { transform: translate3d(-8px, -4px, 0); } 50% { transform: translate3d(7px, 5px, 0); } 62% { transform: translate3d(-5px, 3px, 0); } 75% { transform: translate3d(4px, -3px, 0); } 88% { transform: translate3d(-2px, 1px, 0); } }
 @keyframes iconPopBounce { 0% { transform: scale(1); } 35% { transform: scale(1.28) rotate(-8deg); } 70% { transform: scale(0.92) rotate(5deg); } 100% { transform: scale(1) rotate(0deg); } }
-@keyframes hatSway { 0% { transform: translate3d(-50%, 0, 0) rotate(-8deg); } 100% { transform: translate3d(-50%, -2px, 0) rotate(8deg); } }
 @keyframes bulbTwinkle { 0% { opacity: 0.45; transform: scale(0.88); } 100% { opacity: 1; transform: scale(1.14); } }
 @keyframes bulbSwing { 0% { transform: rotate(0deg); } 25% { transform: rotate(24deg); } 55% { transform: rotate(-20deg); } 80% { transform: rotate(10deg); } 100% { transform: rotate(0deg); } }
-@keyframes showBtnPulse { 0%, 100% { box-shadow: 0 4px 18px rgba(255, 215, 0, 0.32); } 50% { box-shadow: 0 6px 26px rgba(0, 240, 255, 0.56); } }
-@keyframes searchlightLeft { 0% { transform: rotate(-34deg); } 100% { transform: rotate(28deg); } }
-@keyframes searchlightRight { 0% { transform: rotate(34deg); } 100% { transform: rotate(-28deg); } }
-@keyframes mistDrift { 0% { transform: translate3d(-4%, 0, 0); } 100% { transform: translate3d(4%, 0, 0); } }
-@keyframes spiderDrop { 0% { transform: translate3d(0, -48px, 0); } 100% { transform: translate3d(0, 12px, 0); } }
+@keyframes showBtnPulse { 0%, 100% { box-shadow: 0 4px 16px rgba(255, 215, 0, 0.3); } 50% { box-shadow: 0 6px 22px rgba(0, 240, 255, 0.5); } }
+@keyframes wheelSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+@keyframes scoreFloat { 0% { opacity: 1; transform: translate3d(0, 0, 0); } 100% { opacity: 0; transform: translate3d(0, -34px, 0); } }
 @keyframes waveRoll1 { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
 @keyframes waveRoll2 { 0% { transform: translate3d(-50%, 0, 0); } 100% { transform: translate3d(0, 0, 0); } }
 @keyframes chuteSway { 0% { transform: rotate(-11deg); } 100% { transform: rotate(11deg); } }
-@keyframes potGlow { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(0, -5px, 0) scale(1.07); } }
-@keyframes rubyPulse { 0% { opacity: 0.45; } 100% { opacity: 0.95; } }
 @keyframes eggBob { 0% { transform: translate3d(0, 0, 0) rotate(-6deg); } 100% { transform: translate3d(0, -7px, 0) rotate(6deg); } }
 @keyframes marqueeLeft { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
 @keyframes marqueeRight { 0% { transform: translate3d(-50%, 0, 0); } 100% { transform: translate3d(0, 0, 0); } }

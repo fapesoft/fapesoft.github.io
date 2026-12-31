@@ -496,14 +496,66 @@
       o.start(t);
       o.stop(t + 0.15);
     },
+    iceShatter: function (force) {
+      var ctx = ensureAudio(force);
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      [2200, 3100, 1750, 2650, 3800].forEach(function (f, i) {
+        var o = ctx.createOscillator();
+        var g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(f, t + i * 0.028);
+        o.frequency.exponentialRampToValueAtTime(f * 0.45, t + i * 0.028 + 0.12);
+        g.gain.setValueAtTime(0.065, t + i * 0.028);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.028 + 0.13);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(t + i * 0.028);
+        o.stop(t + i * 0.028 + 0.14);
+      });
+    },
+    cannonBoom: function (force) {
+      var ctx = ensureAudio(force);
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(125, t);
+      o.frequency.exponentialRampToValueAtTime(28, t + 0.42);
+      g.gain.setValueAtTime(0.24, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.46);
+    },
+    warpRocket: function (force) {
+      var ctx = ensureAudio(force);
+      if (!ctx) return;
+      var t = ctx.currentTime;
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = "sawtooth";
+      o.frequency.setValueAtTime(180, t);
+      o.frequency.exponentialRampToValueAtTime(1600, t + 0.42);
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.44);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t);
+      o.stop(t + 0.46);
+    },
   };
 
   // =========================================================================
-  // 3. Pre-Allocated 200-Particle Pool + 96x96 Additive Glow Sprites (Zero Blur!)
+  // 3. Ultra-Smooth Vector Canvas Engine (DPR=1, Max 1600px, Hard Cap 80)
+  //    - Batched 1 ctx.stroke() per color per frame for fireworks & trails!
+  //    - Zero 96x96 bitmap overdraw, zero canvas blur, zero fillText in tickFx
   // =========================================================================
   var fxCanvas = document.getElementById("fxCanvas");
   var fxCtx = fxCanvas ? fxCanvas.getContext("2d") : null;
-  var POOL_SIZE = 200;
+  var POOL_SIZE = 80;
   var fxPool = [];
   for (var pi = 0; pi < POOL_SIZE; pi++) {
     fxPool.push({ active: false });
@@ -511,6 +563,7 @@
   var poolCursor = 0;
   var activeParticleCount = 0;
   var fxRafId = null;
+  var fxScale = 1;
   var fxW = window.innerWidth;
   var fxH = window.innerHeight;
   var mouseX = -9999;
@@ -521,39 +574,6 @@
   var mouseVY = 0;
   var iconImageCache = {};
   var emojiSpriteCache = {};
-  var GLOW_SPRITES = {};
-
-  function buildGlowSprite(hexColor) {
-    var off = document.createElement("canvas");
-    off.width = 96;
-    off.height = 96;
-    var gctx = off.getContext("2d");
-    if (gctx) {
-      var grad = gctx.createRadialGradient(48, 48, 2, 48, 48, 46);
-      grad.addColorStop(0, "#ffffff");
-      grad.addColorStop(0.22, hexColor);
-      grad.addColorStop(0.55, hexColor + "66");
-      grad.addColorStop(1, hexColor + "00");
-      gctx.fillStyle = grad;
-      gctx.fillRect(0, 0, 96, 96);
-    }
-    return off;
-  }
-
-  var GLOW_HEX = {
-    gold: "#ffd700",
-    cyan: "#00f0ff",
-    magenta: "#ff2a85",
-    lime: "#c8ff00",
-    orange: "#ff6b00",
-    white: "#ffffff",
-    emerald: "#00ff88",
-    pink: "#ff4d8d",
-    violet: "#a855f7",
-  };
-  Object.keys(GLOW_HEX).forEach(function (k) {
-    GLOW_SPRITES[k] = buildGlowSprite(GLOW_HEX[k]);
-  });
 
   function getEmojiSprite(char) {
     if (emojiSpriteCache[char]) return emojiSpriteCache[char];
@@ -571,7 +591,7 @@
     return off;
   }
 
-  ["🍌", "💨", "👑", "💀", "⚡", "🔥", "🎮", "🏆", "🪙", "✨", "❄️", "🦇", "👻", "🎃", "🎈", "💘", "🍀", "🥚", "🏐"].forEach(getEmojiSprite);
+  ["🍌", "💨", "👑", "💀", "⚡", "🔥", "🎮", "🏆", "🪙", "✨", "❄️", "🦇", "👻", "🎃", "🎈", "💘", "🍀", "🥚", "🏐", "🌸", "🎟️", "🧰", "🗺️"].forEach(getEmojiSprite);
 
   function pushFx(cfg) {
     var slot = null;
@@ -609,22 +629,21 @@
     slot.ty = cfg.ty || 0;
     slot.targetY = cfg.targetY || 140;
     slot.color = cfg.color || "#ffd700";
-    slot.glowKey = cfg.glowKey || "gold";
     slot.sprite = cfg.sprite || null;
     slot.img = cfg.img || null;
     slot.life = cfg.life || 60;
     slot.maxLife = cfg.maxLife || cfg.life || 60;
     slot.bounce = Boolean(cfg.bounce);
     slot.slapCd = 0;
-    slot.additive = Boolean(cfg.additive);
     slot.strobe = Boolean(cfg.strobe);
     slot.splitAt = cfg.splitAt || 0;
     slot.variant = cfg.variant || "willow";
     slot.phase = cfg.phase || Math.random() * 6.28;
-    slot.trail = Boolean(cfg.trail);
     slot.fleeCursor = Boolean(cfg.fleeCursor);
+    slot.swirlCursor = Boolean(cfg.swirlCursor);
     slot.popOnHover = Boolean(cfg.popOnHover);
     slot.holidayTag = Boolean(cfg.holidayTag);
+    slot.lineWidth = cfg.lineWidth || 2.4;
     return slot;
   }
 
@@ -639,12 +658,15 @@
 
   function resizeFxCanvas() {
     if (!fxCanvas || !fxCtx) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-    fxW = window.innerWidth;
-    fxH = window.innerHeight;
-    fxCanvas.width = Math.max(1, Math.floor(fxW * dpr));
-    fxCanvas.height = Math.max(1, Math.floor(fxH * dpr));
-    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var vw = Math.max(1, window.innerWidth);
+    var vh = Math.max(1, window.innerHeight);
+    // DPR = 1 & max internal width 1600px -> zero fill-rate lag on FHD/2K/4K screens!
+    fxScale = Math.min(1, 1600 / vw);
+    fxW = Math.max(1, Math.floor(vw * fxScale));
+    fxH = Math.max(1, Math.floor(vh * fxScale));
+    fxCanvas.width = fxW;
+    fxCanvas.height = fxH;
+    fxCtx.setTransform(1, 0, 0, 1, 0, 0);
   }
   resizeFxCanvas();
   window.addEventListener("resize", resizeFxCanvas, { passive: true });
@@ -652,12 +674,14 @@
   document.addEventListener(
     "pointermove",
     function (e) {
-      mouseVX = (e.clientX - prevMouseX) * 0.45;
-      mouseVY = (e.clientY - prevMouseY) * 0.45;
+      var cx = e.clientX * fxScale;
+      var cy = e.clientY * fxScale;
+      mouseVX = (cx - prevMouseX) * 0.45;
+      mouseVY = (cy - prevMouseY) * 0.45;
       prevMouseX = mouseX;
       prevMouseY = mouseY;
-      mouseX = e.clientX;
-      mouseY = e.clientY;
+      mouseX = cx;
+      mouseY = cy;
     },
     { passive: true }
   );
@@ -688,6 +712,9 @@
 
     fxCtx.clearRect(0, 0, fxW, fxH);
     var alive = 0;
+    // Batched vector streak buckets grouped by color -> 1 ctx.stroke() per color per frame!
+    var streakBuckets = {};
+    var streakColors = [];
 
     for (var i = 0; i < POOL_SIZE; i++) {
       var p = fxPool[i];
@@ -703,27 +730,13 @@
       if (p.kind === "ring") {
         p.r += p.vr;
         var ra = p.life / p.maxLife;
-        fxCtx.save();
-        fxCtx.globalCompositeOperation = "lighter";
         fxCtx.globalAlpha = ra * 0.85;
         fxCtx.strokeStyle = p.color;
-        fxCtx.lineWidth = 4.2;
+        fxCtx.lineWidth = 3;
         fxCtx.beginPath();
         fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         fxCtx.stroke();
-        fxCtx.restore();
-        continue;
-      }
-
-      if (p.kind === "flash") {
-        var fa = p.life / p.maxLife;
-        var gs = GLOW_SPRITES[p.glowKey] || GLOW_SPRITES.gold;
-        var rad = p.size * (1.2 + (1 - fa) * 1.4);
-        fxCtx.save();
-        fxCtx.globalCompositeOperation = "lighter";
-        fxCtx.globalAlpha = fa * 0.9;
-        fxCtx.drawImage(gs, p.x - rad, p.y - rad, rad * 2, rad * 2);
-        fxCtx.restore();
+        fxCtx.globalAlpha = 1;
         continue;
       }
 
@@ -733,55 +746,31 @@
         p.x += p.vx;
         p.y += p.vy;
         p.vy += 0.14;
-        var rg = GLOW_SPRITES[p.glowKey] || GLOW_SPRITES.gold;
-        fxCtx.save();
-        fxCtx.globalCompositeOperation = "lighter";
-        fxCtx.strokeStyle = p.color || "#ffd700";
-        fxCtx.lineWidth = 3.6;
-        fxCtx.beginPath();
-        fxCtx.moveTo(p.x, p.y);
-        fxCtx.lineTo(p.x - p.vx * 3.4, p.y - p.vy * 3.4);
-        fxCtx.stroke();
-        fxCtx.drawImage(rg, p.x - 24, p.y - 24, 48, 48);
-        fxCtx.restore();
-
-        if (Math.random() < 0.65) {
-          pushFx({
-            kind: "glow",
-            glowKey: "gold",
-            x: p.x + (Math.random() - 0.5) * 4,
-            y: p.y + 4,
-            vx: (Math.random() - 0.5) * 1.2,
-            vy: 0.8 + Math.random() * 1.2,
-            g: 0.05,
-            drag: 0.95,
-            size: 14,
-            life: 16,
-            additive: true,
-            holidayTag: true,
-          });
+        var rcol = p.color || "#ffd700";
+        if (!streakBuckets[rcol]) {
+          streakBuckets[rcol] = [];
+          streakColors.push(rcol);
         }
+        streakBuckets[rcol].push(p.x, p.y, p.x - p.vx * 3.8, p.y - p.vy * 3.8);
 
         if (p.y <= p.targetY || p.vy >= -0.6) {
           p.active = false;
           alive -= 1;
-          spawnChoreographedFirework(p.x, p.y, p.variant);
+          spawnVectorFirework(p.x, p.y, p.variant, false);
         }
         continue;
       }
 
       if (p.kind === "beam") {
         var ba = p.life / p.maxLife;
-        fxCtx.save();
-        fxCtx.globalCompositeOperation = "lighter";
-        fxCtx.globalAlpha = ba * 0.7;
+        fxCtx.globalAlpha = ba * 0.8;
         fxCtx.strokeStyle = p.color;
-        fxCtx.lineWidth = 4.5;
+        fxCtx.lineWidth = p.lineWidth || 4;
         fxCtx.beginPath();
         fxCtx.moveTo(p.x, p.y);
         fxCtx.lineTo(p.tx, p.ty);
         fxCtx.stroke();
-        fxCtx.restore();
+        fxCtx.globalAlpha = 1;
         continue;
       }
 
@@ -794,34 +783,80 @@
       p.y += p.vy;
       p.rot += p.vrot;
 
-      // Crossette mid-air crackling split!
+      // Crossette mid-air split into 4 fast vector sub-streaks
       if (p.splitAt > 0 && p.life === p.splitAt) {
         p.splitAt = 0;
-        var subKeys = ["gold", "cyan", "magenta", "white"];
-        var sk = subKeys[Math.floor(Math.random() * subKeys.length)];
-        for (var c = 0; c < 5; c++) {
-          var ca = (Math.PI * 2 * c) / 5 + Math.random() * 0.4;
+        var scols = ["#ffd700", "#00f0ff", "#ff2a85", "#ffffff"];
+        var sc = scols[i % scols.length];
+        for (var c = 0; c < 4; c++) {
+          var ca = (Math.PI * 2 * c) / 4 + 0.35;
           pushFx({
-            kind: "glow",
-            glowKey: sk,
-            color: GLOW_HEX[sk],
+            kind: "streak",
+            color: sc,
             x: p.x,
             y: p.y,
-            vx: Math.cos(ca) * (3.2 + Math.random() * 2.2),
-            vy: Math.sin(ca) * (3.2 + Math.random() * 2.2),
+            vx: Math.cos(ca) * 5.2,
+            vy: Math.sin(ca) * 5.2,
             g: 0.11,
             drag: 0.94,
-            size: 20,
-            life: 24 + Math.floor(Math.random() * 10),
-            additive: true,
-            trail: true,
+            life: 22,
             strobe: true,
             holidayTag: true,
           });
         }
       }
 
-      // Halloween bats flee cursor!
+      if (p.kind === "streak") {
+        if (!p.strobe || p.life % 4 >= 1) {
+          var col = p.color;
+          if (!streakBuckets[col]) {
+            streakBuckets[col] = [];
+            streakColors.push(col);
+          }
+          streakBuckets[col].push(p.x, p.y, p.px - p.vx * 2.6, p.py - p.vy * 2.6);
+        }
+        continue;
+      }
+
+      if (p.kind === "plane") {
+        // Acrobat looping paper airplane with dashed chalk trail!
+        p.phase += 0.055;
+        p.x += Math.cos(p.phase * 0.6) * 1.4 + p.vx;
+        p.y += Math.sin(p.phase) * 2.2 + p.vy;
+        var ang = Math.atan2(p.y - p.py, p.x - p.px);
+        fxCtx.save();
+        fxCtx.strokeStyle = "#38bdf8";
+        fxCtx.setLineDash([4, 5]);
+        fxCtx.lineWidth = 1.6;
+        fxCtx.beginPath();
+        fxCtx.moveTo(p.x, p.y);
+        fxCtx.lineTo(p.x - Math.cos(ang) * 34, p.y - Math.sin(ang) * 34);
+        fxCtx.stroke();
+        fxCtx.setLineDash([]);
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(ang);
+        fxCtx.fillStyle = "#eaff00";
+        fxCtx.beginPath();
+        fxCtx.moveTo(14, 0);
+        fxCtx.lineTo(-10, -7);
+        fxCtx.lineTo(-6, 0);
+        fxCtx.lineTo(-10, 7);
+        fxCtx.closePath();
+        fxCtx.fill();
+        fxCtx.restore();
+        continue;
+      }
+
+      if (p.swirlCursor) {
+        var sdx = p.x - mouseX;
+        var sdy = p.y - mouseY;
+        var sd2 = sdx * sdx + sdy * sdy;
+        if (sd2 < 22500 && sd2 > 1) {
+          p.vx += mouseVX * 0.09 + (sdy / Math.sqrt(sd2)) * 0.25;
+          p.vy += mouseVY * 0.09 - (sdx / Math.sqrt(sd2)) * 0.25;
+        }
+      }
+
       if (p.fleeCursor) {
         var bdx = p.x - mouseX;
         var bdy = p.y - mouseY;
@@ -833,7 +868,6 @@
         }
       }
 
-      // Carnival balloons pop on cursor touch!
       if (p.popOnHover) {
         var hdx = p.x - mouseX;
         var hdy = p.y - mouseY;
@@ -841,8 +875,8 @@
           p.active = false;
           alive -= 1;
           SFX.boing();
-          spawnLaserSparks(p.x, p.y, 14);
-          spawnShockwave(p.x, p.y, p.color || "#ff1e90", 1);
+          spawnLaserSparks(p.x / fxScale, p.y / fxScale, 10);
+          spawnShockwave(p.x / fxScale, p.y / fxScale, p.color || "#ff1e90", 1);
           continue;
         }
       }
@@ -866,7 +900,7 @@
         var hitR = p.size * 0.9 + 24;
         if (distSq < hitR * hitR && distSq > 1) {
           var dist = Math.sqrt(distSq);
-          var push = 11 + Math.min(14, Math.abs(mouseVX) + Math.abs(mouseVY));
+          var push = 10 + Math.min(13, Math.abs(mouseVX) + Math.abs(mouseVY));
           p.vx += (dx / dist) * push + mouseVX * 0.4;
           p.vy += (dy / dist) * push - 4.5 + mouseVY * 0.4;
           p.vrot += (Math.random() - 0.5) * 0.35;
@@ -878,37 +912,30 @@
         }
       }
 
-      var alpha = p.life < 26 ? p.life / 26 : 1;
-      if (p.strobe && p.life % 4 < 2) alpha *= 0.35;
-
-      fxCtx.save();
-      if (p.additive) fxCtx.globalCompositeOperation = "lighter";
+      var alpha = p.life < 24 ? p.life / 24 : 1;
       fxCtx.globalAlpha = alpha;
 
-      if (p.kind === "glow") {
-        if (p.trail) {
-          fxCtx.strokeStyle = p.color;
-          fxCtx.lineWidth = Math.max(1.8, p.size * 0.11);
-          fxCtx.beginPath();
-          fxCtx.moveTo(p.x, p.y);
-          fxCtx.lineTo(p.px - p.vx * 2.1, p.py - p.vy * 2.1);
-          fxCtx.stroke();
-        }
-        var glowImg = GLOW_SPRITES[p.glowKey] || GLOW_SPRITES.gold;
-        var half = p.size * 0.5;
-        fxCtx.drawImage(glowImg, p.x - half, p.y - half, p.size, p.size);
-      } else if (p.kind === "streamer") {
+      if (p.kind === "streamer") {
         fxCtx.strokeStyle = p.color;
-        fxCtx.lineWidth = 3.2;
+        fxCtx.lineWidth = 3;
         fxCtx.beginPath();
         for (var s = 0; s < 5; s++) {
-          var sx = p.x + Math.sin(p.phase + s * 0.9 + p.life * 0.18) * 10;
+          var sx = p.x + Math.sin(p.phase + s * 0.9 + p.life * 0.18) * 9;
           var sy = p.y - s * 8;
           if (s === 0) fxCtx.moveTo(sx, sy);
           else fxCtx.lineTo(sx, sy);
         }
         fxCtx.stroke();
+      } else if (p.kind === "dot") {
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+      } else if (p.kind === "spark") {
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
       } else {
+        fxCtx.save();
         fxCtx.translate(p.x, p.y);
         fxCtx.rotate(p.rot);
         if (p.kind === "sprite" && p.sprite) {
@@ -920,17 +947,27 @@
         } else if (p.kind === "rect") {
           fxCtx.fillStyle = p.color;
           fxCtx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
-        } else if (p.kind === "spark") {
-          fxCtx.fillStyle = p.color;
-          fxCtx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size);
-        } else if (p.kind === "dot") {
-          fxCtx.fillStyle = p.color;
-          fxCtx.beginPath();
-          fxCtx.arc(0, 0, p.size, 0, Math.PI * 2);
-          fxCtx.fill();
         }
+        fxCtx.restore();
       }
-      fxCtx.restore();
+      fxCtx.globalAlpha = 1;
+    }
+
+    // Flush all batched vector firework / comet / Matrix streaks: 1 stroke() per color!
+    if (streakColors.length > 0) {
+      fxCtx.lineCap = "round";
+      fxCtx.lineWidth = 2.6;
+      for (var ci = 0; ci < streakColors.length; ci++) {
+        var ckey = streakColors[ci];
+        var segs = streakBuckets[ckey];
+        fxCtx.strokeStyle = ckey;
+        fxCtx.beginPath();
+        for (var si = 0; si < segs.length; si += 4) {
+          fxCtx.moveTo(segs[si], segs[si + 1]);
+          fxCtx.lineTo(segs[si + 2], segs[si + 3]);
+        }
+        fxCtx.stroke();
+      }
     }
 
     activeParticleCount = alive;
@@ -943,44 +980,46 @@
 
   function spawnPhysicsFountain(originX, originY) {
     if (prefersReducedMotion) return;
+    var ox = originX * fxScale;
+    var oy = originY * fxScale;
     var emojis = ["🍌", "💨", "👑", "💀", "⚡", "🔥", "🎮", "🍌"];
-    for (var i = 0; i < 24; i++) {
+    for (var i = 0; i < 18; i++) {
       var angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.45;
-      var speed = 9 + Math.random() * 14;
+      var speed = 9 + Math.random() * 13;
       pushFx({
         kind: "sprite",
         sprite: getEmojiSprite(emojis[i % emojis.length]),
-        x: originX,
-        y: originY,
+        x: ox,
+        y: oy,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 3,
         g: 0.42,
         drag: 0.992,
         rot: Math.random() * 6,
         vrot: (Math.random() - 0.5) * 0.22,
-        size: 32 + Math.floor(Math.random() * 14),
-        life: 210 + Math.floor(Math.random() * 75),
+        size: 32 + Math.floor(Math.random() * 12),
+        life: 185,
         bounce: true,
       });
     }
-    var iconCount = Math.min(12, APPS_DATA.length);
+    var iconCount = Math.min(8, APPS_DATA.length);
     for (var j = 0; j < iconCount; j++) {
       var app = APPS_DATA[Math.floor(Math.random() * APPS_DATA.length)];
       var ang = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.5;
-      var spd = 10 + Math.random() * 13;
+      var spd = 10 + Math.random() * 12;
       pushFx({
         kind: "icon",
         img: getCachedIcon(app.icon),
-        x: originX,
-        y: originY,
+        x: ox,
+        y: oy,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - 4,
         g: 0.42,
         drag: 0.992,
         rot: (Math.random() - 0.5) * 0.6,
         vrot: (Math.random() - 0.5) * 0.16,
-        size: 38,
-        life: 220 + Math.floor(Math.random() * 70),
+        size: 36,
+        life: 195,
         bounce: true,
       });
     }
@@ -989,27 +1028,27 @@
 
   function spawnConfettiBurst(cx, cy, count, customColors) {
     if (prefersReducedMotion) return;
+    var x = cx * fxScale;
+    var y = cy * fxScale;
     var colors = customColors || ["#c8ff00", "#ff2a85", "#00f0ff", "#7c3aed", "#ffb800", "#ffffff"];
-    var n = Math.min(count || 42, 60);
+    var n = Math.min(count || 32, 42);
     for (var i = 0; i < n; i++) {
       var ang = Math.random() * Math.PI * 2;
-      var spd = 4 + Math.random() * 13;
+      var spd = 4 + Math.random() * 12;
       pushFx({
         kind: "rect",
         color: colors[i % colors.length],
-        x: cx,
-        y: cy,
+        x: x,
+        y: y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - 5,
         g: 0.3,
         drag: 0.985,
         rot: Math.random() * 6,
-        vrot: (Math.random() - 0.5) * 0.34,
-        w: 8 + Math.random() * 6,
-        h: 4 + Math.random() * 5,
-        size: 11,
-        life: 105 + Math.floor(Math.random() * 45),
-        bounce: false,
+        vrot: (Math.random() - 0.5) * 0.32,
+        w: 8 + Math.random() * 5,
+        h: 4 + Math.random() * 4,
+        life: 95 + Math.floor(Math.random() * 35),
       });
     }
     startFxLoop();
@@ -1017,26 +1056,23 @@
 
   function spawnLaserSparks(x, y, count) {
     if (prefersReducedMotion) return;
-    var keys = ["lime", "magenta", "cyan", "gold"];
-    var n = count || 14;
+    var sx = x * fxScale;
+    var sy = y * fxScale;
+    var cols = ["#c8ff00", "#ff2a85", "#00f0ff", "#ffd700"];
+    var n = Math.min(count || 12, 16);
     for (var i = 0; i < n; i++) {
       var ang = Math.random() * Math.PI * 2;
-      var spd = 3.5 + Math.random() * 8.5;
-      var k = keys[i % keys.length];
+      var spd = 4 + Math.random() * 8;
       pushFx({
-        kind: "glow",
-        glowKey: k,
-        color: GLOW_HEX[k],
-        x: x,
-        y: y,
+        kind: "streak",
+        color: cols[i % cols.length],
+        x: sx,
+        y: sy,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        g: 0.12,
-        drag: 0.94,
-        size: 18 + Math.random() * 10,
-        life: 26 + Math.floor(Math.random() * 14),
-        additive: true,
-        trail: true,
+        g: 0.14,
+        drag: 0.93,
+        life: 22 + Math.floor(Math.random() * 10),
       });
     }
     startFxLoop();
@@ -1044,17 +1080,19 @@
 
   function spawnShockwave(x, y, color, count) {
     if (prefersReducedMotion) return;
-    var rings = count || 2;
+    var sx = x * fxScale;
+    var sy = y * fxScale;
+    var rings = count || 1;
     for (var k = 0; k < rings; k++) {
       pushFx({
         kind: "ring",
-        x: x,
-        y: y,
+        x: sx,
+        y: sy,
         r: 14 + k * 18,
-        vr: 11 + k * 4.5,
+        vr: 11 + k * 4,
         color: color || "#ffd700",
-        life: 24 + k * 5,
-        maxLife: 24 + k * 5,
+        life: 22 + k * 4,
+        maxLife: 22 + k * 4,
         holidayTag: true,
       });
     }
@@ -1064,7 +1102,7 @@
   function spawnDiscoLasers() {
     if (prefersReducedMotion) return;
     var colors = ["#c8ff00", "#ff2a85", "#00f0ff", "#ffb800", "#7c3aed"];
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < 6; i++) {
       var fromLeft = i % 2 === 0;
       pushFx({
         kind: "beam",
@@ -1073,149 +1111,117 @@
         tx: Math.random() * fxW,
         ty: fxH,
         color: colors[i % colors.length],
-        life: 22,
-        maxLife: 22,
+        life: 20,
+        maxLife: 20,
       });
     }
     startFxLoop();
   }
 
-  // Choreographed Multi-Stage Maxi Fireworks (150-260px radius, 4 variants + additive flash!)
-  function spawnChoreographedFirework(cx, cy, forcedVariant, forceAudio) {
+  // Ultra-Fast Vector Ballistic Fireworks (wide 180-260px radius, 1 stroke() per color!)
+  function spawnVectorFirework(cx, cy, forcedVariant, forceAudio) {
     if (prefersReducedMotion) return;
     var variants = ["willow", "chrysanthemum", "crossette", "star"];
     var v = forcedVariant || variants[Math.floor(Math.random() * variants.length)];
-    var primaryKey = v === "willow" ? "gold" : v === "chrysanthemum" ? "cyan" : v === "crossette" ? "magenta" : "gold";
-    var secondaryKey = v === "chrysanthemum" ? "magenta" : v === "star" ? "cyan" : "white";
+    var primary = v === "willow" ? "#ffd700" : v === "chrysanthemum" ? "#00f0ff" : v === "crossette" ? "#ff2a85" : "#ffd700";
 
-    // Big bright additive burst flash + expanding shockwave
-    pushFx({ kind: "flash", glowKey: primaryKey, x: cx, y: cy, size: 95, life: 16, maxLife: 16, holidayTag: true });
-    spawnShockwave(cx, cy, GLOW_HEX[primaryKey], 2);
+    pushFx({ kind: "ring", x: cx, y: cy, r: 12, vr: 12, color: primary, life: 18, maxLife: 18, holidayTag: true });
     HOLIDAY_SFX.fireworkBoom(Boolean(forceAudio));
 
     if (v === "willow") {
-      // Golden Willow: sweeping drooping golden cascades with strobe tips
-      for (var i = 0; i < 34; i++) {
-        var ang = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.12;
-        var spd = 4.8 + Math.random() * 5.2;
+      for (var i = 0; i < 22; i++) {
+        var ang = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.1;
+        var spd = 6.2 + Math.random() * 4.4;
         pushFx({
-          kind: "glow",
-          glowKey: i % 5 === 0 ? "white" : "gold",
-          color: i % 5 === 0 ? "#ffffff" : "#ffd700",
+          kind: "streak",
+          color: i % 4 === 0 ? "#ffffff" : "#ffd700",
           x: cx,
           y: cy,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          g: 0.145,
-          drag: 0.962,
-          size: 26 + Math.random() * 14,
-          life: 62 + Math.floor(Math.random() * 24),
-          additive: true,
-          trail: true,
+          g: 0.15,
+          drag: 0.96,
+          life: 48 + Math.floor(Math.random() * 14),
           strobe: i % 3 === 0,
           holidayTag: true,
         });
       }
     } else if (v === "chrysanthemum") {
-      // Double Neon Chrysanthemum: high-density dual concentric rings
-      var outerKey = Math.random() > 0.5 ? "magenta" : "lime";
-      var innerKey = outerKey === "magenta" ? "cyan" : "gold";
-      for (var j = 0; j < 28; j++) {
-        var oa = (Math.PI * 2 * j) / 28;
-        var ospd = 7.4 + Math.random() * 2.2;
+      var outerC = Math.random() > 0.5 ? "#ff2a85" : "#c8ff00";
+      var innerC = outerC === "#ff2a85" ? "#00f0ff" : "#ffd700";
+      for (var j = 0; j < 16; j++) {
+        var oa = (Math.PI * 2 * j) / 16;
         pushFx({
-          kind: "glow",
-          glowKey: outerKey,
-          color: GLOW_HEX[outerKey],
+          kind: "streak",
+          color: outerC,
           x: cx,
           y: cy,
-          vx: Math.cos(oa) * ospd,
-          vy: Math.sin(oa) * ospd,
+          vx: Math.cos(oa) * 9.2,
+          vy: Math.sin(oa) * 9.2,
           g: 0.09,
           drag: 0.955,
-          size: 30,
-          life: 52 + Math.floor(Math.random() * 14),
-          additive: true,
-          trail: true,
+          life: 42,
           holidayTag: true,
         });
       }
-      for (var k = 0; k < 18; k++) {
-        var ia = (Math.PI * 2 * k) / 18;
-        var ispd = 4.2 + Math.random() * 1.1;
+      for (var k = 0; k < 10; k++) {
+        var ia = (Math.PI * 2 * k) / 10;
         pushFx({
-          kind: "glow",
-          glowKey: innerKey,
-          color: GLOW_HEX[innerKey],
+          kind: "streak",
+          color: innerC,
           x: cx,
           y: cy,
-          vx: Math.cos(ia) * ispd,
-          vy: Math.sin(ia) * ispd,
+          vx: Math.cos(ia) * 5.2,
+          vy: Math.sin(ia) * 5.2,
           g: 0.08,
           drag: 0.95,
-          size: 26,
-          life: 44 + Math.floor(Math.random() * 10),
-          additive: true,
-          trail: true,
+          life: 36,
           holidayTag: true,
         });
       }
     } else if (v === "crossette") {
-      // Crackling Crossette: bold bolts that split mid-air into 5 crackling sub-bursts!
-      var cKeys = ["gold", "cyan", "magenta", "lime"];
-      for (var m = 0; m < 10; m++) {
-        var ma = (Math.PI * 2 * m) / 10 + (Math.random() - 0.5) * 0.14;
-        var mspd = 7.2 + Math.random() * 2.4;
-        var mk = cKeys[m % cKeys.length];
+      var cCols = ["#ffd700", "#00f0ff", "#ff2a85", "#c8ff00"];
+      for (var m = 0; m < 8; m++) {
+        var ma = (Math.PI * 2 * m) / 8;
         pushFx({
-          kind: "glow",
-          glowKey: mk,
-          color: GLOW_HEX[mk],
+          kind: "streak",
+          color: cCols[m % cCols.length],
           x: cx,
           y: cy,
-          vx: Math.cos(ma) * mspd,
-          vy: Math.sin(ma) * mspd,
+          vx: Math.cos(ma) * 8.4,
+          vy: Math.sin(ma) * 8.4,
           g: 0.09,
           drag: 0.96,
-          size: 34,
-          life: 46,
-          splitAt: 22,
-          additive: true,
-          trail: true,
+          life: 38,
+          splitAt: 18,
           holidayTag: true,
         });
       }
     } else {
-      // Giant 5-Point Star / Heart Parametric Burst
       var isHeart = Math.random() > 0.5;
-      var pts = 32;
+      var pts = 20;
       for (var s = 0; s < pts; s++) {
         var t = (Math.PI * 2 * s) / pts;
         var vx = 0;
         var vy = 0;
         if (isHeart) {
-          vx = (16 * Math.pow(Math.sin(t), 3)) * 0.45;
-          vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.45;
+          vx = 16 * Math.pow(Math.sin(t), 3) * 0.52;
+          vy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.52;
         } else {
-          var starR = s % 2 === 0 ? 8.6 : 4.2;
-          vx = Math.cos(t - Math.PI * 0.5) * starR;
-          vy = Math.sin(t - Math.PI * 0.5) * starR;
+          var sr = s % 2 === 0 ? 9.6 : 4.8;
+          vx = Math.cos(t - Math.PI * 0.5) * sr;
+          vy = Math.sin(t - Math.PI * 0.5) * sr;
         }
-        var sk = isHeart ? "magenta" : (s % 2 === 0 ? "gold" : secondaryKey);
         pushFx({
-          kind: "glow",
-          glowKey: sk,
-          color: GLOW_HEX[sk],
+          kind: "streak",
+          color: isHeart ? "#ff2a85" : (s % 2 === 0 ? "#ffd700" : "#00f0ff"),
           x: cx,
           y: cy,
           vx: vx,
           vy: vy,
-          g: 0.065,
+          g: 0.07,
           drag: 0.958,
-          size: 28,
-          life: 56 + Math.floor(Math.random() * 14),
-          additive: true,
-          trail: true,
+          life: 46,
           strobe: s % 4 === 0,
           holidayTag: true,
         });
@@ -1226,22 +1232,20 @@
 
   function launchFireworkRocket(targetX, targetY, variant, forceAudio) {
     if (prefersReducedMotion) return;
-    var x = typeof targetX === "number" ? targetX : fxW * (0.12 + Math.random() * 0.76);
-    var ty = typeof targetY === "number" ? targetY : fxH * (0.12 + Math.random() * 0.34);
-    var keys = ["gold", "cyan", "magenta", "lime"];
-    var gk = keys[Math.floor(Math.random() * keys.length)];
+    var x = typeof targetX === "number" ? targetX : fxW * (0.14 + Math.random() * 0.72);
+    var ty = typeof targetY === "number" ? targetY : fxH * (0.14 + Math.random() * 0.34);
+    var cols = ["#ffd700", "#00f0ff", "#ff2a85", "#c8ff00"];
     HOLIDAY_SFX.fireworkWhistle(Boolean(forceAudio));
     pushFx({
       kind: "rocket",
-      x: x + (Math.random() - 0.5) * 40,
-      y: fxH + 14,
-      vx: (Math.random() - 0.5) * 1.6,
-      vy: -(11.5 + Math.random() * 3.8),
+      x: x + (Math.random() - 0.5) * 32,
+      y: fxH + 10,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: -(11.5 + Math.random() * 3.4),
       targetY: ty,
-      glowKey: gk,
-      color: GLOW_HEX[gk],
+      color: cols[Math.floor(Math.random() * cols.length)],
       variant: variant || "",
-      life: 95,
+      life: 90,
       holidayTag: true,
     });
     startFxLoop();
@@ -1249,38 +1253,19 @@
 
   function launchGrandFinaleVolley(forceAudio) {
     if (prefersReducedMotion) return;
-    var variants = ["willow", "chrysanthemum", "crossette", "star", "chrysanthemum", "willow"];
-    for (var i = 0; i < 6; i++) {
+    // Crisp 4-rocket staggered volley (180ms apart) -> zero lag, huge visual impact!
+    var variants = ["willow", "chrysanthemum", "crossette", "star"];
+    for (var i = 0; i < 4; i++) {
       (function (idx) {
         var tid = setTimeout(function () {
-          if (activeHoliday !== "newyear") return;
-          var rx = fxW * (0.12 + idx * 0.152);
-          var ry = fxH * (0.14 + (idx % 3) * 0.08);
-          launchFireworkRocket(rx, ry, variants[idx], forceAudio && idx < 2);
-        }, idx * 170);
+          if (activeHoliday !== "new_year") return;
+          var rx = fxW * (0.18 + idx * 0.21);
+          var ry = fxH * (0.16 + (idx % 2) * 0.1);
+          launchFireworkRocket(rx, ry, variants[idx], forceAudio && idx === 0);
+        }, idx * 180);
         holidayTimeouts.push(tid);
       })(i);
     }
-    // Metallic gold & silver confetti shower from top
-    for (var c = 0; c < 30; c++) {
-      pushFx({
-        kind: "rect",
-        color: c % 2 === 0 ? "#ffd700" : "#e2e8f0",
-        x: Math.random() * fxW,
-        y: -15 - Math.random() * 140,
-        vx: (Math.random() - 0.5) * 2.4,
-        vy: 2.2 + Math.random() * 2.8,
-        g: 0.03,
-        drag: 0.992,
-        rot: Math.random() * 6,
-        vrot: (Math.random() - 0.5) * 0.22,
-        w: 9,
-        h: 5,
-        life: 170,
-        holidayTag: true,
-      });
-    }
-    startFxLoop();
   }
 
   function spawnGoldenBananaRain() {
@@ -2472,7 +2457,7 @@
   });
 
   // =========================================================================
-  // 12. Dynamic Holiday & Seasonal Takeover Engine (Live Calendar + Time Machine)
+  // 12. Official 16-Event Seasonal Calendar Engine (Exact Dates + Time Machine)
   // =========================================================================
   function computeGregorianEaster(year) {
     var a = year % 19;
@@ -2487,103 +2472,129 @@
     var k = c % 4;
     var l = (32 + 2 * e + 2 * i - h - k) % 7;
     var m = Math.floor((a + 11 * h + 22 * l) / 451);
-    var month = Math.floor((h + l - 7 * m + 114) / 31); // 3=March, 4=April
+    var month = Math.floor((h + l - 7 * m + 114) / 31);
     var day = ((h + l - 7 * m + 114) % 31) + 1;
     return new Date(year, month - 1, day);
+  }
+
+  function computeFourthFridayNov(year) {
+    var nov1Day = new Date(year, 10, 1).getDay(); // 0=Sun..5=Fri
+    var firstFri = 1 + ((5 - nov1Day + 7) % 7);
+    return new Date(year, 10, firstFri + 21);
   }
 
   function detectHolidayForDate(now) {
     var y = now.getFullYear();
     var m = now.getMonth() + 1;
     var d = now.getDate();
-
-    // 1. New Year's Eve & New Year Week (Dec 28 - Jan 6)
-    if ((m === 12 && d >= 28) || (m === 1 && d <= 6)) return "newyear";
-    // 2. Christmas Season (Dec 8 - Dec 27)
-    if (m === 12 && d >= 8 && d <= 27) return "christmas";
-    // 3. Halloween Spooky Takeover (Oct 24 - Nov 2)
-    if ((m === 10 && d >= 24) || (m === 11 && d <= 2)) return "halloween";
-    // 4. Valentine's Day — Sarky Edition (Feb 13 - Feb 15)
-    if (m === 2 && d >= 13 && d <= 15) return "valentine";
-    // 5. Carnival Arcade Party (Feb 10 - Feb 25, excluding Feb 13-15)
-    if (m === 2 && d >= 10 && d <= 25) return "carnival";
-    // 6. St. Patrick's Lucky Arcade (Mar 15 - Mar 19)
-    if (m === 3 && d >= 15 && d <= 19) return "stpatrick";
-    // 7. April Fools' Chaos Day (Apr 1)
-    if (m === 4 && d === 1) return "aprilfools";
-    // 8. Easter Egg Hunt Week (Easter - 4 days through Easter Monday + 1)
-    var easter = computeGregorianEaster(y);
     var todayMid = new Date(y, now.getMonth(), d).getTime();
-    var diffDays = Math.round((todayMid - easter.getTime()) / 86400000);
-    if (diffDays >= -4 && diffDays <= 2) return "easter";
-    // 9. Mid-Summer & Ferragosto Vibes (Aug 1 - Aug 20)
-    if (m === 8 && d >= 1 && d <= 20) return "summer";
 
-    return "default";
+    // 1. New Year's Party: Dec 27 - Jan 3 (8 days)
+    if ((m === 12 && d >= 27) || (m === 1 && d <= 3)) return "new_year";
+
+    // 2. Winter Frost: Jan 18 - Jan 24 (7 days)
+    if (m === 1 && d >= 18 && d <= 24) return "winter_frost";
+
+    // Movable Easter & Carnival (Gauss/Meeus)
+    var easterMid = computeGregorianEaster(y).getTime();
+    var diffEaster = Math.round((todayMid - easterMid) / 86400000);
+
+    // 6. Easter Egg Hunt: Good Friday (Easter - 2) to Easter Monday (Easter + 1) — priority over St. Patrick on Mar 19-20 overlap
+    if (diffEaster >= -2 && diffEaster <= 1) return "easter";
+
+    // 4. Valentine's Day (Sarky Edition): Feb 11 - Feb 15 (5 days)
+    if (m === 2 && d >= 11 && d <= 15) return "valentine";
+
+    // 3. Carnival Party: Giovedì Grasso (Easter - 52) to Martedì Grasso (Easter - 47) (6 days)
+    if (diffEaster >= -52 && diffEaster <= -47) return "carnival";
+
+    // 5. St. Patrick's Week: Mar 14 - Mar 20 (7 days)
+    if (m === 3 && d >= 14 && d <= 20) return "st_patrick";
+
+    // 7. Sakura & Spring: Apr 22 - Apr 29 (8 days)
+    if (m === 4 && d >= 22 && d <= 29) return "sakura_spring";
+
+    // 8. Arcade Pixel Week: May 20 - May 27 (8 days)
+    if (m === 5 && d >= 20 && d <= 27) return "arcade_pixel";
+
+    // 9. Solstice Luna Park: Jun 19 - Jun 26 (8 days)
+    if (m === 6 && d >= 19 && d <= 26) return "solstice_lunapark";
+
+    // 10. Pirate Island: Jul 15 - Jul 22 (8 days)
+    if (m === 7 && d >= 15 && d <= 22) return "pirate_island";
+
+    // 11. Summer Beach Party: Aug 8 - Aug 20 (13 days)
+    if (m === 8 && d >= 8 && d <= 20) return "summer";
+
+    // 12. Back to School Party: Sep 8 - Sep 16 (9 days)
+    if (m === 9 && d >= 8 && d <= 16) return "back_to_school";
+
+    // 13. Cosmic Space Week: Oct 4 - Oct 10 (7 days)
+    if (m === 10 && d >= 4 && d <= 10) return "cosmic_space";
+
+    // 14. Halloween: Oct 25 - Nov 1 (8 days)
+    if ((m === 10 && d >= 25) || (m === 11 && d === 1)) return "halloween";
+
+    // 15. Black Friday & Cyber Monday: Wed before 4th Fri Nov (4thFri - 2) -> Mon after (4thFri + 3) (6 days)
+    var bfMid = computeFourthFridayNov(y).getTime();
+    var diffBf = Math.round((todayMid - bfMid) / 86400000);
+    if (diffBf >= -2 && diffBf <= 3) return "black_friday";
+
+    // 16. Christmas: Dec 15 - Dec 26 (12 days)
+    if (m === 12 && d >= 15 && d <= 26) return "christmas";
+
+    return "none";
   }
 
-  var HOLIDAY_HATS = {
-    newyear:
-      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M4 22L8 7L15 15L18 4L21 15L28 7L32 22H4Z" fill="#ffd700" stroke="#ff2a85" stroke-width="1.8" stroke-linejoin="round"/>' +
-      '<rect x="6" y="21" width="24" height="5" rx="2.5" fill="#00f0ff"/>' +
-      '<circle cx="18" cy="4" r="2.2" fill="#ffffff"/></svg>',
-    christmas:
-      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M5 23C8 9 19 3 30 10C25 11 24 16 25 23H5Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.2"/>' +
-      '<rect x="3" y="21" width="25" height="5.5" rx="2.75" fill="#ffffff"/>' +
-      '<circle cx="31" cy="11" r="3.4" fill="#ffffff"/></svg>',
-    halloween:
-      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<rect x="16.5" y="2" width="3" height="6" rx="1.2" fill="#22c55e"/>' +
-      '<ellipse cx="18" cy="17" rx="13" ry="9.5" fill="#ff6b00" stroke="#a855f7" stroke-width="1.6"/>' +
-      '<polygon points="12,15 15,12 16,16" fill="#05060b"/>' +
-      '<polygon points="24,15 21,12 20,16" fill="#05060b"/>' +
-      '<path d="M11 20L14 22L18 19.5L22 22L25 20" stroke="#05060b" stroke-width="2" stroke-linecap="round"/></svg>',
-    carnival:
-      '<svg viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M2 11C5 4 13 4 18 9C23 4 31 4 34 11C33 19 25 22 18 17C11 22 3 19 2 11Z" fill="#ff1e90" stroke="#ffe600" stroke-width="1.8"/>' +
-      '<ellipse cx="11.5" cy="12" rx="3.8" ry="2.6" fill="#05060b"/>' +
-      '<ellipse cx="24.5" cy="12" rx="3.8" ry="2.6" fill="#05060b"/></svg>',
-    valentine:
-      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M18 25L6 14.5C3 11.5 3.5 6.5 7.5 5C11 3.8 14.5 5.5 18 9.2C21.5 5.5 25 3.8 28.5 5C32.5 6.5 33 11.5 30 14.5L18 25Z" fill="#ff1744" stroke="#ff85b3" stroke-width="1.6"/>' +
-      '<line x1="3" y1="22" x2="33" y2="5" stroke="#ffd700" stroke-width="2" stroke-linecap="round"/></svg>',
-    stpatrick:
-      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<rect x="9" y="4" width="18" height="17" rx="2" fill="#00c864" stroke="#00ff88" stroke-width="1.5"/>' +
-      '<rect x="9" y="16" width="18" height="4" fill="#05060b"/>' +
-      '<rect x="15.5" y="16" width="5" height="4" fill="#ffd700"/>' +
-      '<rect x="3" y="20" width="30" height="4.5" rx="2.2" fill="#00c864" stroke="#ffd700" stroke-width="1.3"/></svg>',
-    aprilfools:
-      '<svg viewBox="0 0 36 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M4 12C9 4 20 4 26 12C20 20 9 20 4 12Z" fill="#00ffea" stroke="#ff00cc" stroke-width="1.8"/>' +
-      '<polygon points="25,12 34,5 32,12 34,19" fill="#ffea00"/>' +
-      '<circle cx="11" cy="10.5" r="2" fill="#05060b"/></svg>',
-    easter:
-      '<svg viewBox="0 0 36 28" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<ellipse cx="12" cy="12" rx="4.2" ry="10.5" transform="rotate(-12 12 12)" fill="#ffffff" stroke="#ff7ac6" stroke-width="1.6"/>' +
-      '<ellipse cx="12" cy="13" rx="1.8" ry="6" transform="rotate(-12 12 13)" fill="#ff7ac6"/>' +
-      '<ellipse cx="24" cy="12" rx="4.2" ry="10.5" transform="rotate(12 24 12)" fill="#ffffff" stroke="#72efdd" stroke-width="1.6"/>' +
-      '<ellipse cx="24" cy="13" rx="1.8" ry="6" transform="rotate(12 24 13)" fill="#72efdd"/></svg>',
-    summer:
-      '<svg viewBox="0 0 36 20" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<rect x="2" y="4" width="14" height="10" rx="2" fill="#05060b" stroke="#00e5ff" stroke-width="2"/>' +
-      '<rect x="20" y="4" width="14" height="10" rx="2" fill="#05060b" stroke="#ff7b54" stroke-width="2"/>' +
-      '<line x1="16" y1="8" x2="20" y2="8" stroke="#ffd166" stroke-width="2.5"/>' +
-      '<line x1="5" y1="7" x2="9" y2="7" stroke="#ffffff" stroke-width="1.6"/>' +
-      '<line x1="23" y1="7" x2="27" y2="7" stroke="#ffffff" stroke-width="1.6"/></svg>',
-  };
+  // Clean, crisp non-overlapping side SVG badges for all 16 official events
+  function getHolidayBadgeHtml(key) {
+    var yr = new Date().getMonth() === 11 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+    var badges = {
+      new_year:
+        '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2L14.4 9.2L21.6 12L14.4 14.8L12 22L9.6 14.8L2.4 12L9.6 9.2L12 2Z" fill="#ffd700"/><circle cx="19" cy="5" r="2" fill="#00f0ff"/></svg><span>NYE ' + yr + "</span>",
+      winter_frost:
+        '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2V22M2 12H22M4.9 4.9L19.1 19.1M19.1 4.9L4.9 19.1" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="#e0f2fe"/></svg><span>FROST</span>',
+      carnival:
+        '<svg viewBox="0 0 24 18" fill="none"><path d="M1 8C3 2 9 2 12 6C15 2 21 2 23 8C22 14 16 16 12 12C8 16 2 14 1 8Z" fill="#ff1e90" stroke="#ffe600" stroke-width="1.5"/><circle cx="8" cy="8.5" r="2" fill="#05060b"/><circle cx="16" cy="8.5" r="2" fill="#05060b"/></svg><span>CARNIVAL</span>',
+      valentine:
+        '<svg viewBox="0 0 24 24" fill="none"><path d="M12 21L3.5 12.6C1.5 10.4 2 6.8 4.8 5.6C7.2 4.6 9.8 6 12 8.6C14.2 6 16.8 4.6 19.2 5.6C22 6.8 22.5 10.4 20.5 12.6L12 21Z" fill="#ff2a85"/><line x1="2" y1="19" x2="22" y2="4" stroke="#ffd700" stroke-width="1.8"/></svg><span>SARKY ♥</span>',
+      st_patrick:
+        '<svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="4" fill="#00ff88"/><circle cx="15" cy="9" r="4" fill="#00ff88"/><circle cx="12" cy="14" r="4" fill="#00ff88"/><path d="M12 15V22" stroke="#ffd700" stroke-width="2" stroke-linecap="round"/></svg><span>LUCKY</span>',
+      easter:
+        '<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="13" rx="7" ry="9" fill="#ffe066" stroke="#ff7ac6" stroke-width="1.8"/><path d="M6 12L9 15L12 12L15 15L18 12" stroke="#72efdd" stroke-width="1.8"/></svg><span>EASTER</span>',
+      sakura_spring:
+        '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="4" fill="#ff7eb6"/><circle cx="18" cy="11" r="4" fill="#ff7eb6"/><circle cx="15.5" cy="18" r="4" fill="#ff7eb6"/><circle cx="8.5" cy="18" r="4" fill="#ff7eb6"/><circle cx="6" cy="11" r="4" fill="#ff7eb6"/><circle cx="12" cy="12.5" r="2.6" fill="#7ef9ff"/></svg><span>SAKURA</span>',
+      arcade_pixel:
+        '<svg viewBox="0 0 24 18" fill="none"><rect x="6" y="2" width="12" height="10" fill="#39ff14"/><rect x="3" y="6" width="18" height="6" fill="#39ff14"/><rect x="7" y="6" width="3" height="3" fill="#05060b"/><rect x="14" y="6" width="3" height="3" fill="#05060b"/><rect x="5" y="12" width="3" height="4" fill="#39ff14"/><rect x="16" y="12" width="3" height="4" fill="#39ff14"/></svg><span>8-BIT</span>',
+      solstice_lunapark:
+        '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#ffb703" stroke-width="2"/><path d="M12 3V21M3 12H21M5.6 5.6L18.4 18.4M18.4 5.6L5.6 18.4" stroke="#00f5d4" stroke-width="1.3"/><circle cx="12" cy="12" r="2.5" fill="#fb5607"/></svg><span>LUNA</span>',
+      pirate_island:
+        '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="10" r="6.5" fill="#f59e0b"/><circle cx="9.5" cy="10" r="1.6" fill="#05060b"/><circle cx="14.5" cy="10" r="1.6" fill="#05060b"/><path d="M5 19L19 15M5 15L19 19" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/></svg><span>PIRATE</span>',
+      summer:
+        '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="6" fill="#ffd166"/><path d="M12 2V5M12 19V22M2 12H5M19 12H22M4.9 4.9L7 7M17 17L19.1 19.1M19.1 4.9L17 7M7 17L4.9 19.1" stroke="#ff7b54" stroke-width="2" stroke-linecap="round"/></svg><span>SUMMER</span>',
+      back_to_school:
+        '<svg viewBox="0 0 24 24" fill="none"><path d="M22 3L2 11L10 14L14 22L22 3Z" fill="#eaff00" stroke="#38bdf8" stroke-width="1.5" stroke-linejoin="round"/></svg><span>SCHOOL</span>',
+      cosmic_space:
+        '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5.5" fill="#8b5cf6"/><ellipse cx="12" cy="12" rx="11" ry="3.8" transform="rotate(-22 12 12)" stroke="#22d3ee" stroke-width="1.8"/></svg><span>SPACE</span>',
+      halloween:
+        '<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="14" rx="9" ry="7" fill="#ff6b00" stroke="#a855f7" stroke-width="1.5"/><rect x="11" y="4" width="2.2" height="4" fill="#22c55e"/><polygon points="8,13 10,11 10.5,14" fill="#05060b"/><polygon points="16,13 14,11 13.5,14" fill="#05060b"/></svg><span>SPOOKY</span>',
+      black_friday:
+        '<svg viewBox="0 0 24 24" fill="none"><polygon points="13,2 4,14 11,14 10,22 20,10 13,10" fill="#ffd60a" stroke="#ff0055" stroke-width="1.2"/></svg><span>VIP CYBER</span>',
+      christmas:
+        '<svg viewBox="0 0 24 24" fill="none"><polygon points="12,2 4,19 20,19" fill="#22c55e" stroke="#ffd700" stroke-width="1.4"/><rect x="10.5" y="19" width="3" height="3.5" fill="#ef4444"/><circle cx="12" cy="3" r="1.8" fill="#ffd700"/></svg><span>XMAS</span>',
+    };
+    return badges[key] || "";
+  }
 
   var SARKY_VALENTINE_QUIPS = [
     "Sarky Valentine Check: Roses are red, violets are blue, they saw your text 4 hours ago and chose peace.",
-    "Happy Valentine's Day! Remember: downloading Fapesoft apps is cheaper than couples therapy.",
-    "Love is in the air — mostly because nobody wants to admit they still haven't booked a restaurant.",
-    "Your soulmate is probably doomscrolling right now too. At least Sarky keeps it honest.",
+    "Happy Valentine's Day! Downloading Fapesoft apps is officially cheaper than couples therapy.",
+    "404 Romance Not Found — at least Sarky gives you brutally honest daily quotes.",
+    "Your soulmate is probably doomscrolling right now too. Send them a Sarky reality check.",
   ];
 
-  var navHolidayHat = document.getElementById("navHolidayHat");
-  var heroHolidayHat = document.getElementById("heroHolidayHat");
+  var navHolidayBadge = document.getElementById("navHolidayBadge");
+  var heroHolidayBadge = document.getElementById("heroHolidayBadge");
   var holidayBannerPill = document.getElementById("holidayBannerPill");
   var holidayShowBtn = document.getElementById("holidayShowBtn");
   var holidayHeroBackdrop = document.getElementById("holidayHeroBackdrop");
@@ -2592,7 +2603,7 @@
   var holidayStage = document.getElementById("holidayStage");
   var holidayThemeSelect = document.getElementById("holidayThemeSelect");
 
-  var activeHoliday = "default";
+  var activeHoliday = "none";
   var holidayIntervals = [];
   var holidayTimeouts = [];
   var holidayRafs = [];
@@ -2602,37 +2613,33 @@
 
   var SANTA_CONVOY_SVG =
     '<svg viewBox="0 0 380 96" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-    // Rudolph glowing headlight cone
     '<polygon points="354,32 380,10 380,58" fill="rgba(255,215,0,0.28)"/>' +
-    // Golden Reins
     '<path d="M126 52 Q210 62 340 34" stroke="#ffd700" stroke-width="2" fill="none"/>' +
-    '<path d="M126 56 Q210 42 292 38" stroke="#ffd700" stroke-width="1.5" fill="none" opacity="0.8"/>' +
-    // Sleigh Runners & Body
     '<path d="M12 82 Q70 86 126 78 Q138 74 142 62" stroke="#ffd700" stroke-width="4.5" stroke-linecap="round" fill="none"/>' +
     '<path d="M22 44 L126 44 L118 74 L28 74 Z" fill="#dc2626" stroke="#ffd700" stroke-width="2.4"/>' +
-    // Gift Pile inside Sleigh
     '<rect x="30" y="28" width="18" height="16" rx="2" fill="#22c55e" stroke="#ffd700" stroke-width="1.5"/>' +
     '<rect x="50" y="24" width="20" height="20" rx="2" fill="#00f0ff" stroke="#ff2a85" stroke-width="1.5"/>' +
-    '<rect x="42" y="16" width="14" height="12" rx="2" fill="#ffd700" stroke="#ef4444" stroke-width="1.3"/>' +
-    // Santa Claus Waving
-    '<circle cx="94" cy="30" r="11" fill="#fde68a"/>' +
-    '<path d="M84 32 Q94 45 104 32 Z" fill="#ffffff"/>' +
-    '<path d="M82 24 C86 10 104 10 112 20 L84 24 Z" fill="#ef4444"/>' +
-    '<circle cx="113" cy="20" r="3.5" fill="#ffffff"/>' +
+    '<circle cx="94" cy="30" r="11" fill="#fde68a"/><path d="M84 32 Q94 45 104 32 Z" fill="#ffffff"/>' +
+    '<path d="M82 24 C86 10 104 10 112 20 L84 24 Z" fill="#ef4444"/><circle cx="113" cy="20" r="3.5" fill="#ffffff"/>' +
     '<rect x="82" y="40" width="26" height="18" rx="6" fill="#ef4444"/>' +
-    '<path d="M106 44 L120 30" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>' +
-    '<circle cx="122" cy="28" r="4" fill="#ffffff"/>' +
-    // 4 Galloping Reindeer (back to front, Rudolph at front!)
     '<g transform="translate(166,24)"><ellipse cx="18" cy="22" rx="15" ry="8" fill="#92400e"/><circle cx="32" cy="14" r="6" fill="#92400e"/><path d="M32 8 L36 1 M32 8 L28 2" stroke="#d97706" stroke-width="2"/><path d="M8 28 L3 42 M26 28 L33 42" stroke="#78350f" stroke-width="3" stroke-linecap="round"/></g>' +
     '<g transform="translate(216,18)"><ellipse cx="18" cy="22" rx="15" ry="8" fill="#b45309"/><circle cx="32" cy="14" r="6" fill="#b45309"/><path d="M32 8 L36 1 M32 8 L28 2" stroke="#fbbf24" stroke-width="2"/><path d="M8 28 L2 40 M26 28 L34 40" stroke="#78350f" stroke-width="3" stroke-linecap="round"/></g>' +
     '<g transform="translate(266,24)"><ellipse cx="18" cy="22" rx="15" ry="8" fill="#92400e"/><circle cx="32" cy="14" r="6" fill="#92400e"/><path d="M32 8 L36 1 M32 8 L28 2" stroke="#d97706" stroke-width="2"/><path d="M8 28 L3 42 M26 28 L33 42" stroke="#78350f" stroke-width="3" stroke-linecap="round"/></g>' +
     '<g transform="translate(316,18)"><ellipse cx="18" cy="22" rx="16" ry="8.5" fill="#b45309"/><circle cx="33" cy="14" r="6.5" fill="#b45309"/><path d="M33 8 L38 0 M33 8 L28 1" stroke="#ffd700" stroke-width="2.2"/><path d="M8 28 L2 41 M27 28 L35 41" stroke="#78350f" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="14" r="4.5" fill="#ff1e56"/><circle cx="40" cy="14" r="2" fill="#ffffff"/></g>' +
-    '</svg>';
+    "</svg>";
 
   var COBWEB_SVG =
     '<svg viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">' +
     '<path d="M110 0L0 0M110 0L10 38M110 0L34 74M110 0L72 100M110 0L110 110" stroke="#a855f7" stroke-width="1.6"/>' +
     '<path d="M86 0Q88 22 110 24M62 0Q68 42 110 48M36 0Q46 64 110 74M12 0Q28 84 110 98" stroke="#ff6b00" stroke-width="1.3"/></svg>';
+
+  var INVADER_SVG =
+    '<svg viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="5" y="1" width="2" height="2" fill="#39ff14"/><rect x="17" y="1" width="2" height="2" fill="#39ff14"/>' +
+    '<rect x="7" y="3" width="10" height="2" fill="#39ff14"/><rect x="5" y="5" width="14" height="6" fill="#39ff14"/>' +
+    '<rect x="2" y="7" width="20" height="4" fill="#39ff14"/><rect x="8" y="6" width="2.5" height="2.5" fill="#05060b"/>' +
+    '<rect x="13.5" y="6" width="2.5" height="2.5" fill="#05060b"/><rect x="4" y="12" width="3" height="4" fill="#ff00ff"/>' +
+    '<rect x="17" y="12" width="3" height="4" fill="#ff00ff"/></svg>';
 
   function clearHolidayEngine() {
     holidayIntervals.forEach(function (id) { clearInterval(id); });
@@ -2650,6 +2657,8 @@
       holidayMoveHandler = null;
     }
     clearHolidayParticles();
+    document.body.classList.remove("frost-frozen", "bf-overclock");
+    document.querySelectorAll(".ufo-levitate").forEach(function (el) { el.classList.remove("ufo-levitate"); });
     if (holidayStage) holidayStage.innerHTML = "";
     if (holidayEdgeFx) holidayEdgeFx.innerHTML = "";
     if (holidayHeroBackdrop) holidayHeroBackdrop.innerHTML = "";
@@ -2657,13 +2666,13 @@
       holidayLightsBar.className = "holiday-lights-bar";
       holidayLightsBar.innerHTML = "";
     }
-    if (navHolidayHat) {
-      navHolidayHat.className = "holiday-logo-hat";
-      navHolidayHat.innerHTML = "";
+    if (navHolidayBadge) {
+      navHolidayBadge.className = "holiday-logo-badge";
+      navHolidayBadge.innerHTML = "";
     }
-    if (heroHolidayHat) {
-      heroHolidayHat.className = "holiday-logo-hat hero-hat";
-      heroHolidayHat.innerHTML = "";
+    if (heroHolidayBadge) {
+      heroHolidayBadge.className = "holiday-logo-badge hero-badge";
+      heroHolidayBadge.innerHTML = "";
     }
     if (holidayBannerPill) {
       holidayBannerPill.className = "holiday-banner-pill";
@@ -2691,290 +2700,96 @@
       kind: "sprite",
       sprite: getEmojiSprite(g),
       x: Math.random() * fxW,
-      y: fromBottom ? fxH + 28 : -28,
-      vx: (Math.random() - 0.5) * 2.2,
-      vy: fromBottom ? -(1.6 + Math.random() * 2.2) : 1.5 + Math.random() * 2.2,
+      y: fromBottom ? fxH + 26 : -26,
+      vx: (Math.random() - 0.5) * 2.0,
+      vy: fromBottom ? -(1.5 + Math.random() * 1.8) : 1.4 + Math.random() * 1.9,
       g: 0,
       drag: 0.996,
       rot: (Math.random() - 0.5) * 0.6,
       vrot: (Math.random() - 0.5) * 0.05,
-      size: 32 + Math.floor(Math.random() * 18),
-      life: 240,
+      size: 30 + Math.floor(Math.random() * 14),
+      life: 210,
       holidayTag: true,
     };
-    if (extraCfg) {
-      Object.keys(extraCfg).forEach(function (k) { cfg[k] = extraCfg[k]; });
-    }
+    if (extraCfg) Object.keys(extraCfg).forEach(function (k) { cfg[k] = extraCfg[k]; });
     pushFx(cfg);
     startFxLoop();
   }
 
-  // 3-Depth Christmas Blizzard (far dots, mid flakes, large crystal foreground sprites)
-  function spawnBlizzardFlake() {
-    if (prefersReducedMotion || document.hidden) return;
-    var r = Math.random();
-    if (r > 0.84) {
-      pushFx({
-        kind: "sprite",
-        sprite: getEmojiSprite("❄️"),
-        x: Math.random() * fxW,
-        y: -26,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: 2.2 + Math.random() * 1.6,
-        g: 0,
-        drag: 1,
-        rot: Math.random() * 6,
-        vrot: (Math.random() - 0.5) * 0.04,
-        size: 26 + Math.floor(Math.random() * 12),
-        life: 320,
-        holidayTag: true,
-      });
-    } else {
-      var mid = r > 0.42;
-      pushFx({
-        kind: "dot",
-        color: mid ? "rgba(255,255,255,0.92)" : "rgba(186,230,253,0.55)",
-        x: Math.random() * fxW,
-        y: -10,
-        vx: (Math.random() - 0.5) * 1.1,
-        vy: mid ? 1.8 + Math.random() * 1.4 : 0.9 + Math.random() * 0.7,
-        g: 0,
-        drag: 1,
-        size: mid ? 3.4 + Math.random() * 2.0 : 1.8 + Math.random() * 1.2,
-        life: 360,
-        holidayTag: true,
-      });
-    }
-    startFxLoop();
-  }
-
-  // Maxi 380px Santa Sleigh Convoy with 4 Galloping Reindeer + Parachuting Gifts
-  function launchSantaConvoy(forceAudio) {
-    if (!holidayStage || prefersReducedMotion || document.hidden || activeHoliday !== "christmas") return;
-    var old = holidayStage.querySelector(".santa-convoy");
-    if (old) old.remove();
-
-    HOLIDAY_SFX.jingleBells(Boolean(forceAudio));
-
-    var convoy = document.createElement("div");
-    convoy.className = "santa-convoy";
-    convoy.innerHTML = '<div class="santa-bubble">HO HO HO! 🎁</div>' + SANTA_CONVOY_SVG;
-    holidayStage.appendChild(convoy);
-
-    var startX = -440;
-    var endX = fxW + 440;
-    var startTs = performance.now();
-    var duration = 7400;
-    var dropPoints = [0.22, 0.38, 0.54, 0.7, 0.84];
-    var droppedIdx = 0;
-
-    function dropParachuteGift(gx, gy) {
-      if (!holidayStage || activeHoliday !== "christmas") return;
-      var gift = document.createElement("button");
-      gift.type = "button";
-      gift.className = "santa-parachute-gift";
-      gift.title = "Hover or click to pop Santa's gift!";
-      gift.innerHTML =
-        '<span class="chute-sway-inner">' +
-        '<span class="chute-canopy"></span>' +
-        '<span class="chute-strings"></span>' +
-        '<span class="chute-box">🎁</span></span>';
-      gift.style.left = Math.round(gx) + "px";
-      gift.style.top = Math.round(gy) + "px";
-      holidayStage.appendChild(gift);
-
-      var y = gy;
-      var caught = false;
-      var fallRaf = null;
-
-      function explodeGift(e) {
-        if (caught) return;
-        if (e) e.stopPropagation();
-        caught = true;
-        if (fallRaf) window.cancelAnimationFrame(fallRaf);
-        var r = gift.getBoundingClientRect();
-        gift.remove();
-        var cx = r.left + r.width * 0.5;
-        var cy = r.top + r.height * 0.5;
-        SFX.coin(true);
-        spawnShockwave(cx, cy, "#ffd700", 2);
-        var treats = ["🍬", "🍪", "⭐", "🪙", "🎄"];
-        for (var k = 0; k < 10; k++) {
-          pushFx({
-            kind: "sprite",
-            sprite: getEmojiSprite(treats[k % treats.length]),
-            x: cx,
-            y: cy,
-            vx: (Math.random() - 0.5) * 12,
-            vy: -5 - Math.random() * 6,
-            g: 0.34,
-            drag: 0.98,
-            vrot: (Math.random() - 0.5) * 0.25,
-            size: 32,
-            life: 95,
-            holidayTag: true,
-          });
-        }
-        startFxLoop();
-      }
-      gift.addEventListener("click", explodeGift);
-      gift.addEventListener("pointerenter", explodeGift);
-
-      function stepGift() {
-        if (caught || activeHoliday !== "christmas") {
-          gift.remove();
-          return;
-        }
-        y += 2.1;
-        gift.style.transform = "translate3d(0px, " + (y - gy).toFixed(1) + "px, 0px)";
-        if (y < fxH + 60) {
-          fallRaf = window.requestAnimationFrame(stepGift);
-          holidayRafs.push(fallRaf);
-        } else {
-          gift.remove();
-        }
-      }
-      fallRaf = window.requestAnimationFrame(stepGift);
-      holidayRafs.push(fallRaf);
-    }
-
-    function stepConvoy(now) {
-      if (activeHoliday !== "christmas") {
-        convoy.remove();
-        return;
-      }
-      var p = (now - startTs) / duration;
-      if (p >= 1) {
-        convoy.remove();
-        return;
-      }
-      var x = startX + (endX - startX) * p;
-      var waveY = Math.sin(p * Math.PI * 5) * 26;
-      var tilt = Math.cos(p * Math.PI * 5) * 5;
-      convoy.style.transform =
-        "translate3d(" + x.toFixed(1) + "px, " + waveY.toFixed(1) + "px, 0px) rotate(" + tilt.toFixed(1) + "deg)";
-
-      // Dense sparkling golden stardust trail
-      if (Math.random() < 0.72) {
+  function triggerFreezeRay(forceAudio) {
+    if (activeHoliday !== "winter_frost") return;
+    if (document.body.classList.contains("frost-frozen")) {
+      document.body.classList.remove("frost-frozen");
+      HOLIDAY_SFX.iceShatter(Boolean(forceAudio));
+      for (var i = 0; i < 28; i++) {
         pushFx({
-          kind: "glow",
-          glowKey: Math.random() > 0.35 ? "gold" : "white",
-          color: "#ffd700",
-          x: x + 28,
-          y: 122 + waveY + (Math.random() - 0.5) * 18,
-          vx: -2.2,
-          vy: 0.5 + Math.random() * 1.4,
-          g: 0.03,
-          drag: 0.97,
-          size: 24 + Math.random() * 14,
-          life: 36,
-          additive: true,
+          kind: "rect",
+          color: i % 2 === 0 ? "#38bdf8" : "#e0f2fe",
+          x: Math.random() * fxW,
+          y: fxH * (0.2 + Math.random() * 0.5),
+          vx: (Math.random() - 0.5) * 14,
+          vy: -4 - Math.random() * 8,
+          g: 0.36,
+          drag: 0.98,
+          rot: Math.random() * 6,
+          vrot: (Math.random() - 0.5) * 0.4,
+          w: 9,
+          h: 5,
+          life: 85,
           holidayTag: true,
         });
-        startFxLoop();
       }
-      if (droppedIdx < dropPoints.length && p >= dropPoints[droppedIdx]) {
-        droppedIdx += 1;
-        dropParachuteGift(Math.max(40, Math.min(fxW - 70, x + 70)), 126 + waveY);
-      }
-      var rid = window.requestAnimationFrame(stepConvoy);
-      holidayRafs.push(rid);
+      startFxLoop();
+    } else {
+      document.body.classList.add("frost-frozen");
+      HOLIDAY_SFX.jingleBells(Boolean(forceAudio));
+      holidayTimeouts.push(setTimeout(function () {
+        if (activeHoliday === "winter_frost" && document.body.classList.contains("frost-frozen")) {
+          triggerFreezeRay(false);
+        }
+      }, 4500));
     }
-    var firstRid = window.requestAnimationFrame(stepConvoy);
-    holidayRafs.push(firstRid);
   }
 
-  // Halloween Lightning Strike + Bats/Pumpkins Storm
-  function triggerHalloweenStorm(forceAudio) {
-    if (activeHoliday !== "halloween") return;
-    HOLIDAY_SFX.spookyThunder(Boolean(forceAudio));
-    var flashEl = holidayEdgeFx ? holidayEdgeFx.querySelector(".lightning-flash") : null;
-    if (flashEl) {
-      flashEl.classList.add("strike");
-      holidayTimeouts.push(setTimeout(function () { flashEl.classList.remove("strike"); }, 95));
-      holidayTimeouts.push(setTimeout(function () { flashEl.classList.add("strike"); }, 175));
-      holidayTimeouts.push(setTimeout(function () { flashEl.classList.remove("strike"); }, 270));
-    }
-    // Flock of bats fleeing cursor + bouncing giant pumpkins/ghosts
-    for (var i = 0; i < 14; i++) {
-      pushFx({
-        kind: "sprite",
-        sprite: getEmojiSprite(i % 3 === 0 ? "👻" : "🦇"),
-        x: Math.random() * fxW,
-        y: 60 + Math.random() * (fxH * 0.45),
-        vx: (Math.random() - 0.5) * 6,
-        vy: (Math.random() - 0.5) * 3,
-        g: 0,
-        drag: 0.992,
-        size: 38 + Math.floor(Math.random() * 14),
-        life: 190,
-        fleeCursor: true,
-        holidayTag: true,
-      });
-    }
-    for (var j = 0; j < 5; j++) {
-      pushFx({
-        kind: "sprite",
-        sprite: getEmojiSprite("🎃"),
-        x: fxW * (0.15 + j * 0.17),
-        y: 90,
-        vx: (Math.random() - 0.5) * 8,
-        vy: -4 - Math.random() * 5,
-        g: 0.42,
-        drag: 0.99,
-        vrot: (Math.random() - 0.5) * 0.2,
-        size: 46,
-        life: 180,
-        bounce: true,
-        holidayTag: true,
-      });
-    }
-    startFxLoop();
-  }
-
-  // Carnival Dual Corner Confetti + Curly Streamers + Poppable Balloons
   function fireCarnivalCannons(forceAudio) {
     if (prefersReducedMotion || activeHoliday !== "carnival") return;
     HOLIDAY_SFX.partyHorn(Boolean(forceAudio));
-    var colors = ["#ffe600", "#ff1e90", "#00f0ff", "#9d4edd", "#c8ff00", "#ffffff"];
+    var colors = ["#ffe600", "#ff1e90", "#00f0ff", "#9d4edd", "#c8ff00"];
     [0, 1].forEach(function (side) {
       var ox = side === 0 ? 18 : fxW - 18;
       var oy = fxH - 20;
-      for (var i = 0; i < 22; i++) {
+      for (var i = 0; i < 14; i++) {
         var ang = side === 0 ? -Math.PI * 0.36 + (Math.random() - 0.5) * 0.5 : -Math.PI * 0.64 + (Math.random() - 0.5) * 0.5;
-        var spd = 12 + Math.random() * 11;
+        var spd = 11 + Math.random() * 10;
         pushFx({
-          kind: i % 4 === 0 ? "streamer" : "rect",
+          kind: i % 3 === 0 ? "streamer" : "rect",
           color: colors[i % colors.length],
           x: ox,
           y: oy,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          g: 0.26,
+          g: 0.25,
           drag: 0.985,
           rot: Math.random() * 6,
-          vrot: (Math.random() - 0.5) * 0.32,
-          w: 11,
-          h: 6,
-          life: 140 + Math.floor(Math.random() * 40),
+          vrot: (Math.random() - 0.5) * 0.3,
+          w: 10,
+          h: 5,
+          life: 130,
           holidayTag: true,
         });
       }
     });
-    // Poppable floating balloons!
-    for (var b = 0; b < 5; b++) {
+    for (var b = 0; b < 3; b++) {
       pushFx({
         kind: "sprite",
         sprite: getEmojiSprite("🎈"),
-        x: fxW * (0.14 + Math.random() * 0.72),
-        y: fxH + 30 + b * 24,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: -(2.1 + Math.random() * 1.5),
-        g: 0,
-        drag: 0.998,
-        size: 46,
+        x: fxW * (0.2 + b * 0.3),
+        y: fxH + 24,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: -(2.1 + Math.random() * 1.2),
+        size: 42,
         color: colors[b % colors.length],
-        life: 320,
+        life: 280,
         popOnHover: true,
         holidayTag: true,
       });
@@ -2982,111 +2797,82 @@
     startFxLoop();
   }
 
-  // Valentine Flying Pixel Cupid + Sarky Candy Hearts
   function launchSarkyCupid(forceAudio) {
     if (!holidayStage || prefersReducedMotion || activeHoliday !== "valentine") return;
     var old = holidayStage.querySelector(".cupid-actor");
     if (old) old.remove();
     HOLIDAY_SFX.cupidTwang(Boolean(forceAudio));
-
     var cupid = document.createElement("div");
     cupid.className = "cupid-actor";
     cupid.textContent = "👼🏹💘";
     holidayStage.appendChild(cupid);
 
-    var labels = ["SEEN 3H AGO", "RED FLAG 🚩", "404 ROMANCE", "GHOSTED 👻", "TEXTED 'K.'"];
+    var labels = ["SEEN 3H AGO", "404 ROMANCE", "RED FLAG 🚩", "TEXTED 'K.'"];
     var startTs = performance.now();
-    var duration = 5600;
     var dropped = 0;
-
-    function dropCandyHeart(hx, hy, text) {
+    function dropCandy(hx, hy, txt) {
       if (!holidayStage || activeHoliday !== "valentine") return;
-      var heart = document.createElement("button");
-      heart.type = "button";
-      heart.className = "sarky-candy-heart";
-      heart.textContent = "💘 " + text;
-      heart.style.left = Math.round(hx) + "px";
-      heart.style.top = Math.round(hy) + "px";
-      holidayStage.appendChild(heart);
-
+      var h = document.createElement("button");
+      h.type = "button";
+      h.className = "sarky-candy-heart";
+      h.textContent = "💘 " + txt;
+      h.style.left = Math.round(hx) + "px";
+      h.style.top = Math.round(hy) + "px";
+      holidayStage.appendChild(h);
       var y = hy;
       var popped = false;
-      heart.addEventListener("click", function (e) {
+      h.addEventListener("click", function (e) {
         e.stopPropagation();
         popped = true;
-        var r = heart.getBoundingClientRect();
-        heart.remove();
-        spawnChoreographedFirework(r.left + r.width * 0.5, r.top + r.height * 0.5, "star", true);
-        var q = SARKY_VALENTINE_QUIPS[Math.floor(Math.random() * SARKY_VALENTINE_QUIPS.length)];
-        showSpecificMascot("sarky", q, "💘 SARKY VALENTINE");
+        var r = h.getBoundingClientRect();
+        h.remove();
+        spawnVectorFirework((r.left + r.width * 0.5) * fxScale, (r.top + r.height * 0.5) * fxScale, "star", true);
+        showSpecificMascot("sarky", SARKY_VALENTINE_QUIPS[Math.floor(Math.random() * SARKY_VALENTINE_QUIPS.length)], "💘 SARKY VALENTINE");
       });
-
-      function stepHeart() {
-        if (popped || activeHoliday !== "valentine") { heart.remove(); return; }
-        y += 1.65;
-        heart.style.transform = "translate3d(" + (Math.sin(y * 0.04) * 18).toFixed(1) + "px, " + (y - hy).toFixed(1) + "px, 0px)";
-        if (y < fxH + 50) {
-          var rid = window.requestAnimationFrame(stepHeart);
-          holidayRafs.push(rid);
-        } else {
-          heart.remove();
-        }
+      function stepH() {
+        if (popped || activeHoliday !== "valentine") { h.remove(); return; }
+        y += 1.7;
+        h.style.transform = "translate3d(" + (Math.sin(y * 0.04) * 14).toFixed(1) + "px, " + (y - hy).toFixed(1) + "px, 0px)";
+        if (y < window.innerHeight + 50) holidayRafs.push(window.requestAnimationFrame(stepH));
+        else h.remove();
       }
-      holidayRafs.push(window.requestAnimationFrame(stepHeart));
+      holidayRafs.push(window.requestAnimationFrame(stepH));
     }
-
-    function stepCupid(now) {
+    function stepC(now) {
       if (activeHoliday !== "valentine") { cupid.remove(); return; }
-      var p = (now - startTs) / duration;
+      var p = (now - startTs) / 5200;
       if (p >= 1) { cupid.remove(); return; }
-      var x = -160 + (fxW + 320) * p;
-      var y = Math.sin(p * Math.PI * 4) * 44;
+      var x = -140 + (window.innerWidth + 280) * p;
+      var y = Math.sin(p * Math.PI * 4) * 34;
       cupid.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0px)";
-      if (Math.random() < 0.5) {
-        pushFx({
-          kind: "glow",
-          glowKey: "pink",
-          color: "#ff4d8d",
-          x: x + 20,
-          y: 132 + y,
-          vx: -1.6,
-          vy: (Math.random() - 0.5) * 1.5,
-          size: 28,
-          life: 32,
-          additive: true,
-          holidayTag: true,
-        });
-        startFxLoop();
-      }
-      if ((dropped === 0 && p > 0.25) || (dropped === 1 && p > 0.52) || (dropped === 2 && p > 0.78)) {
-        dropCandyHeart(Math.max(40, Math.min(fxW - 150, x)), 135 + y, labels[(dropped + Math.floor(Math.random() * labels.length)) % labels.length]);
+      if ((dropped === 0 && p > 0.3) || (dropped === 1 && p > 0.65)) {
+        dropCandy(Math.max(30, Math.min(window.innerWidth - 150, x)), 130 + y, labels[(dropped + Math.floor(Math.random() * 4)) % 4]);
         dropped += 1;
       }
-      holidayRafs.push(window.requestAnimationFrame(stepCupid));
+      holidayRafs.push(window.requestAnimationFrame(stepC));
     }
-    holidayRafs.push(window.requestAnimationFrame(stepCupid));
+    holidayRafs.push(window.requestAnimationFrame(stepC));
   }
 
-  // St. Patrick Erupting Gold Pots
   function eruptGoldPots(forceAudio) {
-    if (prefersReducedMotion || activeHoliday !== "stpatrick") return;
+    if (prefersReducedMotion || activeHoliday !== "st_patrick") return;
     HOLIDAY_SFX.goldClink(Boolean(forceAudio));
-    [36, fxW - 92].forEach(function (px, side) {
-      for (var i = 0; i < 18; i++) {
+    [36 * fxScale, fxW - 86 * fxScale].forEach(function (px, side) {
+      for (var i = 0; i < 14; i++) {
         var ang = side === 0 ? -Math.PI * 0.38 + (Math.random() - 0.5) * 0.55 : -Math.PI * 0.62 + (Math.random() - 0.5) * 0.55;
-        var spd = 11 + Math.random() * 10;
+        var spd = 11 + Math.random() * 9;
         pushFx({
           kind: "sprite",
           sprite: getEmojiSprite(i % 3 === 0 ? "🍀" : "🪙"),
           x: px,
-          y: fxH - 42,
+          y: fxH - 38,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
           g: 0.36,
           drag: 0.99,
           vrot: (Math.random() - 0.5) * 0.28,
-          size: 36,
-          life: 165,
+          size: 34,
+          life: 155,
           bounce: true,
           holidayTag: true,
         });
@@ -3095,141 +2881,61 @@
     startFxLoop();
   }
 
-  // April Fools DVD-Logo Bouncer + Explodable Fake Arcade Popup
-  function launchAprilChaos(forceAudio) {
-    if (!holidayStage || activeHoliday !== "aprilfools") return;
-    if (forceAudio) SFX.boing(true);
-    spawnGoldenBananaRain();
-
-    var oldPop = holidayStage.querySelector(".prank-popup");
-    if (oldPop) oldPop.remove();
-    var msgs = [
-      "WARNING: 99.8% Cavendish Banana DNA detected on this monitor!",
-      "SYSTEM NOTICE: Clicking 'DESTROY' will unleash maximum chaos.",
-      "URGENT: Your cursor just failed the vibe check. Click to fix!",
-    ];
-    var pop = document.createElement("div");
-    pop.className = "prank-popup";
-    pop.innerHTML =
-      '<div class="prank-popup-head"><span>⚠️ FAPESOFT PRANK ALERT</span><span>v4.01</span></div>' +
-      "<p>" + msgs[Math.floor(Math.random() * msgs.length)] + "</p>" +
-      '<button type="button" class="btn btn-primary btn-sm" style="width:100%;">💥 DESTROY POPUP</button>';
-    pop.querySelector("button").addEventListener("click", function () {
-      var r = pop.getBoundingClientRect();
-      pop.remove();
-      SFX.win(true);
-      spawnChoreographedFirework(r.left + r.width * 0.5, r.top + r.height * 0.5, "crossette", true);
-    });
-    holidayStage.appendChild(pop);
-  }
-
-  function startDvdBouncer() {
-    if (!holidayStage || prefersReducedMotion || activeHoliday !== "aprilfools") return;
-    var el = document.createElement("div");
-    el.className = "dvd-bouncer";
-    var icons = ["🍌", "🦆", "🤡"];
-    var iIdx = 0;
-    el.textContent = icons[0];
-    el.title = "DVD Bouncer! Wait for a corner hit or click!";
-    holidayStage.appendChild(el);
-
-    var bx = 80;
-    var by = 120;
-    var bvx = 3.2;
-    var bvy = 2.6;
-
-    el.addEventListener("click", function () {
-      iIdx = (iIdx + 1) % icons.length;
-      el.textContent = icons[iIdx];
-      SFX.boing(true);
-      spawnLaserSparks(bx + 26, by + 26, 18);
-    });
-
-    function stepDvd() {
-      if (activeHoliday !== "aprilfools") { el.remove(); return; }
-      bx += bvx;
-      by += bvy;
-      var hitX = false;
-      var hitY = false;
-      if (bx <= 8 || bx >= fxW - 58) { bvx = -bvx; hitX = true; }
-      if (by <= 70 || by >= fxH - 58) { bvy = -bvy; hitY = true; }
-      if (hitX && hitY) {
-        // EPIC CORNER HIT!
-        showAchievement("DVD CORNER HIT LEGEND!");
-        spawnChoreographedFirework(bx + 24, by + 24, "chrysanthemum", true);
-      } else if (hitX || hitY) {
-        iIdx = (iIdx + 1) % icons.length;
-        el.textContent = icons[iIdx];
-      }
-      el.style.transform = "translate3d(" + bx.toFixed(1) + "px, " + by.toFixed(1) + "px, 0px)";
-      holidayRafs.push(window.requestAnimationFrame(stepDvd));
-    }
-    holidayRafs.push(window.requestAnimationFrame(stepDvd));
-  }
-
-  // Easter Cyber-Bunny Parade + 5 Maxi Golden Eggs Hunt
-  function launchEasterBunnyParade(forceAudio) {
+  function launchEasterBunny(forceAudio) {
     if (!holidayStage || prefersReducedMotion || activeHoliday !== "easter") return;
     var old = holidayStage.querySelector(".easter-bunny-actor");
     if (old) old.remove();
     if (forceAudio) SFX.boing(true);
-
     var bunny = document.createElement("div");
     bunny.className = "easter-bunny-actor";
     bunny.textContent = "🐇✨";
     holidayStage.appendChild(bunny);
-
     var startTs = performance.now();
-    var duration = 6800;
     var tossed = 0;
-
-    function stepBunny(now) {
+    function stepB(now) {
       if (activeHoliday !== "easter") { bunny.remove(); return; }
-      var p = (now - startTs) / duration;
+      var p = (now - startTs) / 6200;
       if (p >= 1) { bunny.remove(); return; }
-      var x = -90 + (fxW + 180) * p;
-      var hop = -Math.abs(Math.sin(p * Math.PI * 12)) * 42;
+      var x = -90 + (window.innerWidth + 180) * p;
+      var hop = -Math.abs(Math.sin(p * Math.PI * 10)) * 38;
       bunny.style.transform = "translate3d(" + x.toFixed(1) + "px, " + hop.toFixed(1) + "px, 0px)";
-      if (p > 0.16 * (tossed + 1) && tossed < 5) {
+      if (p > 0.22 * (tossed + 1) && tossed < 3) {
         tossed += 1;
         pushFx({
           kind: "sprite",
           sprite: getEmojiSprite("🥚"),
-          x: x + 22,
-          y: fxH - 46 + hop,
+          x: (x + 22) * fxScale,
+          y: fxH - 42,
           vx: (Math.random() - 0.5) * 6,
-          vy: -11 - Math.random() * 4,
+          vy: -11 - Math.random() * 3,
           g: 0.36,
           drag: 0.99,
-          vrot: (Math.random() - 0.5) * 0.24,
-          size: 38,
-          life: 145,
+          size: 36,
+          life: 140,
           bounce: true,
           holidayTag: true,
         });
         startFxLoop();
       }
-      holidayRafs.push(window.requestAnimationFrame(stepBunny));
+      holidayRafs.push(window.requestAnimationFrame(stepB));
     }
-    holidayRafs.push(window.requestAnimationFrame(stepBunny));
+    holidayRafs.push(window.requestAnimationFrame(stepB));
   }
 
-  function spawnFiveEasterEggs() {
+  function spawnThreeEasterEggs() {
     if (!holidayStage) return;
     easterFoundCount = 0;
     var spots = [
-      { left: "18px", top: "20%" },
-      { right: "18px", top: "36%" },
-      { left: "22px", top: "58%" },
-      { right: "24px", top: "70%" },
-      { left: "50%", bottom: "84px" },
+      { left: "18px", top: "24%" },
+      { right: "18px", top: "52%" },
+      { left: "24px", bottom: "88px" },
     ];
     spots.forEach(function (pos, idx) {
       var egg = document.createElement("button");
       egg.type = "button";
       egg.className = "easter-hidden-egg";
       egg.textContent = "🥚";
-      egg.title = "Hidden Maxi Golden Egg #" + (idx + 1);
+      egg.title = "Hidden Golden Egg #" + (idx + 1);
       Object.keys(pos).forEach(function (k) { egg.style[k] = pos[k]; });
       egg.addEventListener("click", function () {
         if (egg.classList.contains("found")) return;
@@ -3237,40 +2943,234 @@
         easterFoundCount += 1;
         var r = egg.getBoundingClientRect();
         SFX.coin(true);
-        spawnLaserSparks(r.left + 23, r.top + 23, 20);
+        spawnConfettiBurst(r.left + 22, r.top + 22, 24, ["#b8ff6b", "#ff7ac6", "#72efdd", "#ffe066"]);
         if (holidayBannerPill) {
-          holidayBannerPill.textContent =
-            easterFoundCount >= 5
-              ? "🏆 ALL 5 GOLDEN EGGS FOUND!"
-              : "🥚 " + easterFoundCount + " / 5 EGGS FOUND";
+          holidayBannerPill.textContent = easterFoundCount >= 3 ? "🏆 ALL 3 GOLDEN EGGS FOUND!" : "🥚 " + easterFoundCount + " / 3 EGGS FOUND";
         }
-        if (easterFoundCount >= 5) {
-          showAchievement("GOLDEN EGG MASTER (5/5)!");
-          spawnChoreographedFirework(fxW * 0.35, fxH * 0.3, "chrysanthemum", true);
-          spawnChoreographedFirework(fxW * 0.65, fxH * 0.3, "star", false);
-        }
+        if (easterFoundCount >= 3) showAchievement("EASTER EGG HUNTER (3/3)!");
       });
       holidayStage.appendChild(egg);
     });
   }
 
-  // Summer Giant Bouncing Beach Balls
+  function triggerSakuraGust(forceAudio) {
+    if (prefersReducedMotion || activeHoliday !== "sakura_spring") return;
+    if (forceAudio) HOLIDAY_SFX.cupidTwang(true);
+    for (var i = 0; i < 22; i++) {
+      pushFx({
+        kind: "sprite",
+        sprite: getEmojiSprite("🌸"),
+        x: -20 - Math.random() * 140,
+        y: Math.random() * fxH * 0.75,
+        vx: 5.5 + Math.random() * 5.2,
+        vy: 1.4 + Math.random() * 2.2,
+        g: 0.015,
+        drag: 0.994,
+        rot: Math.random() * 6,
+        vrot: (Math.random() - 0.5) * 0.14,
+        size: 26 + Math.floor(Math.random() * 12),
+        life: 165,
+        swirlCursor: true,
+        holidayTag: true,
+      });
+    }
+    startFxLoop();
+  }
+
+  function spawnSpaceInvaders() {
+    if (!holidayStage || activeHoliday !== "arcade_pixel") return;
+    holidayStage.querySelectorAll(".invader-alien").forEach(function (el) { el.remove(); });
+    var count = Math.min(7, Math.max(4, Math.floor(window.innerWidth / 190)));
+    var aliens = [];
+    for (var i = 0; i < count; i++) {
+      var a = document.createElement("button");
+      a.type = "button";
+      a.className = "invader-alien";
+      a.innerHTML = INVADER_SVG;
+      a.title = "Click to zap alien (+1000 PTS)!";
+      var baseX = 70 + i * ((window.innerWidth - 160) / Math.max(1, count - 1));
+      a.style.left = Math.round(baseX) + "px";
+      (function (alienEl) {
+        alienEl.addEventListener("click", function (e) {
+          e.stopPropagation();
+          zapAlien(alienEl, true);
+        });
+      })(a);
+      holidayStage.appendChild(a);
+      aliens.push(a);
+    }
+    var stepDir = 1;
+    var offsetX = 0;
+    var stepY = 0;
+    holidayIntervals.push(setInterval(function () {
+      if (activeHoliday !== "arcade_pixel" || document.hidden) return;
+      offsetX += stepDir * 16;
+      if (Math.abs(offsetX) > 48) {
+        stepDir = -stepDir;
+        stepY = (stepY + 10) % 30;
+      }
+      aliens.forEach(function (al) {
+        if (al.parentNode) al.style.transform = "translate3d(" + offsetX + "px, " + stepY + "px, 0px)";
+      });
+    }, 650));
+  }
+
+  function zapAlien(alienEl, forceAudio) {
+    if (!alienEl || !alienEl.parentNode) return;
+    var r = alienEl.getBoundingClientRect();
+    var cx = r.left + r.width * 0.5;
+    var cy = r.top + r.height * 0.5;
+    alienEl.remove();
+    SFX.laser(Boolean(forceAudio));
+    pushFx({ kind: "beam", x: cx * fxScale, y: fxH, tx: cx * fxScale, ty: cy * fxScale, color: "#39ff14", lineWidth: 5, life: 14, maxLife: 14, holidayTag: true });
+    for (var k = 0; k < 12; k++) {
+      var ang = Math.random() * Math.PI * 2;
+      pushFx({
+        kind: "rect",
+        color: k % 2 === 0 ? "#39ff14" : "#ff00ff",
+        x: cx * fxScale,
+        y: cy * fxScale,
+        vx: Math.cos(ang) * (4 + Math.random() * 6),
+        vy: Math.sin(ang) * (4 + Math.random() * 6),
+        g: 0.2,
+        drag: 0.96,
+        w: 7,
+        h: 7,
+        life: 36,
+        holidayTag: true,
+      });
+    }
+    startFxLoop();
+    if (holidayStage) {
+      var pop = document.createElement("div");
+      pop.className = "score-pop";
+      pop.textContent = "+1000 PTS";
+      pop.style.left = Math.round(cx - 32) + "px";
+      pop.style.top = Math.round(cy - 10) + "px";
+      holidayStage.appendChild(pop);
+      holidayTimeouts.push(setTimeout(function () { pop.remove(); }, 860));
+    }
+  }
+
+  function triggerLaserBarrage(forceAudio) {
+    if (!holidayStage || activeHoliday !== "arcade_pixel") return;
+    var live = Array.prototype.slice.call(holidayStage.querySelectorAll(".invader-alien"));
+    if (live.length === 0) {
+      spawnSpaceInvaders();
+      live = Array.prototype.slice.call(holidayStage.querySelectorAll(".invader-alien"));
+    }
+    live.forEach(function (al, idx) {
+      holidayTimeouts.push(setTimeout(function () { zapAlien(al, forceAudio && idx < 2); }, idx * 110));
+    });
+    holidayTimeouts.push(setTimeout(function () { if (activeHoliday === "arcade_pixel") spawnSpaceInvaders(); }, live.length * 110 + 1600));
+  }
+
+  function launchRollercoaster(forceAudio) {
+    if (!holidayStage || prefersReducedMotion || activeHoliday !== "solstice_lunapark") return;
+    var old = holidayStage.querySelector(".coaster-actor");
+    if (old) old.remove();
+    HOLIDAY_SFX.partyHorn(Boolean(forceAudio));
+    var car = document.createElement("div");
+    car.className = "coaster-actor";
+    car.textContent = "🎢✨🎡";
+    holidayStage.appendChild(car);
+    var startTs = performance.now();
+    function stepCar(now) {
+      if (activeHoliday !== "solstice_lunapark") { car.remove(); return; }
+      var p = (now - startTs) / 4800;
+      if (p >= 1) { car.remove(); return; }
+      var x = -220 + (window.innerWidth + 440) * p;
+      var y = Math.sin(p * Math.PI * 5) * 46;
+      var rot = Math.cos(p * Math.PI * 5) * 16;
+      car.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0px) rotate(" + rot.toFixed(1) + "deg)";
+      if (Math.random() < 0.35) {
+        pushFx({
+          kind: "sprite",
+          sprite: getEmojiSprite(Math.random() > 0.5 ? "🎟️" : "✨"),
+          x: (x + 20) * fxScale,
+          y: (110 + y) * fxScale,
+          vx: -2.2,
+          vy: 1.4 + Math.random() * 1.5,
+          g: 0.06,
+          size: 28,
+          life: 80,
+          holidayTag: true,
+        });
+        startFxLoop();
+      }
+      holidayRafs.push(window.requestAnimationFrame(stepCar));
+    }
+    holidayRafs.push(window.requestAnimationFrame(stepCar));
+  }
+
+  function firePirateBroadside(forceAudio) {
+    if (prefersReducedMotion || activeHoliday !== "pirate_island") return;
+    HOLIDAY_SFX.cannonBoom(Boolean(forceAudio));
+    var treasures = ["🧰", "🪙", "🗺️"];
+    for (var i = 0; i < 4; i++) {
+      (function (idx) {
+        holidayTimeouts.push(setTimeout(function () {
+          if (activeHoliday !== "pirate_island") return;
+          var tx = fxW * (0.2 + idx * 0.2);
+          var ty = fxH * (0.22 + (idx % 2) * 0.14);
+          pushFx({ kind: "ring", x: tx, y: ty, r: 10, vr: 10, color: "#f59e0b", life: 18, maxLife: 18, holidayTag: true });
+          for (var k = 0; k < 5; k++) {
+            var a = Math.random() * Math.PI * 2;
+            pushFx({
+              kind: "sprite",
+              sprite: getEmojiSprite(treasures[k % treasures.length]),
+              x: tx,
+              y: ty,
+              vx: Math.cos(a) * (5 + Math.random() * 5),
+              vy: Math.sin(a) * (5 + Math.random() * 5) - 3,
+              g: 0.34,
+              drag: 0.985,
+              size: 34,
+              life: 120,
+              bounce: true,
+              holidayTag: true,
+            });
+          }
+          startFxLoop();
+        }, idx * 190));
+      })(i);
+    }
+  }
+
+  function startPirateShip() {
+    if (!holidayStage || prefersReducedMotion || activeHoliday !== "pirate_island") return;
+    var ship = document.createElement("div");
+    ship.className = "pirate-ship-actor";
+    ship.textContent = "🏴‍☠️⛵";
+    holidayStage.appendChild(ship);
+    var startTs = performance.now();
+    function stepShip(now) {
+      if (activeHoliday !== "pirate_island") { ship.remove(); return; }
+      var p = ((now - startTs) % 14000) / 14000;
+      var x = -140 + (window.innerWidth + 280) * p;
+      var rock = Math.sin(p * Math.PI * 16) * 6;
+      ship.style.transform = "translate3d(" + x.toFixed(1) + "px, 0px, 0px) rotate(" + rock.toFixed(1) + "deg)";
+      holidayRafs.push(window.requestAnimationFrame(stepShip));
+    }
+    holidayRafs.push(window.requestAnimationFrame(stepShip));
+  }
+
   function dropSummerBeachBalls(forceAudio) {
     if (prefersReducedMotion || activeHoliday !== "summer") return;
     HOLIDAY_SFX.beachBounce(Boolean(forceAudio));
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 5; i++) {
       pushFx({
         kind: "sprite",
-        sprite: getEmojiSprite(i % 2 === 0 ? "🏐" : "🏖️"),
-        x: fxW * (0.12 + i * 0.15),
-        y: 80 + Math.random() * 40,
-        vx: (Math.random() - 0.5) * 9,
-        vy: -3 - Math.random() * 5,
-        g: 0.32,
+        sprite: getEmojiSprite("🏐"),
+        x: fxW * (0.14 + i * 0.18),
+        y: 76,
+        vx: (Math.random() - 0.5) * 8,
+        vy: -3 - Math.random() * 4,
+        g: 0.3,
         drag: 0.994,
         vrot: (Math.random() - 0.5) * 0.18,
-        size: 48,
-        life: 320,
+        size: 46,
+        life: 280,
         bounce: true,
         holidayTag: true,
       });
@@ -3278,47 +3178,274 @@
     startFxLoop();
   }
 
+  function launchPaperFleet(forceAudio) {
+    if (prefersReducedMotion || activeHoliday !== "back_to_school") return;
+    if (forceAudio) SFX.boing(true);
+    for (var i = 0; i < 8; i++) {
+      pushFx({
+        kind: "plane",
+        x: -20 - i * 38,
+        y: fxH * (0.18 + (i % 4) * 0.16),
+        vx: 4.8 + Math.random() * 2.2,
+        vy: (Math.random() - 0.5) * 0.6,
+        g: 0,
+        drag: 1,
+        phase: i * 0.8,
+        life: 240,
+        holidayTag: true,
+      });
+    }
+    startFxLoop();
+  }
+
+  function launchCosmicUfo() {
+    if (!holidayStage || prefersReducedMotion || activeHoliday !== "cosmic_space") return;
+    var old = holidayStage.querySelector(".ufo-actor");
+    if (old) old.remove();
+    var ufo = document.createElement("div");
+    ufo.className = "ufo-actor";
+    ufo.innerHTML = '<div class="ufo-saucer">🛸</div><div class="ufo-beam"></div>';
+    holidayStage.appendChild(ufo);
+
+    var cards = document.querySelectorAll(".spotlight-card, .app-card");
+    var targetCard = cards.length ? cards[Math.floor(Math.random() * Math.min(4, cards.length))] : null;
+    var startTs = performance.now();
+    var beamed = false;
+
+    function stepUfo(now) {
+      if (activeHoliday !== "cosmic_space") { ufo.remove(); return; }
+      var p = (now - startTs) / 6800;
+      if (p >= 1) {
+        ufo.remove();
+        if (targetCard) targetCard.classList.remove("ufo-levitate");
+        return;
+      }
+      var x = -120 + (window.innerWidth + 240) * p;
+      var y = Math.sin(p * Math.PI * 3) * 16;
+      ufo.style.transform = "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, 0px)";
+      if (!beamed && p > 0.35 && p < 0.72) {
+        beamed = true;
+        ufo.classList.add("beaming");
+        if (targetCard) targetCard.classList.add("ufo-levitate");
+      } else if (beamed && p >= 0.72) {
+        ufo.classList.remove("beaming");
+        if (targetCard) targetCard.classList.remove("ufo-levitate");
+      }
+      holidayRafs.push(window.requestAnimationFrame(stepUfo));
+    }
+    holidayRafs.push(window.requestAnimationFrame(stepUfo));
+  }
+
+  function launchOrbitalRocket(forceAudio) {
+    if (prefersReducedMotion || activeHoliday !== "cosmic_space") return;
+    HOLIDAY_SFX.warpRocket(Boolean(forceAudio));
+    var rx = fxW * (0.25 + Math.random() * 0.5);
+    pushFx({ kind: "beam", x: rx, y: fxH, tx: rx, ty: 0, color: "#22d3ee", lineWidth: 5, life: 22, maxLife: 22, holidayTag: true });
+    for (var i = 0; i < 16; i++) {
+      pushFx({
+        kind: "streak",
+        color: i % 2 === 0 ? "#8b5cf6" : "#22d3ee",
+        x: rx + (Math.random() - 0.5) * 20,
+        y: fxH * (0.1 + Math.random() * 0.8),
+        vx: (Math.random() - 0.5) * 8,
+        vy: -(4 + Math.random() * 8),
+        g: 0.05,
+        drag: 0.96,
+        life: 32,
+        holidayTag: true,
+      });
+    }
+    startFxLoop();
+  }
+
+  function triggerHalloweenStorm(forceAudio) {
+    if (activeHoliday !== "halloween") return;
+    HOLIDAY_SFX.spookyThunder(Boolean(forceAudio));
+    var flashEl = holidayEdgeFx ? holidayEdgeFx.querySelector(".lightning-flash") : null;
+    if (flashEl) {
+      flashEl.classList.add("strike");
+      holidayTimeouts.push(setTimeout(function () { flashEl.classList.remove("strike"); }, 90));
+      holidayTimeouts.push(setTimeout(function () { flashEl.classList.add("strike"); }, 170));
+      holidayTimeouts.push(setTimeout(function () { flashEl.classList.remove("strike"); }, 260));
+    }
+    for (var i = 0; i < 10; i++) {
+      pushFx({
+        kind: "sprite",
+        sprite: getEmojiSprite(i % 3 === 0 ? "👻" : "🦇"),
+        x: Math.random() * fxW,
+        y: 60 + Math.random() * (fxH * 0.4),
+        vx: (Math.random() - 0.5) * 6,
+        vy: (Math.random() - 0.5) * 3,
+        size: 36,
+        life: 170,
+        fleeCursor: true,
+        holidayTag: true,
+      });
+    }
+    startFxLoop();
+  }
+
+  function triggerCyberOverclock(forceAudio) {
+    if (activeHoliday !== "black_friday") return;
+    SFX.glitch(Boolean(forceAudio));
+    document.body.classList.add("bf-overclock");
+    spawnShockwave(window.innerWidth * 0.5, window.innerHeight * 0.4, "#ffd60a", 2);
+    for (var i = 0; i < 18; i++) {
+      pushFx({
+        kind: "streak",
+        color: i % 2 === 0 ? "#ffd60a" : "#ff0055",
+        x: Math.random() * fxW,
+        y: -10,
+        vx: 0,
+        vy: 10 + Math.random() * 8,
+        g: 0,
+        drag: 1,
+        life: 48,
+        holidayTag: true,
+      });
+    }
+    startFxLoop();
+    if (holidayStage) {
+      var tags = ["-99% BOREDOM", "FREE TO PLAY", "VIP CYBER ACCESS"];
+      var tag = document.createElement("div");
+      tag.className = "bf-tag-pill";
+      tag.textContent = tags[Math.floor(Math.random() * tags.length)];
+      tag.style.left = Math.round(60 + Math.random() * Math.max(80, window.innerWidth - 240)) + "px";
+      tag.style.top = Math.round(90 + Math.random() * 140) + "px";
+      holidayStage.appendChild(tag);
+      holidayTimeouts.push(setTimeout(function () { tag.remove(); }, 2200));
+    }
+    holidayTimeouts.push(setTimeout(function () { document.body.classList.remove("bf-overclock"); }, 1400));
+  }
+
+  function spawnSnowflake() {
+    if (prefersReducedMotion || document.hidden) return;
+    var big = Math.random() > 0.85;
+    if (big) {
+      pushFx({
+        kind: "sprite",
+        sprite: getEmojiSprite("❄️"),
+        x: Math.random() * fxW,
+        y: -22,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: 2.0 + Math.random() * 1.4,
+        size: 24,
+        life: 280,
+        holidayTag: true,
+      });
+    } else {
+      pushFx({
+        kind: "dot",
+        color: Math.random() > 0.45 ? "rgba(255,255,255,0.9)" : "rgba(186,230,253,0.55)",
+        x: Math.random() * fxW,
+        y: -8,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: 1.4 + Math.random() * 1.3,
+        size: 2.4 + Math.random() * 1.5,
+        life: 320,
+        holidayTag: true,
+      });
+    }
+    startFxLoop();
+  }
+
+  function launchSantaConvoy(forceAudio) {
+    if (!holidayStage || prefersReducedMotion || document.hidden || activeHoliday !== "christmas") return;
+    var old = holidayStage.querySelector(".santa-convoy");
+    if (old) old.remove();
+    HOLIDAY_SFX.jingleBells(Boolean(forceAudio));
+    var convoy = document.createElement("div");
+    convoy.className = "santa-convoy";
+    convoy.innerHTML = '<div class="santa-bubble">HO HO HO! 🎁</div>' + SANTA_CONVOY_SVG;
+    holidayStage.appendChild(convoy);
+
+    var startTs = performance.now();
+    var dropPoints = [0.25, 0.48, 0.72];
+    var droppedIdx = 0;
+
+    function dropGift(gx, gy) {
+      if (!holidayStage || activeHoliday !== "christmas") return;
+      var gift = document.createElement("button");
+      gift.type = "button";
+      gift.className = "santa-parachute-gift";
+      gift.innerHTML = '<span class="chute-sway-inner"><span class="chute-canopy"></span><span class="chute-strings"></span><span class="chute-box">🎁</span></span>';
+      gift.style.left = Math.round(gx) + "px";
+      gift.style.top = Math.round(gy) + "px";
+      holidayStage.appendChild(gift);
+      var y = gy;
+      var caught = false;
+      function popG(e) {
+        if (caught) return;
+        if (e) e.stopPropagation();
+        caught = true;
+        var r = gift.getBoundingClientRect();
+        gift.remove();
+        SFX.coin(true);
+        spawnConfettiBurst(r.left + 20, r.top + 20, 18, ["#ef4444", "#22c55e", "#ffd700", "#ffffff"]);
+      }
+      gift.addEventListener("click", popG);
+      gift.addEventListener("pointerenter", popG);
+      function stepG() {
+        if (caught || activeHoliday !== "christmas") { gift.remove(); return; }
+        y += 2.1;
+        gift.style.transform = "translate3d(0px, " + (y - gy).toFixed(1) + "px, 0px)";
+        if (y < window.innerHeight + 60) holidayRafs.push(window.requestAnimationFrame(stepG));
+        else gift.remove();
+      }
+      holidayRafs.push(window.requestAnimationFrame(stepG));
+    }
+
+    function stepConvoy(now) {
+      if (activeHoliday !== "christmas") { convoy.remove(); return; }
+      var p = (now - startTs) / 7000;
+      if (p >= 1) { convoy.remove(); return; }
+      var x = -420 + (window.innerWidth + 840) * p;
+      var waveY = Math.sin(p * Math.PI * 5) * 22;
+      convoy.style.transform = "translate3d(" + x.toFixed(1) + "px, " + waveY.toFixed(1) + "px, 0px)";
+      if (droppedIdx < dropPoints.length && p >= dropPoints[droppedIdx]) {
+        droppedIdx += 1;
+        dropGift(Math.max(40, Math.min(window.innerWidth - 70, x + 70)), 124 + waveY);
+      }
+      holidayRafs.push(window.requestAnimationFrame(stepConvoy));
+    }
+    holidayRafs.push(window.requestAnimationFrame(stepConvoy));
+  }
+
   function applyHolidayTheme(key) {
     clearHolidayEngine();
     var resolved = key === "auto" ? detectHolidayForDate(new Date()) : key;
     activeHoliday = resolved;
-    if (resolved === "default") return;
+    if (!resolved || resolved === "none" || resolved === "default") return;
 
     document.body.setAttribute("data-holiday", resolved);
 
-    // 1. Dynamic Logo Hats (Navbar + Compact Studio Banner)
-    if (HOLIDAY_HATS[resolved]) {
-      if (navHolidayHat) {
-        navHolidayHat.innerHTML = HOLIDAY_HATS[resolved];
-        navHolidayHat.classList.add("active");
+    // 1. Clean Non-Overlapping Side Logo Badge (Navbar + Compact Strip)
+    var badgeHtml = getHolidayBadgeHtml(resolved);
+    if (badgeHtml) {
+      if (navHolidayBadge) {
+        navHolidayBadge.innerHTML = badgeHtml;
+        navHolidayBadge.classList.add("active");
       }
-      if (heroHolidayHat) {
-        heroHolidayHat.innerHTML = HOLIDAY_HATS[resolved];
-        heroHolidayHat.classList.add("active");
+      if (heroHolidayBadge) {
+        heroHolidayBadge.innerHTML = badgeHtml;
+        heroHolidayBadge.classList.add("active");
       }
     }
 
-    // 2. Maximalist Scenography, Hero Backdrops, Edge FX, Show Button & Canvas VFX
-    if (resolved === "newyear") {
-      if (holidayHeroBackdrop) {
-        holidayHeroBackdrop.innerHTML =
-          '<div class="ny-searchlight left"></div><div class="ny-searchlight right"></div>';
-      }
-      var updateNewYearPill = function () {
+    // 2. Event-Specific Lightweight Effects & Show Button
+    if (resolved === "new_year") {
+      var updateNYPill = function () {
         if (!holidayBannerPill) return;
         var now = new Date();
         var m = now.getMonth() + 1;
         var d = now.getDate();
         if (m === 12 && d === 31) {
-          var nextYear = now.getFullYear() + 1;
-          var target = new Date(nextYear, 0, 1, 0, 0, 0).getTime();
-          var diff = Math.max(0, Math.floor((target - now.getTime()) / 1000));
+          var nextYr = now.getFullYear() + 1;
+          var diff = Math.max(0, Math.floor((new Date(nextYr, 0, 1, 0, 0, 0).getTime() - now.getTime()) / 1000));
           var hh = String(Math.floor(diff / 3600)).padStart(2, "0");
           var mm = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
           var ss = String(diff % 60).padStart(2, "0");
-          holidayBannerPill.textContent = "🎆 " + nextYear + " COUNTDOWN · " + hh + ":" + mm + ":" + ss;
-        } else if (m === 1 && d <= 6) {
-          holidayBannerPill.textContent = "🥂 HAPPY NEW YEAR " + now.getFullYear() + "!";
+          holidayBannerPill.textContent = "🎆 " + nextYr + " COUNTDOWN · " + hh + ":" + mm + ":" + ss;
         } else {
           var yr = m === 12 ? now.getFullYear() + 1 : now.getFullYear();
           holidayBannerPill.textContent = "🥂 HAPPY NEW YEAR " + yr + "!";
@@ -3326,46 +3453,225 @@
       };
       if (holidayBannerPill) {
         holidayBannerPill.classList.add("active");
-        updateNewYearPill();
-        holidayIntervals.push(setInterval(updateNewYearPill, 1000));
+        updateNYPill();
+        holidayIntervals.push(setInterval(updateNYPill, 1000));
       }
-      setShowButton("🎆 LAUNCH GRAND FINALE!", function (force) {
-        launchGrandFinaleVolley(force);
-      });
-      // Immediate welcome volley + big firework every 1.8s + Grand Finale every 12s + rising champagne bubbles
-      holidayTimeouts.push(setTimeout(function () { launchFireworkRocket(fxW * 0.32, fxH * 0.24, "willow"); }, 450));
-      holidayTimeouts.push(setTimeout(function () { launchFireworkRocket(fxW * 0.68, fxH * 0.2, "chrysanthemum"); }, 950));
-      holidayIntervals.push(setInterval(function () { if (!document.hidden) launchFireworkRocket(); }, 1800));
-      holidayIntervals.push(setInterval(function () { if (!document.hidden) launchGrandFinaleVolley(false); }, 12000));
+      setShowButton("🎆 LAUNCH FIREWORKS!", function (force) { launchGrandFinaleVolley(force); });
+      // Calm 1 single rocket every 2.8s (butter-smooth!) + click background for instant vector firework
+      holidayTimeouts.push(setTimeout(function () { launchFireworkRocket(fxW * 0.5, fxH * 0.24, "willow"); }, 600));
+      holidayIntervals.push(setInterval(function () { if (!document.hidden) launchFireworkRocket(); }, 2800));
+      holidayClickHandler = function (e) {
+        if (e.target && e.target.closest && e.target.closest("a, button, input, select, textarea, .lightbox, .slot-modal")) return;
+        spawnVectorFirework(e.clientX * fxScale, e.clientY * fxScale, "", true);
+      };
+      document.addEventListener("click", holidayClickHandler);
+    } else if (resolved === "winter_frost") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "❄️ WINTER FROST WEEK";
+      }
+      setShowButton("❄️ FREEZE RAY!", function (force) { triggerFreezeRay(force); });
       holidayIntervals.push(setInterval(function () {
         if (prefersReducedMotion || document.hidden) return;
         pushFx({
-          kind: "glow",
-          glowKey: "gold",
-          color: "#ffd700",
+          kind: "dot",
+          color: Math.random() > 0.4 ? "#e0f2fe" : "#38bdf8",
           x: Math.random() * fxW,
-          y: fxH + 10,
-          vx: (Math.random() - 0.5) * 0.8,
-          vy: -(1.4 + Math.random() * 1.4),
-          g: 0,
-          drag: 1,
-          size: 16 + Math.random() * 12,
-          life: 160,
-          additive: true,
+          y: -8,
+          vx: 2.2 + Math.random() * 1.4,
+          vy: 2.4 + Math.random() * 1.5,
+          size: 2.2 + Math.random() * 1.6,
+          life: 240,
           holidayTag: true,
         });
         startFxLoop();
+      }, 150));
+    } else if (resolved === "carnival") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🎭 CARNIVAL PARTY · POP BALLOONS!";
+      }
+      setShowButton("🎉 CONFETTI BLAST!", function (force) { fireCarnivalCannons(force); });
+      holidayTimeouts.push(setTimeout(function () { fireCarnivalCannons(false); }, 650));
+      holidayIntervals.push(setInterval(function () { if (!document.hidden) fireCarnivalCannons(false); }, 8500));
+    } else if (resolved === "valentine") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "💘 SARKY VALENTINE EDITION";
+      }
+      setShowButton("💘 SHOOT CUPID ARROW!", function (force) { launchSarkyCupid(force); });
+      holidayTimeouts.push(setTimeout(function () { launchSarkyCupid(false); }, 750));
+      holidayIntervals.push(setInterval(function () { if (!document.hidden) launchSarkyCupid(false); }, 11000));
+      holidayIntervals.push(setInterval(function () { spawnAmbientSprite(["💘", "💖", "💔"], true); }, 950));
+    } else if (resolved === "st_patrick") {
+      if (holidayEdgeFx) {
+        holidayEdgeFx.innerHTML = '<div class="gold-pot-corner left">🪙🏺</div><div class="gold-pot-corner right">🏺🪙</div>';
+      }
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🍀 ST. PATRICK'S WEEK";
+      }
+      setShowButton("🍀 LUCKY GOLD RUSH!", function (force) { eruptGoldPots(force); });
+      holidayTimeouts.push(setTimeout(function () { eruptGoldPots(false); }, 700));
+      holidayIntervals.push(setInterval(function () { if (!document.hidden) eruptGoldPots(false); }, 9500));
+    } else if (resolved === "easter") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🥚 0 / 3 EGGS FOUND";
+      }
+      setShowButton("🐣 HOP & DROP EGGS!", function (force) { launchEasterBunny(force); });
+      spawnThreeEasterEggs();
+      holidayTimeouts.push(setTimeout(function () { launchEasterBunny(false); }, 850));
+    } else if (resolved === "sakura_spring") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🌸 SAKURA & SPRING BREEZE";
+      }
+      setShowButton("🌸 SAKURA WIND GUST!", function (force) { triggerSakuraGust(force); });
+      holidayIntervals.push(setInterval(function () {
+        spawnAmbientSprite(["🌸"], false, { vx: 1.8, vy: 1.4, swirlCursor: true, size: 26 });
       }, 420));
-      holidayClickHandler = function (e) {
-        if (e.target && e.target.closest && e.target.closest("a, button, input, select, textarea, .lightbox, .slot-modal")) return;
-        spawnChoreographedFirework(e.clientX, e.clientY, "", true);
+    } else if (resolved === "arcade_pixel") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "👾 ARCADE PIXEL WEEK · CLICK ALIENS!";
+      }
+      setShowButton("👾 INSERT COIN: LASER BARRAGE!", function (force) { triggerLaserBarrage(force); });
+      spawnSpaceInvaders();
+    } else if (resolved === "solstice_lunapark") {
+      if (holidayHeroBackdrop) {
+        holidayHeroBackdrop.innerHTML =
+          '<svg class="lunapark-wheel-svg" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="70" cy="70" r="60" stroke="#ffb703" stroke-width="3"/><circle cx="70" cy="70" r="36" stroke="#00f5d4" stroke-width="2"/>' +
+          '<path d="M70 10V130M10 70H130M28 28L112 112M112 28L28 112" stroke="#fb5607" stroke-width="2"/></svg>';
+      }
+      if (holidayLightsBar) {
+        holidayLightsBar.classList.add("is-christmas");
+        var lHtml = "";
+        for (var lb = 0; lb < 20; lb++) lHtml += '<span class="xmas-bulb"></span>';
+        holidayLightsBar.innerHTML = lHtml;
+      }
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🎡 SOLSTICE LUNA PARK";
+      }
+      setShowButton("🎡 SPIN THE WHEEL OF CHAOS!", function (force) { launchRollercoaster(force); });
+      holidayTimeouts.push(setTimeout(function () { launchRollercoaster(false); }, 850));
+    } else if (resolved === "pirate_island") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🏴‍☠️ PIRATE ISLAND WEEK";
+      }
+      setShowButton("🏴‍☠️ FIRE BROADSIDE CANNONS!", function (force) { firePirateBroadside(force); });
+      startPirateShip();
+      holidayTimeouts.push(setTimeout(function () { firePirateBroadside(false); }, 1000));
+    } else if (resolved === "summer") {
+      if (holidayHeroBackdrop) {
+        holidayHeroBackdrop.innerHTML =
+          '<svg class="summer-sun-svg" viewBox="0 0 220 140" fill="none"><defs><linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd166"/><stop offset="55%" stop-color="#ff7b54"/><stop offset="100%" stop-color="#ff3e7f"/></linearGradient></defs><circle cx="110" cy="96" r="72" fill="url(#sunG)"/><rect x="20" y="92" width="180" height="5" fill="#120b15"/><rect x="20" y="106" width="180" height="7" fill="#120b15"/></svg>' +
+          '<svg class="summer-palm left" viewBox="0 0 90 100" fill="none"><path d="M36 100 Q44 65 48 36" stroke="#ff3e7f" stroke-width="5" stroke-linecap="round"/><path d="M48 36 Q20 20 8 36 M48 36 Q66 12 82 24" stroke="#00e5ff" stroke-width="3.5" stroke-linecap="round"/></svg>' +
+          '<svg class="summer-palm right" viewBox="0 0 90 100" fill="none"><path d="M36 100 Q44 65 48 36" stroke="#ff3e7f" stroke-width="5" stroke-linecap="round"/><path d="M48 36 Q20 20 8 36 M48 36 Q66 12 82 24" stroke="#00e5ff" stroke-width="3.5" stroke-linecap="round"/></svg>';
+      }
+      if (holidayEdgeFx) {
+        holidayEdgeFx.innerHTML =
+          '<div class="summer-waves-wrap"><svg class="summer-wave w1" viewBox="0 0 1200 44" preserveAspectRatio="none"><path d="M0 22 Q75 4 150 22 T300 22 T450 22 T600 22 T750 22 T900 22 T1050 22 T1200 22 L1200 44 L0 44 Z" fill="#00e5ff"/></svg></div>';
+      }
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "☀️ SUMMER BEACH PARTY";
+      }
+      setShowButton("☀️ BEACH WAVE SPLASH!", function (force) { dropSummerBeachBalls(force); });
+      holidayTimeouts.push(setTimeout(function () { dropSummerBeachBalls(false); }, 800));
+    } else if (resolved === "back_to_school") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "✈️ BACK TO SCHOOL PARTY";
+      }
+      setShowButton("✈️ LAUNCH PAPER FLEET!", function (force) { launchPaperFleet(force); });
+      holidayTimeouts.push(setTimeout(function () { launchPaperFleet(false); }, 650));
+      holidayIntervals.push(setInterval(function () { if (!document.hidden) launchPaperFleet(false); }, 9000));
+    } else if (resolved === "cosmic_space") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🚀 COSMIC SPACE WEEK";
+      }
+      setShowButton("🚀 ORBITAL ROCKET LAUNCH!", function (force) { launchOrbitalRocket(force); });
+      holidayTimeouts.push(setTimeout(launchCosmicUfo, 900));
+      holidayIntervals.push(setInterval(function () { if (!document.hidden) launchCosmicUfo(); }, 13000));
+      holidayIntervals.push(setInterval(function () {
+        if (prefersReducedMotion || document.hidden) return;
+        pushFx({
+          kind: "streak",
+          color: Math.random() > 0.5 ? "#22d3ee" : "#ffffff",
+          x: Math.random() * fxW,
+          y: -10,
+          vx: 8 + Math.random() * 5,
+          vy: 5 + Math.random() * 4,
+          g: 0,
+          drag: 1,
+          life: 28,
+          holidayTag: true,
+        });
+        startFxLoop();
+      }, 900));
+    } else if (resolved === "halloween") {
+      if (holidayLightsBar) {
+        holidayLightsBar.classList.add("is-halloween");
+        holidayLightsBar.innerHTML =
+          '<div class="haunted-eyes"><span class="haunted-eye"><span class="haunted-pupil"></span></span><span class="haunted-eye"><span class="haunted-pupil"></span></span></div>';
+      }
+      if (holidayEdgeFx) {
+        holidayEdgeFx.innerHTML =
+          '<div class="lightning-flash"></div>' +
+          '<div class="corner-web tl">' + COBWEB_SVG + "</div>" +
+          '<div class="corner-web tr">' + COBWEB_SVG + "</div>" +
+          '<div class="corner-web bl">' + COBWEB_SVG + "</div>" +
+          '<div class="corner-web br">' + COBWEB_SVG + "</div>";
+      }
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🎃 HALLOWEEN SPOOKY WEEK";
+      }
+      setShowButton("🎃 SPOOKY THUNDER!", function (force) { triggerHalloweenStorm(force); });
+      holidayMoveHandler = function (e) {
+        if (!holidayLightsBar) return;
+        var pupils = holidayLightsBar.querySelectorAll(".haunted-pupil");
+        var nx = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2));
+        var ny = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, window.innerHeight) - 0.25) * 2));
+        pupils.forEach(function (pup) {
+          pup.style.transform = "translate3d(" + (nx * 5).toFixed(1) + "px, " + (ny * 3).toFixed(1) + "px, 0px)";
+        });
       };
-      document.addEventListener("click", holidayClickHandler);
+      document.addEventListener("pointermove", holidayMoveHandler, { passive: true });
+      holidayTimeouts.push(setTimeout(function () { triggerHalloweenStorm(false); }, 950));
+    } else if (resolved === "black_friday") {
+      if (holidayBannerPill) {
+        holidayBannerPill.classList.add("active");
+        holidayBannerPill.textContent = "🖤 BLACK FRIDAY & CYBER MONDAY";
+      }
+      setShowButton("🖤 CYBER OVERCLOCK!", function (force) { triggerCyberOverclock(force); });
+      holidayTimeouts.push(setTimeout(function () { triggerCyberOverclock(false); }, 800));
+      holidayIntervals.push(setInterval(function () {
+        if (prefersReducedMotion || document.hidden) return;
+        pushFx({
+          kind: "streak",
+          color: Math.random() > 0.35 ? "#ffd60a" : "#00f0ff",
+          x: Math.random() * fxW,
+          y: -12,
+          vx: 0,
+          vy: 9 + Math.random() * 6,
+          g: 0,
+          drag: 1,
+          life: 45,
+          holidayTag: true,
+        });
+        startFxLoop();
+      }, 220));
     } else if (resolved === "christmas") {
       if (holidayLightsBar) {
         holidayLightsBar.classList.add("is-christmas");
         var bulbsHtml = "";
-        for (var b = 0; b < 26; b++) bulbsHtml += '<span class="xmas-bulb"></span>';
+        for (var b = 0; b < 24; b++) bulbsHtml += '<span class="xmas-bulb"></span>';
         holidayLightsBar.innerHTML = bulbsHtml;
         holidayLightsBar.querySelectorAll(".xmas-bulb").forEach(function (bulb) {
           bulb.addEventListener("pointerenter", function () {
@@ -3378,167 +3684,12 @@
       }
       if (holidayBannerPill) {
         holidayBannerPill.classList.add("active");
-        holidayBannerPill.textContent = "❄️ MERRY CHRISTMAS SEASON";
+        holidayBannerPill.textContent = "🎄 MERRY CHRISTMAS";
       }
-      setShowButton("🎅 CALL SANTA'S SLEIGH!", function (force) { launchSantaConvoy(force); });
-      holidayIntervals.push(setInterval(spawnBlizzardFlake, 120));
+      setShowButton("🎄 CALL SANTA'S SLEIGH!", function (force) { launchSantaConvoy(force); });
+      holidayIntervals.push(setInterval(spawnSnowflake, 160));
       holidayTimeouts.push(setTimeout(function () { launchSantaConvoy(false); }, 1400));
-      holidayIntervals.push(setInterval(function () { launchSantaConvoy(false); }, 14000));
-    } else if (resolved === "halloween") {
-      if (holidayLightsBar) {
-        holidayLightsBar.classList.add("is-halloween");
-        holidayLightsBar.innerHTML =
-          '<div class="haunted-eyes"><span class="haunted-eye"><span class="haunted-pupil"></span></span><span class="haunted-eye"><span class="haunted-pupil"></span></span></div>';
-      }
-      if (holidayEdgeFx) {
-        holidayEdgeFx.innerHTML =
-          '<div class="lightning-flash"></div>' +
-          '<div class="halloween-mist"></div>' +
-          '<div class="corner-web tl">' + COBWEB_SVG + "</div>" +
-          '<div class="corner-web tr">' + COBWEB_SVG + "</div>" +
-          '<div class="corner-web bl">' + COBWEB_SVG + "</div>" +
-          '<div class="corner-web br">' + COBWEB_SVG + "</div>" +
-          '<div class="hanging-spider"><span class="spider-thread"></span><span class="spider-body">🕷️</span></div>';
-      }
-      if (holidayBannerPill) {
-        holidayBannerPill.classList.add("active");
-        holidayBannerPill.textContent = "🎃 HAUNTED ARCADE WEEK";
-      }
-      setShowButton("🎃 SUMMON SPOOKY STORM!", function (force) { triggerHalloweenStorm(force); });
-      // Cursor-tracking glowing eyes in header!
-      holidayMoveHandler = function (e) {
-        if (!holidayLightsBar) return;
-        var pupils = holidayLightsBar.querySelectorAll(".haunted-pupil");
-        var nx = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, fxW) - 0.5) * 2));
-        var ny = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, fxH) - 0.25) * 2));
-        pupils.forEach(function (pup) {
-          pup.style.transform = "translate3d(" + (nx * 5).toFixed(1) + "px, " + (ny * 3).toFixed(1) + "px, 0px)";
-        });
-      };
-      document.addEventListener("pointermove", holidayMoveHandler, { passive: true });
-      holidayTimeouts.push(setTimeout(function () { triggerHalloweenStorm(false); }, 900));
-      holidayIntervals.push(setInterval(function () { if (!document.hidden) triggerHalloweenStorm(false); }, 11000));
-      holidayIntervals.push(setInterval(function () { spawnAmbientSprite(["🦇", "👻", "🎃"], false, { fleeCursor: true }); }, 750));
-    } else if (resolved === "carnival") {
-      if (holidayBannerPill) {
-        holidayBannerPill.classList.add("active");
-        holidayBannerPill.textContent = "🎭 CARNIVAL ARCADE · POP BALLOONS!";
-      }
-      setShowButton("🎉 FIRE CONFETTI CANNONS!", function (force) { fireCarnivalCannons(force); });
-      holidayTimeouts.push(setTimeout(function () { fireCarnivalCannons(false); }, 650));
-      holidayIntervals.push(setInterval(function () { if (!document.hidden) fireCarnivalCannons(false); }, 7500));
-    } else if (resolved === "valentine") {
-      if (holidayEdgeFx) {
-        holidayEdgeFx.innerHTML = '<div class="valentine-edge-glow"></div>';
-      }
-      if (holidayBannerPill) {
-        holidayBannerPill.classList.add("active");
-        holidayBannerPill.textContent = "💘 SARKY VALENTINE EDITION";
-      }
-      setShowButton("💘 LAUNCH SARKY CUPID!", function (force) { launchSarkyCupid(force); });
-      holidayMoveHandler = function (e) {
-        if (Math.random() > 0.35 || prefersReducedMotion) return;
-        pushFx({
-          kind: "sprite",
-          sprite: getEmojiSprite("💘"),
-          x: e.clientX + (Math.random() - 0.5) * 16,
-          y: e.clientY + (Math.random() - 0.5) * 16,
-          vx: (Math.random() - 0.5) * 2.2,
-          vy: -1.6 - Math.random() * 1.4,
-          g: 0,
-          drag: 0.96,
-          size: 24,
-          life: 36,
-          holidayTag: true,
-        });
-        startFxLoop();
-      };
-      document.addEventListener("pointermove", holidayMoveHandler, { passive: true });
-      holidayTimeouts.push(setTimeout(function () { launchSarkyCupid(false); }, 800));
-      holidayIntervals.push(setInterval(function () { if (!document.hidden) launchSarkyCupid(false); }, 11000));
-      holidayIntervals.push(setInterval(function () { spawnAmbientSprite(["💘", "💖", "💔"], true); }, 700));
-    } else if (resolved === "stpatrick") {
-      if (holidayHeroBackdrop) {
-        holidayHeroBackdrop.innerHTML =
-          '<svg class="stpat-rainbow-svg" viewBox="0 0 600 180" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<path d="M20 180 A280 165 0 0 1 580 180" stroke="#ff2a85" stroke-width="10"/>' +
-          '<path d="M34 180 A266 153 0 0 1 566 180" stroke="#ff6b00" stroke-width="10"/>' +
-          '<path d="M48 180 A252 141 0 0 1 552 180" stroke="#ffd700" stroke-width="10"/>' +
-          '<path d="M62 180 A238 129 0 0 1 538 180" stroke="#00ff88" stroke-width="10"/>' +
-          '<path d="M76 180 A224 117 0 0 1 524 180" stroke="#00f0ff" stroke-width="10"/>' +
-          '<path d="M90 180 A210 105 0 0 1 510 180" stroke="#a855f7" stroke-width="10"/></svg>';
-      }
-      if (holidayEdgeFx) {
-        holidayEdgeFx.innerHTML =
-          '<div class="gold-pot-corner left">🪙🏺</div><div class="gold-pot-corner right">🏺🪙</div>';
-      }
-      if (holidayBannerPill) {
-        holidayBannerPill.classList.add("active");
-        holidayBannerPill.textContent = "🍀 ST. PATRICK'S LUCKY ARCADE";
-      }
-      setShowButton("🍀 ERUPT GOLD POTS!", function (force) { eruptGoldPots(force); });
-      holidayMoveHandler = function (e) {
-        if (Math.random() > 0.4 || prefersReducedMotion) return;
-        var k = Math.random() > 0.5 ? "emerald" : "gold";
-        pushFx({
-          kind: "glow",
-          glowKey: k,
-          color: GLOW_HEX[k],
-          x: e.clientX,
-          y: e.clientY,
-          vx: (Math.random() - 0.5) * 1.8,
-          vy: -0.8 + Math.random() * 1.6,
-          size: 24,
-          life: 26,
-          additive: true,
-          holidayTag: true,
-        });
-        startFxLoop();
-      };
-      document.addEventListener("pointermove", holidayMoveHandler, { passive: true });
-      holidayTimeouts.push(setTimeout(function () { eruptGoldPots(false); }, 700));
-      holidayIntervals.push(setInterval(function () { if (!document.hidden) eruptGoldPots(false); }, 9000));
-    } else if (resolved === "aprilfools") {
-      if (holidayBannerPill) {
-        holidayBannerPill.classList.add("active");
-        holidayBannerPill.textContent = "🤡 APRIL FOOLS CHAOS DAY";
-      }
-      setShowButton("🤡 UNLEASH APRIL CHAOS!", function (force) { launchAprilChaos(force); });
-      startDvdBouncer();
-      holidayTimeouts.push(setTimeout(function () { launchAprilChaos(false); }, 1200));
-    } else if (resolved === "easter") {
-      if (holidayBannerPill) {
-        holidayBannerPill.classList.add("active");
-        holidayBannerPill.textContent = "🥚 0 / 5 EGGS FOUND";
-      }
-      setShowButton("🐣 SUMMON BUNNY PARADE!", function (force) { launchEasterBunnyParade(force); });
-      spawnFiveEasterEggs();
-      holidayTimeouts.push(setTimeout(function () { launchEasterBunnyParade(false); }, 900));
-      holidayIntervals.push(setInterval(function () { if (!document.hidden) launchEasterBunnyParade(false); }, 14000));
-      holidayIntervals.push(setInterval(function () { spawnAmbientSprite(["🌸", "🌼", "🌷", "✨"], false); }, 700));
-    } else if (resolved === "summer") {
-      if (holidayHeroBackdrop) {
-        holidayHeroBackdrop.innerHTML =
-          '<svg class="summer-sun-svg" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<defs><linearGradient id="sunG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffd166"/><stop offset="55%" stop-color="#ff7b54"/><stop offset="100%" stop-color="#ff3e7f"/></linearGradient></defs>' +
-          '<circle cx="110" cy="96" r="76" fill="url(#sunG)"/>' +
-          '<rect x="20" y="92" width="180" height="5" fill="#120b15"/><rect x="20" y="106" width="180" height="7" fill="#120b15"/><rect x="20" y="122" width="180" height="9" fill="#120b15"/></svg>' +
-          '<svg class="summer-palm left" viewBox="0 0 90 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M36 100 Q44 65 48 36" stroke="#ff3e7f" stroke-width="6" stroke-linecap="round"/><path d="M48 36 Q20 20 8 36 M48 36 Q26 10 18 14 M48 36 Q66 12 82 24 M48 36 Q72 28 84 46" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/></svg>' +
-          '<svg class="summer-palm right" viewBox="0 0 90 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M36 100 Q44 65 48 36" stroke="#ff3e7f" stroke-width="6" stroke-linecap="round"/><path d="M48 36 Q20 20 8 36 M48 36 Q26 10 18 14 M48 36 Q66 12 82 24 M48 36 Q72 28 84 46" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/></svg>';
-      }
-      if (holidayEdgeFx) {
-        holidayEdgeFx.innerHTML =
-          '<div class="summer-waves-wrap">' +
-          '<svg class="summer-wave w1" viewBox="0 0 1200 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 30 Q75 5 150 30 T300 30 T450 30 T600 30 T750 30 T900 30 T1050 30 T1200 30 L1200 60 L0 60 Z" fill="#00e5ff"/></svg>' +
-          '<svg class="summer-wave w2" viewBox="0 0 1200 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 34 Q75 10 150 34 T300 34 T450 34 T600 34 T750 34 T900 34 T1050 34 T1200 34 L1200 60 L0 60 Z" fill="#ff3e7f"/></svg></div>';
-      }
-      if (holidayBannerPill) {
-        holidayBannerPill.classList.add("active");
-        holidayBannerPill.textContent = "☀️ SYNTHWAVE BEACH PARTY";
-      }
-      setShowButton("☀️ DROP BEACH BALLS!", function (force) { dropSummerBeachBalls(force); });
-      holidayTimeouts.push(setTimeout(function () { dropSummerBeachBalls(false); }, 800));
-      holidayIntervals.push(setInterval(function () { spawnAmbientSprite(["☀️", "🌴", "🫧", "✨"], true); }, 750));
+      holidayIntervals.push(setInterval(function () { launchSantaConvoy(false); }, 15000));
     }
   }
 
