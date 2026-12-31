@@ -658,7 +658,7 @@ def build_home_page(
                 </span>
               </h1>
               <span class="holiday-banner-pill" id="holidayBannerPill" role="status" aria-live="polite"></span>
-              <button type="button" class="holiday-show-btn" id="holidayShowBtn"></button>
+              <button type="button" class="holiday-show-btn" id="holidayActionBtn"></button>
             </div>
             <p class="studio-strip-sub">Indie Mobile Apps, Party Games &amp; Unhinged Experiments &mdash; {counts['total_unique']} Live Titles on <span class="notranslate" translate="no">Android &amp; iOS</span></p>
           </div>
