@@ -150,7 +150,7 @@ img {
   top: -280px;
   left: -220px;
   background: radial-gradient(circle, rgba(124, 58, 237, 0.24) 0%, rgba(124, 58, 237, 0.06) 42%, transparent 68%);
-  animation: slowDrift1 22s ease-in-out infinite alternate;
+  animation: slowDrift1 38s ease-in-out infinite alternate;
 }
 
 .bg-glow-2 {
@@ -159,7 +159,7 @@ img {
   top: -180px;
   right: -240px;
   background: radial-gradient(circle, rgba(0, 240, 255, 0.18) 0%, rgba(0, 240, 255, 0.04) 44%, transparent 68%);
-  animation: slowDrift2 26s ease-in-out infinite alternate;
+  animation: slowDrift2 44s ease-in-out infinite alternate;
 }
 
 .bg-glow-3 {
@@ -499,8 +499,8 @@ a:hover {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   border: 2px solid #ffe600;
-  box-shadow: 0 0 0 0 rgba(255, 30, 86, 0.65), 0 8px 24px rgba(255, 30, 86, 0.4);
-  animation: chaosPulse 2.2s infinite;
+  box-shadow: 0 0 0 0 rgba(255, 30, 86, 0.55), 0 8px 24px rgba(255, 30, 86, 0.35);
+  animation: chaosPulse 4.0s ease-in-out infinite;
 }
 
 .btn-chaos:hover {
@@ -730,9 +730,10 @@ a:hover {
 .frost-edge-frame {
   position: fixed;
   inset: 0;
-  border: 3px solid rgba(56, 189, 248, 0.45);
-  box-shadow: inset 0 0 32px rgba(56, 189, 248, 0.25);
+  border: 3px solid rgba(56, 189, 248, 0.42);
+  box-shadow: inset 0 0 32px rgba(56, 189, 248, 0.22);
   pointer-events: none;
+  animation: softBreathe 4.8s ease-in-out infinite alternate;
 }
 
 .halloween-mist-strip {
@@ -740,12 +741,13 @@ a:hover {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 76px;
+  height: 80px;
   background:
-    radial-gradient(ellipse 35% 90% at 18% 100%, rgba(168, 85, 247, 0.3), transparent 72%),
-    radial-gradient(ellipse 40% 90% at 52% 100%, rgba(34, 197, 94, 0.22), transparent 72%),
-    radial-gradient(ellipse 35% 90% at 86% 100%, rgba(255, 107, 0, 0.24), transparent 72%);
+    radial-gradient(ellipse 35% 90% at 18% 100%, rgba(168, 85, 247, 0.28), transparent 72%),
+    radial-gradient(ellipse 40% 90% at 52% 100%, rgba(34, 197, 94, 0.2), transparent 72%),
+    radial-gradient(ellipse 35% 90% at 86% 100%, rgba(255, 107, 0, 0.22), transparent 72%);
   pointer-events: none;
+  animation: softBreathe 5.4s ease-in-out infinite alternate;
 }
 
 .hanging-spider {
@@ -754,7 +756,7 @@ a:hover {
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: spiderDrop 4.2s ease-in-out infinite alternate;
+  animation: spiderDrop 7.6s ease-in-out infinite alternate;
   will-change: transform;
 }
 .hanging-spider.s1 { right: 44px; }
@@ -795,7 +797,7 @@ a:hover {
   width: 140px;
   height: 140px;
   opacity: 0.34;
-  animation: wheelSpin 26s linear infinite;
+  animation: wheelSpin 48s linear infinite;
   will-change: transform;
 }
 
@@ -914,7 +916,7 @@ a:hover {
 
 .holiday-show-btn.active {
   display: inline-flex;
-  animation: showBtnPulse 2.4s ease-in-out infinite;
+  animation: showBtnPulse 4.2s ease-in-out infinite;
 }
 
 .holiday-show-btn:hover {
@@ -953,8 +955,8 @@ a:hover {
   pointer-events: auto;
   cursor: pointer;
   transform-origin: top center;
-  animation: bulbTwinkle 1.5s ease-in-out infinite alternate;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: bulbTwinkle 3.8s ease-in-out infinite alternate;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .xmas-bulb::before {
@@ -970,13 +972,13 @@ a:hover {
 
 .xmas-bulb:hover,
 .xmas-bulb.sway {
-  animation: bulbSwing 0.55s ease-in-out;
+  animation: bulbSwing 0.85s ease-in-out;
 }
 
 .xmas-bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation-delay: 0s; }
-.xmas-bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 0 10px #22c55e; animation-delay: 0.35s; }
-.xmas-bulb:nth-child(4n+3) { background: #ffd700; box-shadow: 0 0 10px #ffd700; animation-delay: 0.7s; }
-.xmas-bulb:nth-child(4n)   { background: #00f0ff; box-shadow: 0 0 10px #00f0ff; animation-delay: 1.05s; }
+.xmas-bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 0 10px #22c55e; animation-delay: 0.9s; }
+.xmas-bulb:nth-child(4n+3) { background: #ffd700; box-shadow: 0 0 10px #ffd700; animation-delay: 1.8s; }
+.xmas-bulb:nth-child(4n)   { background: #00f0ff; box-shadow: 0 0 10px #00f0ff; animation-delay: 2.7s; }
 
 .holiday-lights-bar.is-halloween {
   display: block;
@@ -1064,8 +1066,8 @@ a:hover {
   height: 42px;
   will-change: transform;
 }
-.summer-wave.w1 { opacity: 0.38; animation: waveRoll1 8s linear infinite; }
-.summer-wave.w2 { opacity: 0.28; bottom: -5px; animation: waveRoll2 11s linear infinite; }
+.summer-wave.w1 { opacity: 0.38; animation: waveRoll1 14s linear infinite; }
+.summer-wave.w2 { opacity: 0.28; bottom: -5px; animation: waveRoll2 18s linear infinite; }
 
 .gold-pot-corner {
   position: fixed;
@@ -1215,7 +1217,7 @@ body.bf-overclock .app-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: chuteSway 1.7s ease-in-out infinite alternate;
+  animation: chuteSway 3.2s ease-in-out infinite alternate;
 }
 
 .chute-canopy {
@@ -1299,7 +1301,7 @@ body.bf-overclock .app-card {
   font-size: 1.45rem;
   cursor: pointer;
   pointer-events: auto;
-  animation: eggBob 1.9s ease-in-out infinite alternate;
+  animation: eggBob 3.6s ease-in-out infinite alternate;
 }
 
 .easter-hidden-egg:hover { transform: scale(1.22); border-color: #b8ff6b; }
@@ -1665,7 +1667,7 @@ body[data-holiday="christmas"] .app-card::before {
   height: 8px;
   border-radius: 50%;
   background: var(--lime);
-  animation: pulseDot 1.8s ease-in-out infinite;
+  animation: pulseDot 3.6s ease-in-out infinite;
 }
 
 /* ---------- Diagonal Hazard Ticker & Infinite Marquee ---------- */
@@ -1685,7 +1687,7 @@ body[data-holiday="christmas"] .app-card::before {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: marqueeLeft 26s linear infinite;
+  animation: marqueeLeft 48s linear infinite;
 }
 
 .hazard-tape-wrap:hover .hazard-tape-track,
@@ -1713,8 +1715,8 @@ body[data-holiday="christmas"] .app-card::before {
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
 }
 .marquee-row { display: flex; width: max-content; gap: 12px; will-change: transform; }
-.marquee-row.dir-left { animation: marqueeLeft 42s linear infinite; }
-.marquee-row.dir-right { animation: marqueeRight 46s linear infinite; }
+.marquee-row.dir-left { animation: marqueeLeft 56s linear infinite; }
+.marquee-row.dir-right { animation: marqueeRight 62s linear infinite; }
 .marquee-row:hover { animation-play-state: paused; }
 
 .marquee-chip {
@@ -2282,9 +2284,10 @@ body.zero-gravity .app-card:nth-child(3n) { transform: translate3d(0, -18px, 0) 
 @keyframes glitchShift2 { 0% { transform: translate3d(3px, 1px, 0); } 50% { transform: translate3d(-2px, -1px, 0); } 100% { transform: translate3d(2px, 0, 0); } }
 @keyframes seismicShake { 0%, 100% { transform: translate3d(0, 0, 0); } 12% { transform: translate3d(-9px, 5px, 0); } 25% { transform: translate3d(9px, -6px, 0); } 37% { transform: translate3d(-8px, -4px, 0); } 50% { transform: translate3d(7px, 5px, 0); } 62% { transform: translate3d(-5px, 3px, 0); } 75% { transform: translate3d(4px, -3px, 0); } 88% { transform: translate3d(-2px, 1px, 0); } }
 @keyframes iconPopBounce { 0% { transform: scale(1); } 35% { transform: scale(1.28) rotate(-8deg); } 70% { transform: scale(0.92) rotate(5deg); } 100% { transform: scale(1) rotate(0deg); } }
-@keyframes bulbTwinkle { 0% { opacity: 0.45; transform: scale(0.88); } 100% { opacity: 1; transform: scale(1.14); } }
-@keyframes bulbSwing { 0% { transform: rotate(0deg); } 25% { transform: rotate(24deg); } 55% { transform: rotate(-20deg); } 80% { transform: rotate(10deg); } 100% { transform: rotate(0deg); } }
-@keyframes showBtnPulse { 0%, 100% { box-shadow: 0 4px 16px rgba(255, 215, 0, 0.3); } 50% { box-shadow: 0 6px 22px rgba(0, 240, 255, 0.5); } }
+@keyframes bulbTwinkle { 0% { opacity: 0.62; transform: scale(0.94); } 100% { opacity: 1; transform: scale(1.06); } }
+@keyframes bulbSwing { 0% { transform: rotate(0deg); } 25% { transform: rotate(18deg); } 55% { transform: rotate(-14deg); } 80% { transform: rotate(7deg); } 100% { transform: rotate(0deg); } }
+@keyframes showBtnPulse { 0%, 100% { box-shadow: 0 4px 16px rgba(255, 215, 0, 0.26); } 50% { box-shadow: 0 6px 22px rgba(0, 240, 255, 0.44); } }
+@keyframes softBreathe { 0% { opacity: 0.58; } 100% { opacity: 0.96; } }
 @keyframes wheelSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 @keyframes scoreFloat { 0% { opacity: 1; transform: translate3d(0, 0, 0); } 100% { opacity: 0; transform: translate3d(0, -34px, 0); } }
 @keyframes spiderDrop { 0% { transform: translate3d(0, -44px, 0); } 100% { transform: translate3d(0, 14px, 0); } }
