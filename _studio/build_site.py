@@ -220,6 +220,7 @@ def render_layout(
     <div class="bg-glow bg-glow-3"></div>
   </div>
   <canvas class="fx-canvas" id="fxCanvas" aria-hidden="true"></canvas>
+  <div class="holiday-edge-fx" id="holidayEdgeFx" aria-hidden="true"></div>
   <div class="holiday-stage" id="holidayStage" aria-hidden="true"></div>
   <div class="blackhole-vortex" id="blackholeVortex" aria-hidden="true"></div>
   <div class="hack-overlay" id="hackOverlay" aria-hidden="true">
@@ -642,6 +643,7 @@ def build_home_page(
     body = f"""    <section class="studio-strip" aria-label="Fapesoft Studio">
       <div class="container">
         <div class="studio-strip-inner">
+          <div class="holiday-hero-backdrop" id="holidayHeroBackdrop" aria-hidden="true"></div>
           <div class="studio-strip-left">
             <div class="studio-strip-title-row">
               <h1 class="studio-strip-title">
@@ -650,7 +652,8 @@ def build_home_page(
                   <span class="holiday-logo-hat hero-hat" id="heroHolidayHat" aria-hidden="true"></span>
                 </span>
               </h1>
-              <button type="button" class="holiday-banner-pill" id="holidayBannerPill" aria-live="polite"></button>
+              <span class="holiday-banner-pill" id="holidayBannerPill" role="status" aria-live="polite"></span>
+              <button type="button" class="holiday-show-btn" id="holidayShowBtn"></button>
             </div>
             <p class="studio-strip-sub">Indie Mobile Apps, Party Games &amp; Unhinged Experiments &mdash; {counts['total_unique']} Live Titles on <span class="notranslate" translate="no">Android &amp; iOS</span></p>
           </div>
